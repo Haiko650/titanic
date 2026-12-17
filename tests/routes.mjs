@@ -88,6 +88,16 @@ for(let sign of [-1,1]){
  const back=moveBy(across,4.76,0);
  if(back.r||back.d!==1||Math.hypot(back.x-base.x,back.z+.78*sign)>.001)throw Error('Blocked at landing');
 }
+// A visitor arriving from the deck map can walk straight to the clock.
+{
+ const start=pins[6],dir=start.ang*pi/180;
+ let visitor=startAt(start);
+ for(let i=0;i<60;i++)visitor=moveBy(visitor,.108*C(dir),.108*S(dir));
+ if(visitor.r!==stair||visitor.d!==0||visitor.x>=stair.x+stair.landing)throw Error('Obstructed approach to the clock');
+ visitor=moveBy(visitor,0,-2.36-visitor.z);
+ visitor=moveBy(visitor,6,0);
+ if(visitor.d!==0||visitor.r||visitor.x<stair.x1+.8)throw Error('Obstructed exit to boat deck');
+}
 let graph=[];
 for(let d=0;d<9;d++){
  const n=4,W=270*n,H=30*n,grid=new Int32Array(W*H),q=new Int32Array(W*H);

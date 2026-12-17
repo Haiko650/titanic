@@ -38,6 +38,7 @@ cleanup(){
     if timeout 6 adb get-state 2>/dev/null | grep -qx device; then
       timeout 8 adb shell dumpsys activity exit-info fi.haiko650.titanic1912 | head -40
       timeout 8 adb logcat -d -b crash | tail -65
+      timeout 8 adb shell dumpsys activity lastanr | head -38
       timeout 8 adb logcat -d | grep -Ei 'WebGL|CONSOLE|FATAL EXCEPTION|titanic1912|onRenderProcessGone|ANR in|Input dispatching timed out' | tail -70
     fi
     free -m
@@ -106,7 +107,16 @@ shot(){
   echo "Android did not reach $1"
   return 1
 }
-sleep 7
+sleep 1
+# Close the system tutorial as soon as it appears, before shader setup.
+# Only tap a confirmed Android overlay, never a crash or ANR dialog.
+dismiss_intro(){
+  if phone_adb shell dumpsys window | grep mCurrentFocus | grep -F ImmersiveModeConfirmation; then
+    phone_adb shell input tap 374 389
+  fi
+}
+dismiss_intro
+sleep 6
 check_launcher
 # During first boot Android can terminate clients when its Google font
 # provider is replaced. Only retry this explicit system dependency event.
@@ -115,17 +125,20 @@ if ! phone_adb shell pidof fi.haiko650.titanic1912 &&
    phone_adb logcat -d -s ActivityManager:I | grep -E 'Killing [0-9]+:fi[.]haiko650[.]titanic1912/.*depends on provider com[.]google[.]android[.]gms/[.]fonts[.]provider[.]FontsProvider'; then
   sleep 15
   phone_adb shell am start -W -n fi.haiko650.titanic1912/.Tour
-  sleep 7
+  sleep 1
+  dismiss_intro
+  sleep 6
 fi
 # A first-boot profile can take the foreground during the launch. Restore a
 # live tour activity, retaining the original logcat buffer and crash checks.
 if phone_adb shell dumpsys window | grep mCurrentFocus | grep -F 'com.google.android.apps.nexuslauncher/' && phone_adb shell pidof fi.haiko650.titanic1912; then
   phone_adb shell am start -W -n fi.haiko650.titanic1912/.Tour
-  sleep 7
+  sleep 1
+  dismiss_intro
+  sleep 6
 fi
-# Dismiss the initial Android tutorial in this new phone profile.
-phone_adb shell input tap 374 389
-sleep 41
+dismiss_intro
+sleep 48
 shot exterior
 phone_adb shell dumpsys window | grep mCurrentFocus || true
 phone_adb shell input tap 227 889

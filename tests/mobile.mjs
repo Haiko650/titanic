@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-if(!fs.existsSync('index.html')) { console.log('No HTML build in this revision');process.exit(0) }
+assert.ok(fs.existsSync('index.html'),'Missing index.html');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'titanic-browser-'));
 fs.mkdirSync('screenshots',{recursive:true});
 const chrome=spawn(process.env.CHROME_PATH||'google-chrome',[
@@ -44,11 +44,11 @@ async function size(width,height){
  await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
  await wait(340);
 }
-async function capture(name,log=true){
+async function capture(name){
  await wait(370);
  const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:81,fromSurface:true});
  fs.writeFileSync('screenshots/'+name+'.jpg',Buffer.from(data,'base64'));
- if(log){for(let i=0;i<data.length;i+=7500)console.log('IMAGE '+name+' '+data.slice(i,i+7500));}
+ console.log('Captured '+name+'.jpg');
 }
 async function touch(type,x,y){
  await send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]})
@@ -98,9 +98,9 @@ try{
  await size(852,393);await js('mode(false)');await capture('ship');
  for(let i of [0,6,1,25,11,14,30,31,32,38]){
  await js("go("+i+");$('hint').style.opacity=0;render(1.3)");
- await capture('place-'+i,[0,6,1,25,11,31,38].includes(i))
+ await capture('place-'+i)
  }
- await js("mode(false);$('light').click()");await capture('evening',false);
+ await js("mode(false);$('light').click()");await capture('evening');
  assert.equal(await js('gl.getError()'),0);assert.ok(moved>x+.01,'Joystick moved the visitor');
  assert.deepEqual(result,[]);assert.deepEqual(errors,[]);
  console.log('Mobile WebGL, 39 locations, 40 straight and 28 split stair paths passed');

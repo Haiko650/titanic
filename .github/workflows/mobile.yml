@@ -4,6 +4,8 @@ on:
     paths:
       - index.html
       - tests/mobile.mjs
+      - tests/routes.mjs
+      - 'lataus/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +17,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Test routes between passenger decks
+        run: node tests/routes.mjs
+      - name: Verify the two downloadable files
+        run: |
+          cd lataus
+          sha256sum --check SHA256SUMS.txt
+          unzip -t Titanic-1912-selain.zip
+          unzip -p Titanic-1912-selain.zip Titanic-1912.html | cmp - <(unzip -p Titanic-1912.apk assets/index.html)
       - name: Check walking routes and render in Chrome
         run: node tests/mobile.mjs
       - name: Save mobile views

@@ -105,6 +105,7 @@ shot deck
 adb shell input tap 375 889
 sleep 9
 shot atlas
+# Use the centre of the active tab, excluding similarly coloured map pins.
 adb shell input tap 104 "$(cat /tmp/tour-tab-y)"
 sleep 5
 shot map-a

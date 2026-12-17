@@ -23,13 +23,15 @@ class TourFrame {
         int a=selected(shot,83,145,125,385);
         if (args[1].equals("atlas") || args[1].equals("map-a")) {
             int x=args[1].equals("atlas")?57:104;
-            int first=385,last=0;
+            // Look for a single rounded rectangle. Gold text and map pins
+            // also use this colour but do not span a full tab height.
+            int first=0,last=0,start=145;
             for(int y=145;y<385;y++) {
-                if(selected(shot,x-18,y,x+18,y+1)>17) {
-                    first=Math.min(first,y);last=y;
-                }
+                if(selected(shot,x-18,y,x+18,y+1)<13)start=y+1;
+                else if(y-start>last-first){first=start;last=y;}
             }
-            if(last-first<28 || last-first>54)throw new IllegalStateException("Missing highlighted deck tab");
+            if(last-first<28 || last-first>54)throw new IllegalStateException("Missing highlighted deck tab, longest band "+(last-first+1));
+            System.out.printf("Active tab spans rows %d to %d%n",first,last);
             java.nio.file.Files.writeString(java.nio.file.Path.of("/tmp/tour-tab-y"),Integer.toString((first+last)/2));
         }
         if (args[1].equals("exterior") || args[1].equals("stairs")) {

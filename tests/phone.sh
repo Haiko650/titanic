@@ -24,7 +24,17 @@ emulator -list-avds
 test -s "$ANDROID_AVD_HOME/rms-test.ini"
 emulator @rms-test -no-snapshot -no-boot-anim -no-audio -no-window -gpu swiftshader_indirect -skin 480x960 -memory 3072 -camera-back none -camera-front none >/tmp/rms-emulator.log 2>&1 &
 EMU=$!
-trap 'tail -20 /tmp/rms-emulator.log; kill "$EMU" 2>/dev/null || true' EXIT
+cleanup(){
+  local status=$?
+  if [[ $status != 0 ]]; then
+    adb shell dumpsys activity exit-info fi.haiko650.titanic1912 | head -40 || true
+    adb logcat -d -b crash | tail -65 || true
+    adb logcat -d | grep -Ei 'WebGL|CONSOLE|FATAL EXCEPTION|titanic1912|onRenderProcessGone|ANR in|Input dispatching timed out' | tail -70 || true
+  fi
+  tail -20 /tmp/rms-emulator.log
+  kill "$EMU" 2>/dev/null || true
+}
+trap cleanup EXIT
 adb start-server
 for i in {1..55}; do
   kill -0 "$EMU"
@@ -65,7 +75,7 @@ shot(){
   for attempt in 1 2 3 4; do
     check_launcher
     adb exec-out screencap -p > "$file"
-    if adb shell dumpsys window | grep mCurrentFocus | grep -F 'fi.haiko650.titanic1912/.Tour' &&
+    if adb shell dumpsys window | grep mCurrentFocus | grep -E 'fi\.haiko650\.titanic1912/(fi\.haiko650\.titanic1912)?\.Tour' &&
        java -Djava.awt.headless=true -cp /tmp TourFrame "$file" "$1"; then
       base64 -w 6800 "$file" | sed "s/^/SCREEN $1 /"
       return 0
@@ -78,15 +88,21 @@ shot(){
 }
 sleep 7
 check_launcher
+# A first-boot profile can take the foreground during the launch. Restore a
+# live tour activity, retaining the original logcat buffer and crash checks.
+if adb shell dumpsys window | grep mCurrentFocus | grep -F 'com.google.android.apps.nexuslauncher/' && adb shell pidof fi.haiko650.titanic1912; then
+  adb shell am start -W -n fi.haiko650.titanic1912/.Tour
+  sleep 7
+fi
 # Dismiss the initial Android tutorial in this new phone profile.
 adb shell input tap 374 389
 sleep 41
 shot exterior
 adb shell dumpsys window | grep mCurrentFocus || true
-adb shell input tap 227 879
+adb shell input tap 227 889
 sleep 14
 shot deck
-adb shell input tap 375 879
+adb shell input tap 375 889
 sleep 9
 shot atlas
 adb shell input tap 104 314

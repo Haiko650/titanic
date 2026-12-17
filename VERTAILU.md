@@ -1,5 +1,20 @@
 # Titanic 1912 · Kuvavertailu
 
+## Versiot 0.4 ja 0.5
+
+Kuvat on otettu pelin omasta 3D-näkymästä ilman painikkeita. Jokaisessa parissa kameran paikka ja suunta ovat samat. [Version 0.4 lähdekoodi](https://github.com/Haiko650/titanic/tree/a33f1fb332ef5a4bea0be28e2e0949835520330d) · [Version 0.5 lähdekoodi](https://github.com/Haiko650/titanic/tree/c57fba5cd3ee983c5bc285a52c1e370dcab1d391)
+
+| 0.4 | 0.5 |
+| --- | --- |
+| **Café Parisien** | **Café Parisien** |
+| ![Kahvila ennen](kuvat/vertailu/parisien-04.jpg) | ![Kahvila nyt](kuvat/parisien.jpg) |
+| **Ensimmäisen luokan hytti** | **Ensimmäisen luokan hytti** |
+| ![Hytti ennen](kuvat/vertailu/hytti1-04.jpg) | ![Hytti nyt](kuvat/hytti1.jpg) |
+| **Verantakahvila** | **Verantakahvila** |
+| ![Veranta ennen](kuvat/vertailu/veranta-04.jpg) | ![Veranta nyt](kuvat/veranta.jpg) |
+
+## Versiot 0.3 ja 0.4
+
 [Versio 0.3](https://github.com/Haiko650/titanic/tree/29134267419dcea683b5780aa5dac8353939d463) on vasemmalla ja [versio 0.4](https://github.com/Haiko650/titanic/tree/195b73fd1bcee9c77e9e8e2dea30feb1742b3a07) oikealla. Molemmat sarjat on piirretty pelin omasta 3D-näkymästä päivänvalossa ilman käyttöliittymää. Kameran sijainti on kussakin parissa sama. Version 0.4 kuvakulma on aiempaa kapeampi. Ruokasalissa kamera katsoo myös hieman alemmas.
 
 ## Ylätasanne

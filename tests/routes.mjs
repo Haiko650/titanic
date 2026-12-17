@@ -53,6 +53,26 @@ function verifyGuards(){
  }
 }
 verifyGuards();
+// Walk the new aisles with the actual collision code. Verify both mirror-image
+// cabins and make sure the washstands and café tables stop the visitor.
+function walkLine(d,points){
+ const [[x,z]]=points;
+ let p=startAt({x,z,d});
+ for(const [u,v] of points){
+  p=moveBy(p,u-p.x,v-p.z);
+  if(p.d!==d||p.r||Math.hypot(p.x-u,p.z-v)>.001)throw Error('Blocked at '+[d,u,v]+' near '+[p.x,p.z]);
+ }
+ return p;
+}
+for(const s of [-1,1]){
+ const p=walkLine(3,[[101.65,5.25],[101.65,8.5],[102.38,8.5],[102.38,9.3],[101.7,9.3],[101.7,8.5]].map(([x,z])=>[x,z*s]));
+ if(moveBy(p,-1.2,0).x<100.95)throw Error('Walked into the washstand');
+ walkLine(1,[[189.79,5.68*s],[194.45,5.68*s],[196.81,5.68*s],[196.81,6.27*s],[198.42,6.27*s]]);
+}
+walkLine(2,[[167.56,-7.59],[167.56,-9.6],[185.08,-9.6],[185.08,-7.59]]);
+walkLine(2,[[165.29,-10.43],[166.76,-10.43],[166.76,-9.66],[186.39,-9.66],[186.39,-10.24],[187.44,-10.24]]);
+const tableEdge=moveBy(startAt({x:167.475,z:-9.75,d:2}),0,-2.36);
+if(tableEdge.z< -11.02)throw Error('Walked into a window table');
 let graph=[];
 for(let d=0;d<9;d++){
  const n=4,W=270*n,H=30*n,grid=new Int32Array(W*H),q=new Int32Array(W*H);

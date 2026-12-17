@@ -30,3 +30,9 @@ Peli muodostaa mallin ja pintamateriaalit ohjelmallisesti. Arkistovalokuvia, pii
 Maton kuvio, flyygelin tarkka sijainti, maalaukset, kellon kehys ja metallikoristeiden muodot on suunniteltu tätä mallia varten. Samoin kävelykannen tuolien määrä ja sijainti sekä takkatulen ja ikkunoista lankeavan valon ilme ovat tulkintoja. Portaikon koristeita ja vastaanottosalin kalustusta on yksinkertaistettu.
 
 [Titanic: Honor and Gloryn Project 401](https://titanichg.com/project-401) toimi visuaalisena vertailukohtana. Vertailussa painottuivat sisätilojen mittakaavan tuntu, valo ja lähietäisyydeltä erottuvat materiaalit. Mallinnus perustuu yllä lueteltuihin historiallisiin lähteisiin. Pelin kuvia, malleja, tekstuureja, ääniä tai koodia ei ole sisällytetty tähän kierrokseen.
+
+## Kahvilat ja hytit versiossa 0.5
+
+Café Parisienin mallinnuksen lähteinä olivat edellä mainittu ensimmäisen luokan kansikartta sekä [RMS Titanic Designin kahvilatutkielma ja sen kuva-aineisto](https://www.rmstitanicdesign.co.uk/articles/a-cafe-in-paris). Suunnittelussa kiinnitettiin huomiota etenkin säleikköjen kaariin, köynnöksiin ja korikalusteisiin. Kahvilan istumapaikkojen määrä, ikkunajako, värit, maton kuvio sekä pöydillä olevat astiat ja kukat ovat mallintajan valintoja. Kahvilan ikkunoista ja uusista hyteistä näkyvät meri ja taivas on piirretty katselusuunnan perusteella. Muu laiva ei näy näistä ikkunoista.
+
+C-kannen kahden hengen hytit pohjautuvat [The Shipbuilderin vuoden 1911 kuvaukseen ensimmäisen luokan erikoishyteistä](https://www.encyclopedia-titanica.org/passenger-accommodation.html), etenkin kuvien 91–93 yhteydessä mainittuihin huonekaluihin. Kahden vuoteen, sohvan, pesupöydän ja vaatekaapin sijoittelu sovitettiin pelin huonejakoon. Malli ei yhdistä niitä tiettyyn hyttinumeroon tai matkustajaan. Peilin heijastus lasketaan huoneen geometriasta. Pelaajalla ei ole näkyvää hahmoa.

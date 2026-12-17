@@ -40,10 +40,13 @@ jobs:
           path: out
       - name: Confirm the exact APK under test
         run: |
+          if test -f lataus/Titanic-1912.apk && unzip -p lataus/Titanic-1912.apk assets/index.html | cmp -s - index.html; then
+            (cd lataus && sha256sum --check SHA256SUMS.txt)
+            cp lataus/Titanic-1912.apk out/
+          fi
           sha256sum out/Titanic-1912.apk
           unzip -p out/Titanic-1912.apk assets/index.html | cmp - index.html
-          # Include only the finished, public APK with the test record.
-          base64 -w 6800 out/Titanic-1912.apk | sed 's/^/APK_DATA /'
+          "$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)" verify out/Titanic-1912.apk
       - name: Start an Android 14 phone and open the tour
         run: bash tests/phone.sh
       - uses: actions/upload-artifact@v4

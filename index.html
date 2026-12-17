@@ -10,6 +10,9 @@ dialog{background:linear-gradient(125deg,#18364a,#081d2b 82%);border:var(--borde
 @media(max-width:620px){body{--top:max(15px,env(safe-area-inset-top));--edge:14px;--bottom:max(15px,env(safe-area-inset-bottom))}h1{font-size:clamp(.95rem,4.2vw,1.3rem);letter-spacing:.072em}.brand{gap:7px}.flag{width:34px}.brand p{font-size:.65rem;letter-spacing:.18em;margin-top:3px}.tools{gap:5px}.tools button{width:38px;height:38px}.tools svg{width:19px}nav{width:min(calc(100vw - 24px),422px);padding:4px}nav button{padding:0 4px;flex:auto;gap:6px;font-size:.88rem;height:46px}nav button svg{width:19px}#hint{font-size:.84rem;gap:6px}#joy{left:18px;bottom:calc(108px + var(--bottom));width:110px;height:110px}#room{font-size:1.12rem;line-height:1.15;max-width:calc(100vw - 198px)}#level{font-size:.7rem}dialog{padding:17px}#tabs button{height:38px;font-size:.92rem}#plan{height:98px}}
 @media(max-width:365px){.brand .flag{display:none}nav button{font-size:.84rem}nav button svg{width:16px}#hint{font-size:.8rem}.tools button{width:35px;height:36px}#room{font-size:1.04rem;max-width:calc(100vw - 182px)}}
 @media(max-height:500px) and (orientation:landscape){body{--bottom:10px;--top:12px;--edge:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}nav button{height:39px;font-size:.88rem;padding:0 14px}.tools button{width:39px;height:39px}#joy{bottom:24px;width:104px;height:104px}#room{font-size:1.28rem}.brand p,small{display:none}footer{gap:6px}dialog{padding:12px 18px;max-height:96dvh}h2{font-size:1.4rem}.heading button{height:36px;width:36px}#tabs{margin-top:4px;padding:3px}#tabs button{height:33px}#plan{height:72px}#list{min-height:50px}#hint{font-size:.82rem}}
+#tabs button[aria-pressed=true]{color:#102a3c;font-weight:700}#level:empty{display:none}#loc.single #level{display:none}#loc.single #room{padding-top:.21em}#loc{max-width:calc(100vw - 245px)}.walking #hint{margin-bottom:3px}
+@media(min-width:620px) and (max-height:510px){.walking nav{opacity:.83}.walking #hint{position:absolute;bottom:48px}.walking #joy{width:93px;height:93px}}
+@media(max-width:620px){#loc{max-width:calc(100vw - 198px)}#list em{font-size:.808rem}.brand .flag{stroke:none}}
 </style></head>
 <body>
 <canvas id="view" aria-label="Titanicin vuorovaikutteinen kolmiulotteinen malli" tabindex="0"></canvas>
@@ -40,7 +43,7 @@ dialog{background:linear-gradient(125deg,#18364a,#081d2b 82%);border:var(--borde
 <a href="https://titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php">Kansien ja matkustajatilojen kuvaukset</a>
 <a href="https://titanicinquiry.org/BOTInq/BOTReport/botRepWC.php">Vesitiiviit osastot</a>
 <a href="https://www.encyclopedia-titanica.org/passenger-accommodation.html">The Shipbuilder, matkustajatilat, 1911</a>
-<a href="https://www.loc.gov/resource/cph.3a27608/">Library of Congress, Olympicin portaikko</a>
+<a href="https://commons.wikimedia.org/wiki/File:Grand_staircase.jpg">Olympicin portaikko, The Shipbuilder, 1911</a>
 <a href="https://titanicverein.ch/titanic/bauplane-olympic-titanic/">Titanic-Verein Schweiz, piirustusten muutokset</a>
 <a href="https://www.encyclopedia-titanica.org/what-height-are-titanics-funnels.html">Savupiippujen korkeudet ja kallistus</a>
 </div></dialog>
@@ -170,11 +173,24 @@ function paint(){
  next(31,'#efe5d6');frame(0,0,256,256,6,'#a7977b','#fffdf4');frame(12,12,232,232,4,'#fdfaf2','#c6b89f');flower(128,128,33,'#c9b899','#f8f6e8');
  next(32,'#f4e3bf');for(let j=25;j<240;j+=9){line(18,j,230-rnd()*35,j,'#795841',2)}
  next(33);rug('#bb7971','#e6c398','#885846');
- next(34,'#f8d7a6');frame(3,3,250,250,8,'#453929','#46352b');for(let i=0;i<16;i++){line(128,128,128+100*S(i*pi/8),128-100*C(i*pi/8),'#615032',2)}circle(128,128,98,'#502f21',4);circle(128,128,30,'#d1a459');label('STOP',128,18,23,'#6f3721');label('AHEAD',60,130,16,'#662613');label('ASTERN',195,130,16,'#662613');
+ next(34);circle(128,128,127,'#493122');circle(128,128,122,'#d7a348');circle(128,128,114,'#feebc2');for(let i=0;i<16;i++){line(128,128,128+100*S(i*pi/8),128-100*C(i*pi/8),'#615032',2)}circle(128,128,98,'#502f21',4);circle(128,128,30,'#d1a459');label('STOP',128,38,19,'#6f3721');label('AHEAD',60,130,16,'#662613');label('ASTERN',195,130,16,'#662613');
  next(35,'#c99a55');for(let x=0;x<256;x+=11)for(let y=0;y<256;y+=9){rect(x,y,7,3,'#f0cb8e');rect(x+2,y+5,7,2,'#936237')}
  next(36);for(let s of signs){for(let j=0;j<2;j++){a.strokeStyle=j?'#261c16':'#c5964f';a.lineWidth=j?5:12;a.beginPath();a.moveTo(128,236);a.bezierCurveTo(128+s*187,90,128+s*52,-20,128+s*21,49);a.bezierCurveTo(128+s*3,98,128+s*115,86,128+s*63,48);a.stroke()}}rect(1,0,6,256,'#35241a');rect(248,0,6,256,'#35241a');flower(128,147,29,'#cca05b','#825025');
  next(37,'#ebdfce');for(let i=0;i<13;i++)rect(2,20+i*17,252,11,'#504334');frame(0,0,256,256,10,'#e3cfb1','#b49975');
- next(38);return out.canvas
+ next(38,'#6a361d');grain(1,3700);
+ frame(1,1,254,254,7,'#b7793e','#3a1a0d');frame(10,9,236,237,3,'#451708','#b26832');
+ for(let s of signs){
+ a.save();a.translate(128,0);a.scale(s,1);
+ for(let i=0;i<5;i++){a.beginPath();a.moveTo(6+i*5,220);a.bezierCurveTo(71,197,58,150+i*9,99,156+i*6);a.bezierCurveTo(141,168+i*8,68,256,61,212+i*3);a.strokeStyle=['#a56029','#5a2a12','#c78241','#5b2916','#b06832'][i];a.lineWidth=4;a.stroke()}
+ for(let i=0;i<14;i++){let t=i*.18;flower(8+99*S(t),105-81*C(t),7.2,'#b06a32','#6c3315')}
+ let c=grad(36,65,101,46,'#51260e','#db9951','#7d3f1e','#c0843c','#643014');
+ a.fillStyle=c;a.beginPath();a.moveTo(67,64);a.bezierCurveTo(100,50,91,117,84,143);a.quadraticCurveTo(88,173,104,197);a.bezierCurveTo(83,192,60,207,52,194);a.bezierCurveTo(71,145,35,147,65,109);a.bezierCurveTo(40,105,66,85,59,80);a.fill();
+ for(let i=0;i<6;i++){a.beginPath();a.moveTo(65+i*2,113);a.bezierCurveTo(45+i*6,151,87-i,150,51+8*i,193);a.strokeStyle=i%2?'#592b12':'#c18043';a.lineWidth=2;a.stroke()}
+ circle(69,64,13,'#5d3015');circle(66,66,10,'#c68641');circle(65,67,8,'#a36631');circle(68,59,9,'#74451f');
+ for(let j=0;j<2;j++){a.strokeStyle=j?'#cb8b4c':'#512614';a.lineWidth=j?5:10;a.beginPath();a.moveTo(62,85);a.quadraticCurveTo(32,77,32,55);a.lineTo(13,39);a.stroke();a.beginPath();a.moveTo(81,87);a.quadraticCurveTo(108,105,86,125);a.stroke()}
+ a.restore()}
+ for(let i=0;i<12;i++){let t=T*i/12;flower(128+31*C(t),173+27*S(t),7,'#cf8744','#733915')}
+ next(39);return out.canvas
 }
 
 function rail(x,z,X,Z,b=0,h=1.04){
@@ -245,7 +261,7 @@ function hull(){
  }}
  for(let y of [2.8,6.1,8.5])for(let i=1;i<xs.length;i++){let a=xs[i-1],b=xs[i];panel(a,s*(beam(a)+.01),b,s*(beam(b)+.01),y,.042,0x26303b)}
  const name=(x,u,y,m,h)=>{let l=x-s*u,r=x+s*u;panel(l,(beam(l)+.10)*s,r,(beam(r)+.10)*s,y,h,white,m)};
- name(9,3.4,9.56,29,2.46);name(262,2.35,9.57,30,2.12);
+ name(9.4,3.62,9.298,29,2.711);name(262,2.35,9.57,30,2.12);
  const x=6.9,z=(beam(x)+.20)*s;
  ball(x,8.55,z,.8,iron,0,.79,.43);
  tube([x,8.45,z],[x+.36,6.55,z+s*.24],.24,iron,8);for(let g of signs)tube([x+.36,6.6,z+s*.23],[x+.36+g*.8,7.45,z+s*.23],.22,iron,7,.35)
@@ -496,9 +512,15 @@ function grand(r){
  box(p+(j?-.5:.5)*3.2/n,y-.027,z,.039,.037,wid,brass,50)}
  }
  for(let s of signs){ban(k,s*f,X,s*f,H,0);ban(k,s*(f+.043),X,s*(f+.043),H,h);
- ban(x,s*w,k,s*w,h,h);ban(k,s*w,X,s*w,h,h);let v=d?X:X+1.15;
+ ban(x,s*w,k,s*w,h,h);ban(k,s*w,X,s*w,h,h);
+ let Z=s*w;
+ q([k,H-.28,Z],[X,h-.29,Z],[X,h+.048,Z],[k,H+.074,Z],oak,2,3.8,1);
+ tube([k,H-.253,Z],[X,h-.252,Z],.047,walnut,6);
+ tube([k,H+.039,Z],[X,h+.025,Z],.041,oak,6);
+ q([k,H-.274,Z],[X,h-.29,Z],[X,h-.29,s*f],[k,H-.274,s*f],oak,6,3,1);
+ for(let v1 of [0,.28,.59,.9]){let x2=mix(k,X,v1);box(x2,h-.214,s*(w+.034),.186,.242,.184,oak,2)}let v=d?X:X+1.15;
  if(!d){ban(X,s*f,v,s*f,h,h)}
- if(s===1)ban(v,f,v,-f,h,h);
+ if(s===1&&(!d||x===158&&d===1))ban(v,f,v,-f,h,h);
  if(!d&&x===89){let u=X+.024;box(u,.025,s*f,.34,.64,.34,oak,2);
  ball(u,.867,s*f,.147,0x58442e,50,.22,.141);ball(u,1.151,s*f,.106,0x715031,50);
  tube([u,.95,s*f],[u,1.31,s*(f+.19)],.043,brass);ball(u,1.417,s*(f+.19),.115,light,49)}
@@ -506,8 +528,16 @@ function grand(r){
  group(d,1);end(x-.055,-w,w,6);stop(x-.055,0,.13,2*w,true);
  panel(x-.035,w,x-.035,-w,H-h,Math.max(1.33,h-H),white,6,6);
  if(!d||d===1&&x===158){
- let a=x+.057;panel(a,1.23,a,-1.23,-.33,2.44,white,17);
- for(let s of signs){post(a,s*1.35,2.34,oak,.102);for(let n=0;n<6;n++)box(a,.11+n*.299,s*2.36,.137,.029,1.65,oak,2)}
+ let a=x+.057;
+ panel(a,1.34,a,-1.34,-.6,2.68,white,38);
+ panel(a+.024,.501,a+.024,-.501,.31,1.002,white,17);
+ hoop([a+.062,.807,0],[0,.414,0],[0,0,.414],.028,brass,38);
+ for(let s of signs){
+ post(a,s*1.45,2.24,oak,.115);
+ for(let z of [1.73,2.86])box(a,.02,s*z,.145,2.34,.082,oak,2);
+ for(let y of [-.61,2.086,2.21])box(a,y,0,.242,.094,3.23,oak,2);
+ for(let i=0;i<21;i++){let t=i*pi/20;ball(a+.015,2.15+.445*S(t),1.5*C(t),.1,oak,2,.081,.142,7)}
+ }
  }else panel(x+.023,.87,x+.023,-.87,.17,1.19,white,18)
 }
 function dome(x){
@@ -906,12 +936,12 @@ function pin(d,x,z,ang,up,name,note){
  pins.push({d,x,z,ang,up,name,note})
 }
 pin(0,100.95,10.48,2,7,'Venekansi','Kävelyreitti veneiden vierellä')
-pin(0,61.59,1.93,214,-8,'Komentosilta','Ruori ja konekäskynvälittimet')
+pin(0,61.55,1.74,227,-10,'Komentosilta','Ruori ja konekäskynvälittimet')
 pin(0,80.14,1.94,-36,-8,'Radiohuone','Langaton lennätin')
 pin(0,97.75,1.35,193,10,'Portaikon ylätasanne','Takorauta, messinki ja lasikupoli')
-pin(0,101.27,-6.84,0,-6,'Voimistelusali','Kuntopyörät ja soutulaitteet')
+pin(0,101.27,-6.84,0,-5,'Voimistelusali','Kuntopyörät ja soutulaitteet')
 pin(0,165.1,-10.04,164,9,'Perän veneryhmä','Veneet ja taavetit')
-pin(1,96.59,0,180,12,'Pääportaikko','Katso ylös kupoliin ja tutki kelloa')
+pin(1,95.43,0,180,18,'Pääportaikko','Katso ylös kupoliin ja tutki kelloa')
 pin(1,73.75,11.44,0,-3,'Lasitettu kävelykansi','Tuulelta suojattu etuosa')
 pin(1,100.95,4.14,7,-4,'Luku- ja kirjoitussali','Vaaleat paneelit ja kirjoituspöydät')
 pin(1,129.6,.18,179,-6,'Salonki','Ensimmäinen luokka')
@@ -1052,7 +1082,7 @@ void main(){
 const helpers=`
 float hash2(vec2 uv){return texture(noiseT,uv/256.).r;}
 float noise(vec2 p){vec2 f=fract(p);return hash2(floor(p)+.5+f*f*(3.-2.*f));}
-vec3 fogColor(){return mix(vec3(.842,.889,.9),vec3(.94,.614,.434),night);}
+vec3 fogColor(){return mix(vec3(.79,.862,.895),vec3(.94,.614,.434),night);}
 vec3 skyColor(vec3 d){
  float y=clamp(d.y,0.,1.);float g=pow(1.-y,4.);
  vec3 sky=mix(mix(vec3(.128,.374,.626),vec3(.094,.134,.292),night),fogColor(),g);
@@ -1108,8 +1138,8 @@ void main(){
  if(m==48){al=mix(al,skyColor(rev),.32+.59*fres);sunLit=vec3(.842);}
  if(m==51){al=mix(vec3(.992,.929,.759),vec3(.642,.851,.945),rough*.46+ndv*.55);lit=.61;}
  if(m==52){
- vec2 t=P.xz*5.1;float wave=noise(t+time*.49)*noise(t*.75-time*.56);
- al=mix(vec3(.057,.374,.439),vec3(.7,.967,.902),wave);lit=.27;
+ vec2 t=P.xz*5.1;float wave=.5*noise(t+time*.49)+.5*noise(t*.75-time*.56);
+ al=mix(vec3(.084,.427,.505),vec3(.46,.79,.78),wave)+vec3(.204,.29,.26)*pow(abs(cos(wave*5.2)),17.)+vec3(.45,.44,.34)*pow(1.-ndv,4.);lit=.21;
  }
  if(walking>.5){
  float fg=texture(aoTex,(vec2(28.,112.+224.*deck)+P.xz*7.)/2048.).r;
@@ -1123,11 +1153,14 @@ void main(){
  float nd=clamp(.615+.2*n.y+.142*n.x+.054*n.z,.32,1.);
  vec3 indirect=vec3(.94,.897,.824)*nd;
  float lamp=.5+.5*cos(P.x*1.63)*cos(P.z*1.42);
- indirect+=vec3(1.,.786,.512)*(.163+.205*lamp);
- indirect+=vec3(.12,.148,.172)*smoothstep(5.,12.8,abs(P.z));
+ indirect+=vec3(1.,.786,.512)*(.125+.242*lamp);
+ indirect+=vec3(.132,.176,.208)*smoothstep(5.,12.8,abs(P.z));
  if(deck>7.5)indirect*=vec3(.817,.717,.621);
  vec3 colr=al*mix(sunLit,indirect,warm)*occ;
- if(m==50)colr+=mix(vec3(.1,.085,.037),vec3(.449,.291,.115),.5+.45*cos(rev.y*18.))*(.36+fres);
+ if(m==50){
+ float flare=pow(max(0.,dot(rev,normalize(vec3(-.69,.314,.675)))),8.);
+ colr*=.67+.34*smoothstep(-.4,.51,rev.y);
+ colr+=mix(vec3(.04,.035,.02),vec3(.694,.521,.18),.45+.32*cos(rev.y*23.)+.134*cos(rev.x*19.))*(.23+fres)+vec3(1.,.823,.41)*flare*.61;}
  if(m==1||m==2||m==3||m==23||m==24||m==6||m==7)colr+=vec3(.865,.786,.65)*fres*.144*occ;
  colr+=tint*spec*(m==50?.85:(m==48?.47:.057))*(1.-warm*.58);
  if(m==49){colr=al*1.22+vec3(.12,.055,.017);}
@@ -1159,19 +1192,23 @@ void main(){
  float dist=max(.09,eye.y)/max(-d.y,.0001);
  vec2 p=eye.xz+d.xz*dist;
  float t=time*.52;
- vec2 w=p*vec2(.722,1.883);
+ float slope=1.-smoothstep(80.,660.,dist)*.94;
+ vec2 w=p*vec2(.237,.493);
  float a=fbm(w+vec2(t,-t*.47)),b=fbm(w*.57+vec2(-t,.45*t));
- vec3 n=normalize(vec3(a-.53,1.51,(b-.5)*1.12));
+ float finer=fbm(3.1*w+vec2(-t*1.1,t));
+ a=mix(a,finer,.31*slope);
+ vec3 n=normalize(vec3((a-.51)*.47*slope,1.42,(b-.5)*.51*slope));
  vec3 rev=reflect(d,n);
- float f=.09+.91*pow(clamp(1.+dot(n,d),0.,1.),4.);
- vec3 sea=mix(vec3(.017,.168,.222),vec3(.026,.307,.368),a)*mix(vec3(1.),vec3(.563,.433,.53),night);
- vec3 r=skyColor(rev);
+ float edge=clamp(.05-d.y*.85-(a-.5)*.32*slope,.0,1.);
+ float f=.078+.58*pow(1.-edge,4.);
+ vec3 sea=mix(vec3(.019,.151,.208),vec3(.032,.341,.402),a)*mix(vec3(1.),vec3(.563,.433,.53),night);
+ vec3 r=skyColor(rev)*vec3(.614,.827,.96);
  if(walking<.5){
- vec2 uv=pos*.5+.5+vec2((a-.5)*.032,(b-.5)*.09);
+ vec2 uv=pos*.5+.5+vec2((a-.5)*.019,(b-.5)*.058);
  vec4 ship=texture(refTex,uv);
- r=mix(r,ship.rgb,ship.a*.85);
+ r=mix(r,ship.rgb,ship.a*.998);
  }
- c=mix(sea,r,clamp(f+.078,0.,1.));
+ c=mix(sea,r,clamp(f+.028,0.,1.));
  vec3 sun2=normalize(mix(sun,vec3(-.72,.067,.473),night));
  c+=vec3(1.,.784,.445)*pow(max(dot(rev,sun2),0.),200.)*1.24;
  float stern=clamp(p.x-257.,0.,950.);
@@ -1180,7 +1217,7 @@ void main(){
  float bow=abs(abs(p.y)-clamp(p.x*.256,0.,14.1));
  wake+=.73*(1.-smoothstep(.2,2.7,bow))*(1.-smoothstep(0.,148.,p.x))*step(-.8,p.x);
  c=mix(c,vec3(.84,.93,.9),min(.86,wake*smoothstep(.37,.697,a)));
- c=mix(c,fogColor(),smoothstep(380.,2650.,dist));
+ c=mix(c,fogColor(),smoothstep(235.,1340.,dist));
  }
  fragColor=vec4(c,1.);
 }`;
@@ -1295,14 +1332,14 @@ function resetInput(){
 function positionText(){
  if(!walking)return;
  let s=label(player),d=decks[player.d];
- if($('room').textContent!==s)$('room').textContent=s;
+ $('loc').classList.toggle('single',s===d);if($('room').textContent!==s)$('room').textContent=s;
  if($('level').textContent!==d.toUpperCase())$('level').textContent=d.toUpperCase()
 }
 function mode(on){
  walking=on;dirty=1;resetInput();
  pressed('walk',on);pressed('orbit',!on);
  document.body.classList.toggle('walking',on);$('loc').hidden=!on;
- if(!on){let portrait=innerWidth<innerHeight;angle=portrait?1.098:.676;elev=portrait?.206:.115;zoom=1}
+ if(!on){let portrait=innerWidth<innerHeight;angle=portrait?1.049:.613;elev=portrait?.153:.081;zoom=1}
  positionText();hint(on?'Liiku ohjaimella · katso vetämällä':'Pyöritä vetämällä · lähennä nipistämällä')
 }
 function go(k){

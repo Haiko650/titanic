@@ -73,6 +73,21 @@ walkLine(2,[[167.56,-7.59],[167.56,-9.6],[185.08,-9.6],[185.08,-7.59]]);
 walkLine(2,[[165.29,-10.43],[166.76,-10.43],[166.76,-9.66],[186.39,-9.66],[186.39,-10.24],[187.44,-10.24]]);
 const tableEdge=moveBy(startAt({x:167.475,z:-9.75,d:2}),0,-2.36);
 if(tableEdge.z< -11.02)throw Error('Walked into a window table');
+// Both lanes beside the A-deck bronze must be open. One may cross
+// between lanes on the landing, never through the centre post or handrail.
+const stair=flights.find(r=>r.centreRail);
+if(!stair || stair.d!==0 || !blocked(1,stair.x1+.119,0))throw Error('Missing central newel');
+for(let sign of [-1,1]){
+ const base=startAt({x:stair.x1+.85,z:0,d:1});
+ if(moveBy(base,-2,0).x<stair.x1+.5)throw Error('Walked through the bronze');
+ const lane=moveBy(base,0,.78*sign);
+ const halfway=moveBy(lane,-2.36,0);
+ if(halfway.r!==stair||moveBy(halfway,0,-1.56*sign).z*sign<.28)throw Error('Crossed central handrail');
+ const landing=moveBy(halfway,-2.4,0);
+ const across=moveBy(landing,0,-1.56*sign);
+ const back=moveBy(across,4.76,0);
+ if(back.r||back.d!==1||Math.hypot(back.x-base.x,back.z+.78*sign)>.001)throw Error('Blocked at landing');
+}
 let graph=[];
 for(let d=0;d<9;d++){
  const n=4,W=270*n,H=30*n,grid=new Int32Array(W*H),q=new Int32Array(W*H);
@@ -91,7 +106,7 @@ for(let d=0;d<9;d++){
  for(let r of ramps)if(r.d+r.skip===d)bar(Math.min(r.low,r.high),Math.max(r.low,r.high),r.z-r.w,r.z+r.w);
  let locs=pins.map((k,i)=>({...k,i})).filter(t=>t.d===d);
  flights.forEach((r,i)=>{
-  if(r.d===d||r.d+1===d)locs.push({x:r.x1+.85,z:r.d===d?2.45:0,i:'G'+i})
+  if(r.d===d||r.d+1===d)locs.push({x:r.x1+.85,z:r.d===d?2.45:r.centreRail?.78:0,i:'G'+i})
  });
  ramps.forEach((r,i)=>{
   let s=Math.sign(r.high-r.low);

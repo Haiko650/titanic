@@ -112,10 +112,11 @@ try{
  let p=startAt({x:a-s*j*.45,z:r.z,d}),q=moveBy(p,b-a+s*j*.91,0);
  if(q.d===d||q.r||Math.abs(q.x-b-s*j*.46)>.1||!foot(p.x,p.z,p))failures.push('steps '+a+' '+r.z)
  }}
- for(let {d,x1} of flights)for(let s of [-1,1]){
- let p=startAt({x:x1+.86,z:0,d:d+1}),v=moveBy(p,-4.76,0);v=moveBy(v,0,s*2.35);v=moveBy(v,4.76,0);
- let q=moveBy(v,-4.76,0);q=moveBy(q,0,-s*2.35);q=moveBy(q,4.76,0);
- if(v.d!==d||q.d!==d+1||Math.abs(q.x-p.x)>.1)failures.push('grand '+d+' '+s)
+ for(let {d,x1,centreRail} of flights)for(let s of [-1,1]){
+ let z=centreRail?s*.78:0;
+ let p=startAt({x:x1+.86,z,d:d+1}),v=moveBy(p,-4.76,0);v=moveBy(v,0,s*2.35-z);v=moveBy(v,4.76,0);
+ let q=moveBy(v,-4.76,0);q=moveBy(q,0,z-s*2.35);q=moveBy(q,4.76,0);
+ if(v.d!==d||q.d!==d+1||Math.hypot(q.x-p.x,q.z-p.z)>.1)failures.push('grand '+d+' '+s)
  }
  return failures})()`);
  console.log('Route failures',result);

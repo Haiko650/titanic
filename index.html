@@ -37,7 +37,7 @@ dialog{inset:var(--nt) var(--nr) var(--nb) var(--nl);max-width:calc((100vw - var
 <div class="scroll guide">
 <p id="local"></p><p>Versio 0.6 · Huhtikuu 1912</p><h3>Ohjaus</h3>
 <p>Pyöritä ulkokuvaa yhdellä sormella. Lähennä levittämällä kahta sormea ja siirrä suurennettua näkymää vetämällä kahdella sormella. Kaksoisnapautus lähentää kohdetta tai palauttaa koko laivan. <b>Kävele</b> vie venekannelle tai viimeiseen kävelypaikkaan. Liiku vasemman alakulman ohjaimella ja käännä katsetta vetämällä muualta. Kahdella napautuksella kävelet suoraan eteenpäin muutaman askeleen.</p>
-<p>Avoimista ovista voi kulkea. Pääportaissa noustaan leveää keskiosaa välitasanteelle, käännytään ja jatketaan reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä. Ulkokuvassa hiiren rulla lähentää ja Shift-näppäin pohjassa voit siirtää suurennettua näkymää hiirellä.</p>
+<p>Avoimista ovista voi kulkea. A-kannella nouse pääportaita valaisinpatsaan kummalta tahansa puolelta välitasanteelle. Käänny siellä ja jatka reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä. Ulkokuvassa hiiren rulla lähentää ja Shift-näppäin pohjassa voit siirtää suurennettua näkymää hiirellä.</p>
 <h3>Mallin tarkkuus</h3>
 <p>Laiva on mallinnettu metrimittakaavassa huhtikuun 1912 asussa. Pituus on 269,0 m ja suurin leveys 28,2 m. Kansivälit, päätilojen järjestys, veneryhmät ja monet huonemitat perustuvat aikakauden lähteisiin.</p>
 <p>Tämä on tulkinta. Rungon kaaret, aukotus, ovet, osa kulkureiteistä, hyttijako, laitteet, veistokset, tekstiilit ja värisävyt ovat likimääräisiä. Kaikki hytit, huoltotilat ja alimmat kannet eivät ole mukana. Luokkarajoituksia ei ole. Kartta esittää kierroksen tiloja.</p>
@@ -564,7 +564,7 @@ function floors(a,b,m=1,y=0,z=-20,Z=20,ceil=false,t=m===1?4.65:1.75){
 }
 function routes(){
  for(let [x,top,end] of [[89,0,5],[158,1,3]])for(let d=top;d<end;d++){
- let r={d,x,x1:x+4.9,z:0,w:3.25,landing:1.7,split:1.55,grand:true};
+ let r={d,x,x1:x+4.9,z:0,w:3.25,landing:1.7,split:1.55,grand:true,centreRail:d===0};
  holes[d].push([x,x+4.9,-3.25,3.25]);if(!d)holes[d].push([93.9,95.05,-1.57,1.57]);flights.push(r)}
  function ramp(d,low,high,z,w,skip=1){
  const r={d,low,high,z,w:w/2,skip},a=Math.min(low,high),b=Math.max(low,high);ramps.push(r);for(let j=0;j<skip;j++)holes[d+j].push([a,b,z-w/2,z+w/2])}
@@ -1140,7 +1140,7 @@ function bed(x,z,bunk=false){
 // Dressed figures for the oak relief and cast-bronze lamps. Coordinates in
 // each local workshop frame are depth, height, distance from the centreline.
 function statuette(x,y,z,side,lamp=false){
- const scale=lamp?.475:1,depth=lamp?1:.53;
+ const scale=lamp?.499:1,depth=lamp?1:.53;
  const P=(u,v,w)=>[x+scale*u*depth,y+scale*v,z+scale*w*side];
  const oak=lamp?0x926a39:0xb27540,dark=lamp?0x533c2a:0x754225;
  const hem=lamp?0xb58a4c:0xcf9352,m=lamp?75:76;
@@ -1192,12 +1192,18 @@ function statuette(x,y,z,side,lamp=false){
   for(let j of signs){
    let a=[0,.615,j*.116],b=[j*.097,.345,j*.123],c=[-.023,.1,j*.139];
    cord(a,b,.12,.083);cord(b,c,.084,.053);oval(.046,.068,j*.133,.132,.066,.081);
-   for(let k=0;k<6;k++){
-    let t=k/5;
-    arc([-.084,1.04,.129*j],[-.257,1.091+.295*t,j*.42],[-.198,.734+t*.677,j*(.417+.088*t)],.051,hem,5)
+   for(let k=0;k<12;k++){
+    let t=k/11;
+    const feather=[-.198-.112*t,.817+t*.659,j*(.351+.233*t)];
+    arc([-.084,1.04,.129*j],[-.276,1.091+.295*t,j*.442],feather,.071,k%2?hem:oak,6);
+    arc([-.069,1.04,.129*j],[-.242,1.091+.295*t,j*.442],feather,.018,hem,6)
    }
   }
-  mantle([[.48,-.013,.282,.206,.144],[.72,-.035,.243,.224,.377],[.901,0,.189,.171,.055],[1.101,0,.205,.157,.055]],7,35);
+  mantle([[.48,-.013,.282,.206,.144],[.524,-.015,.264,.216,.122],[.641,-.039,.26,.226,.255],[.72,-.035,.243,.224,.377],[.846,.008,.214,.182,.153],[.901,0,.189,.171,.055],[1.101,0,.205,.157,.055]],9,54);
+  for(let j=0;j<7;j++){
+   let t=(j-3)/3;
+   arc([.171,.968,.113*t],[.317-.063*t*t,.751,.173*t-.046],[.252-.09*t*t,.475,.219*t-.027],.018,hem,8)
+  }
  }
  // Bodice, sash, collar and sleeves.
  oval(.052,1.12,-.004,.162,.213,.194);
@@ -1229,7 +1235,11 @@ function statuette(x,y,z,side,lamp=false){
   cord(t,[.274,1.827,-.489],.092,.194,hem,12);
   cord([.274,1.82,-.489],[.274,1.859,-.489],.197,.205,hem,12);
   let glow=P(.274,2.035,-.489);
-  ball(...glow,.099,light,49,.119,.099,13);
+  ball(...glow,.099,light,49,.119,.099,22);
+  for(let i=0;i<12;i++){
+   let a=i*T/12;
+   cord([.274+.125*C(a),1.769,-.489+.125*S(a)],[.274+.204*C(a),1.944,-.489+.204*S(a)],.031,.003,hem,5)
+  }
   sources.push([D,glow[0],glow[2],2.42,.83,glow[1]]);
  }
  // Simplified carved profile turned toward the dial. Locks sit behind it.
@@ -1255,12 +1265,24 @@ function statuette(x,y,z,side,lamp=false){
  }
 }
 function bronzeLamp(x,z,s){
- // Octagonal plinth at the end of each A-deck handrail.
+ // Carved plinth at the foot of the central A-deck balustrade.
  box(x,.043,z,.333,.955,.333,0x96542c,2);
  for(let k of signs){
   box(x+k*.166,.238,z,.036,.646,.206,walnut,2);
   box(x,.238,z+k*.166,.206,.646,.036,walnut,2);
   for(let j of signs)cyl(x+j*.133,.157,z+k*.133,.037,.746,oak,7,.037,2)
+ }
+ for(let j of signs){
+  for(let s of signs){
+   for(let h of [.188,.223,.832,.878]){
+    cyl(x+j*.133,h,z+s*.133,.048,.033,0x70381c,8,.048,2)
+   }
+  }
+  for(let i=0;i<10;i++){
+   let a=T*i/10;
+   ball(x+j*.193,.571+.138*S(a),z+.069*C(a),.024,0xa76c3d,2,.048,.017,7)
+  }
+  ball(x+j*.197,.57,z,.028,0xbd8151,2,.089,.044,9)
  }
  for(let [y,r,d,c] of [[.042,.403,.092,walnut],[.135,.366,.069,oak],[.89,.36,.078,oak],[.96,.417,.047,walnut],[1.007,.403,.026,oak]]){
   box(x,y,z,r,d,r,c,2)
@@ -1370,7 +1392,33 @@ function grand(r){
  for(let v1 of [0,.28,.59,.9]){let x2=mix(k,X,v1);box(x2,h-.214,s*(w+.034),.186,.242,.184,oak,2)}let v=d?X:X+1.15;
  if(!d){ban(X,s*f,v,s*f,h,h)}
  if(s===1&&(!d||x===158&&d===1))ban(v,f,v,-f,h,h);
- if(!d&&x===89)bronzeLamp(X+.057,s*f,s)
+ if(r.centreRail){
+  // Turn the two outer handrails outward at the bottom step.
+  let p=[X,.96,s*f];
+  for(let i=1;i<=13;i++){
+   let t=i*pi/26;
+   let a=X+.238*S(t),b=s*(f+.249*(1-C(t))),v=[a,.96,b];
+   tube(p,v,.079,walnut,10,.079,72);
+   tube([p[0],.126,p[2]],[a,.126,b],.067,oak,8,.067,72);
+   if(i%4===0)cyl(a,.124,b,.024,.802,0x563724,8,.024,75);
+   p=v
+  }
+  const [a,,b]=p;
+  box(a,.016,b,.214,.937,.214,oak,2);
+  for(let h of [.044,.18,.767,.912,.996])box(a,h,b,.252,.051,.252,walnut,2);
+  cyl(a,1.04,b,.084,.08,brass,12,.052,50);
+  ball(a,1.174,b,.081,0x96663a,2,.119,.081,12);
+  for(let i=0;i<10;i++){
+   const j=i*T/10;
+   ball(a+.065*C(j),1.166,b+.065*S(j),.024,0xb47c48,2,.088,.024,7)
+  }
+  stop(a,b,.211,.211)
+ }
+ }
+ if(r.centreRail){
+  ban(k,0,X,0,H,0);
+  bronzeLamp(X+.119,0,-1);
+  stop(X+.119,0,.423,.423)
  }
  group(d,1);end(x-.055,-w,w,6);stop(x-.055,0,.13,2*w,true);
  panel(x-.035,w,x-.035,-w,H-h,Math.max(1.33,h-H),white,6,6);
@@ -2355,7 +2403,7 @@ pin(0,80.14,1.94,-36,-8,'Radiohuone','Langaton lennätin')
 pin(0,97.98,2.01,197,10,'Portaikon ylätasanne','Takorauta, messinki ja lasikupoli')
 pin(0,101.27,-6.84,0,-5,'Voimistelusali','Kuntopyörät ja soutulaitteet')
 pin(0,165.1,-10.04,164,9,'Perän veneryhmä','Veneet ja taavetit')
-pin(1,96.32,0,180,12,'Pääportaikko','Katso ylös kupoliin ja tutki kelloa')
+pin(1,96.2,-.63,177,11,'Pääportaikko','Katso ylös kupoliin ja tutki kelloa')
 pin(1,73.75,11.44,0,-3,'Lasitettu kävelykansi','Tuulelta suojattu etuosa')
 pin(1,100.95,4.14,7,-4,'Luku- ja kirjoitussali','Vaaleat paneelit ja kirjoituspöydät')
 pin(1,129.6,.18,179,-6,'Salonki','Ensimmäinen luokka')
@@ -2402,6 +2450,9 @@ function foot(x,z,p){
  if(p.r!==r&&p.x<r.x1-1e-5)continue;
  const t=(x-r.x-1.7)/3.2;
  if(t>-.016&&Math.abs(u-r.split)<.105)continue;
+ // Reject both the sloping handrail and its wider lamp plinth. The full
+ // width of the intermediate landing stays open behind the top post.
+ if(r.centreRail&&t>-.085&&u<(t>.894?.417:.287))continue;
  let h=.535+Math.max(0,t)*(u<r.split?-.535:.465);
  let y=mix(Y[r.d+1],Y[r.d],h);if(Math.abs(y-p.y)<.146)return {x,z,y,d:h>=.535?r.d:r.d+1,r}
  }

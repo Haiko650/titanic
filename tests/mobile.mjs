@@ -1,0 +1,111 @@
+// Run from the repository root with Node 20+ and a local Chrome installation.
+import fs from 'node:fs';
+import {spawn} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+if(!fs.existsSync('index.html')) { console.log('No HTML build in this revision');process.exit(0) }
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'titanic-browser-'));
+fs.mkdirSync('screenshots',{recursive:true});
+const chrome=spawn(process.env.CHROME_PATH||'google-chrome',[
+ '--headless=new','--no-first-run','--disable-dev-shm-usage','--disable-background-networking',
+ '--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',
+ '--user-data-dir='+dir,'--remote-debugging-pipe','about:blank'
+],{stdio:['ignore','ignore','pipe','pipe','pipe']});
+chrome.stderr.on('data',d=>{if(/ERROR|FATAL|GL_INVALID|WARNING:.*webgl/i.test(d))console.log('chrome',String(d).slice(-600))});
+let pending=new Map(),num=0,buf='',sessionId,errors=[];
+function send(method,params={},session=sessionId){
+ return new Promise((ok,fail)=>{
+ const id=++num;pending.set(id,{ok,fail});
+ chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId:session})+'\0')
+ })
+}
+chrome.stdio[4].setEncoding('utf8');
+chrome.stdio[4].on('data',d=>{
+ buf+=d;let i;
+ while((i=buf.indexOf('\0'))>=0){
+ const s=buf.slice(0,i);buf=buf.slice(i+1);if(!s)continue;
+ const m=JSON.parse(s);
+ if(m.method==='Runtime.exceptionThrown'||m.method==='Runtime.consoleAPICalled'&&m.params.type==='error'){
+ errors.push(m.params);console.log('page error',JSON.stringify(m.params).slice(0,1500))}
+ const p=pending.get(m.id);if(!p)continue;
+ pending.delete(m.id);if(m.error)p.fail(Error(m.error.message));else p.ok(m.result)
+ }
+});
+chrome.on('exit',code=>{for(let p of pending.values())p.fail(Error('Chrome exited '+code))});
+const timeout=setTimeout(()=>{chrome.kill();process.exitCode=1;console.log('Time limit reached')},210000);
+const wait=n=>new Promise(r=>setTimeout(r,n));
+async function js(expression){
+ const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+ if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value
+}
+async function size(width,height){
+ await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
+ await wait(340);
+}
+async function capture(name,log=true){
+ await wait(370);
+ const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:81,fromSurface:true});
+ fs.writeFileSync('screenshots/'+name+'.jpg',Buffer.from(data,'base64'));
+ if(log){for(let i=0;i<data.length;i+=7500)console.log('IMAGE '+name+' '+data.slice(i,i+7500));}
+}
+async function touch(type,x,y){
+ await send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]})
+}
+try{
+ const {targetInfos}=await send('Target.getTargets');
+ const targetId=targetInfos.find(x=>x.type==='page').targetId;
+ sessionId=(await send('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+ await send('Runtime.enable');await send('Page.enable');await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+ await size(393,852);
+ await send('Page.navigate',{url:pathToFileURL(path.resolve('index.html')).href});
+ for(let i=0;i<120;i++){
+ await wait(270);
+ if(await js("!!document.querySelector('#wait')?.hidden")||errors.length)break}
+ const ready=await js("document.querySelector('#wait')?.hidden");
+ if(!ready)throw Error(await js("document.querySelector('#status')?.innerText")||'Page did not load');
+ console.log('Built',await js('[numTriangles,pins.length,packs.length,gl.getError()]'));
+ await capture('portrait');
+ await js("$('walk').click()");await wait(300);
+ const x=await js('player.x');
+ const pos=await js("(()=>{let r=joy.getBoundingClientRect();return [r.left+r.width*.5,r.top+r.height*.22]})()");
+ await touch('touchStart',...pos);await wait(1220);await touch('touchEnd',...pos);await wait(270);
+ const moved=await js('player.x');console.log('Touch movement',x,moved);
+ await js("$('map').click();mapDeck(1)");await capture('map');
+ await js("$('list').querySelector('button').click()");await wait(250);
+ assert.equal(await js("player.d"),1);
+ const result=await js(`(()=>{
+ const failures=[];
+ for(let [i,k] of pins.entries()){
+ let p=startAt(k),w=foot(p.x,p.z,p);if(!w||w.r)failures.push('spawn '+i)
+ }
+ for(let r of ramps){
+ let s=Math.sign(r.high-r.low);
+ for(let j of [1,-1]){
+ let a=j>0?r.low:r.high,b=j>0?r.high:r.low,d=r.d+(j===1?r.skip:0);
+ let p=startAt({x:a-s*j*.45,z:r.z,d}),q=moveBy(p,b-a+s*j*.91,0);
+ if(q.d===d||q.r||Math.abs(q.x-b-s*j*.46)>.1||!foot(p.x,p.z,p))failures.push('steps '+a+' '+r.z)
+ }}
+ for(let {d,x1} of flights)for(let s of [-1,1]){
+ let p=startAt({x:x1+.86,z:0,d:d+1}),v=moveBy(p,-4.76,0);v=moveBy(v,0,s*2.35);v=moveBy(v,4.76,0);
+ let q=moveBy(v,-4.76,0);q=moveBy(q,0,-s*2.35);q=moveBy(q,4.76,0);
+ if(v.d!==d||q.d!==d+1||Math.abs(q.x-p.x)>.1)failures.push('grand '+d+' '+s)
+ }
+ return failures})()`);
+ console.log('Route failures',result);
+ await capture('grand-portrait');
+ await size(852,393);await js('mode(false)');await capture('ship');
+ for(let i of [0,6,1,25,11,14,30,31,32,38]){
+ await js("go("+i+");$('hint').style.opacity=0;render(1.3)");
+ await capture('place-'+i,[0,6,1,25,11,31,38].includes(i))
+ }
+ await js("mode(false);$('light').click()");await capture('evening',false);
+ assert.equal(await js('gl.getError()'),0);assert.ok(moved>x+.01,'Joystick moved the visitor');
+ assert.deepEqual(result,[]);assert.deepEqual(errors,[]);
+ console.log('Mobile WebGL, 39 locations, 40 straight and 28 split stair paths passed');
+}finally{
+ clearTimeout(timeout);chrome.kill();
+ setTimeout(()=>fs.rmSync(dir,{recursive:true,force:true,maxRetries:3}),700)
+}
+

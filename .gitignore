@@ -1,0 +1,6 @@
+out/
+screenshots/
+*.p12
+*.keystore
+*.jks
+*.idsig

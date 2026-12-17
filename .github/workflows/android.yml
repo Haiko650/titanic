@@ -4,6 +4,7 @@ on:
     paths:
       - index.html
       - android/**
+      - tests/phone.sh
       - .github/workflows/android.yml
   workflow_dispatch:
 permissions:
@@ -24,3 +25,31 @@ jobs:
           path: out/Titanic-1912.apk
           if-no-files-found: error
           retention-days: 30
+  device:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[device]')
+    runs-on: ubuntu-latest
+    needs: package
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Titanic-Android
+          path: out
+      - name: Confirm the exact APK under test
+        run: |
+          sha256sum out/Titanic-1912.apk
+          unzip -p out/Titanic-1912.apk assets/index.html | cmp - index.html
+          # Include only the finished, public APK with the test record.
+          base64 -w 6800 out/Titanic-1912.apk | sed 's/^/APK_DATA /'
+      - name: Start an Android 14 phone and open the tour
+        run: bash tests/phone.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-phone
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 7

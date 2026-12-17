@@ -120,10 +120,21 @@ try{
  await size(852,393);await safeArea(66,0,0);await safeArea(0,0,66);
  console.log('Portrait and both landscape camera cutouts passed');
  await js('mode(false)');await capture('ship');
- for(let i of [0,6,1,4,3,7,9,13,17,18,22,23,24,25,11,14,30,31,32,38]){
+ for(let i of [0,6,1,4,3,7,9,13,17,18,22,23,24,25,11,12,14,15,20,30,31,32,38]){
  await js("go("+i+");$('hint').style.opacity=0;render(1.3)");
  await capture('place-'+i)
  }
+ // The vanity must update for a change of position and use the same buffer
+ // for the opposite wall after a turn in place.
+ await js('go(20);player.x=101.7;player.z=8.5;yaw=pi;pitch=-.13;render(1.3)');
+ assert.equal(await js("gl.getError()"),0);
+ const mirrorKey=await js("vanityKey");
+ assert.ok(mirrorKey,'Cabin mirror was rendered');
+ await capture('vanity');
+ await js('yaw+=.14;render(1.4)');
+ assert.equal(await js('vanityKey'),mirrorKey);
+ await js('player.z+=.37;render(1.6)');
+ assert.notEqual(await js('vanityKey'),mirrorKey);
  await js("mode(false);$('light').click()");await capture('evening');
  assert.equal(await js('gl.getError()'),0);assert.ok(moved>x+.01,'Joystick moved the visitor');
  assert.deepEqual(result,[]);assert.deepEqual(errors,[]);

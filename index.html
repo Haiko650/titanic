@@ -35,7 +35,7 @@ dialog{inset:var(--nt) var(--nr) var(--nb) var(--nl);max-width:calc((100vw - var
 <dialog id="atlas"><div class="heading"><div><small>RMS TITANIC</small><h2>Kansikartta</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div id="tabs"></div><canvas id="plan" aria-label="Mallinnetut tilat ja kohteet valitulla kannella"></canvas><div id="list" class="scroll"></div></dialog>
 <dialog id="guide"><div class="heading"><div><small>RMS TITANIC</small><h2>Matka laivalla</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
 <div class="scroll guide">
-<p id="local"></p><p>Versio 0.4 · Huhtikuu 1912</p><h3>Ohjaus</h3>
+<p id="local"></p><p>Versio 0.5 · Huhtikuu 1912</p><h3>Ohjaus</h3>
 <p>Pyöritä ulkokuvaa sormella ja lähennä nipistämällä. <b>Kävele</b> vie venekannelle tai viimeiseen kävelypaikkaan. Liiku vasemman alakulman ohjaimella ja käännä katsetta vetämällä muualta. Kahdella napautuksella kävelet suoraan eteenpäin muutaman askeleen.</p>
 <p>Avoimista ovista voi kulkea. Pääportaissa noustaan leveää keskiosaa välitasanteelle, käännytään ja jatketaan reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä.</p>
 <h3>Mallin tarkkuus</h3>
@@ -357,7 +357,50 @@ function paint(){
  next(46,'#f5eedb');
  for(let x=0;x<256;x+=32)rect(x,0,32,256,grad(x,0,x+32,0,'#f8f5e8','#b6aa90','#e8e1d1','#fffdf2','#e1d8bf'));
  next(47,'#d9b37d');pan('#896144','#58402f','#ba8f63','#b99163',true);
- next(48);return out.canvas
+ // Additional atlas rows for the cafés and cabin textiles. Materials 66 to 69.
+ const textileSeed=seed;
+ next(48,'#a6afa0');
+ for(let i=-16;i<=16;i++)for(let d of [-1,1]){
+  let x=i*20;
+  line(x,0,x+d*256,256,'#657268',4.6);
+  line(x-1.7,0,x-1.7+d*256,256,'#f8f2d5',3);
+ }
+ for(let x of [0,248])rect(x,0,8,256,'#ebead1');
+ for(let y of [0,248])rect(0,y,256,8,'#ebe5c9');
+ frame(8,8,240,240,2,'#ada98c','#606e58');
+ next(49,'#84552a');
+ for(let x=0;x<256;x+=32)for(let y=0;y<256;y+=16){
+  for(let j=0;j<2;j++){
+   const Y=y+j*8;
+   rect(x+16*j,Y,16,7,grad(x+16*j,Y,x+16*j+16,Y,'#925835','#fbe5aa','#bd8447'));
+   rect(x+16*(1-j),Y,16,7,grad(x,Y,x,Y+7,'#996238','#eac98b','#c79a5c'));
+  }
+ }
+ next(50);
+ // Hanging leaves on transparent quads. Vary length and direction across the bays.
+ for(let i=0;i<38;i++){
+  let u=(i+.55)*256/38,J=3+Math.floor(4*rnd()+15*Math.pow(Math.abs(u-128)/128,4));
+  let prev=[u,0];
+  for(let j=0;j<J;j++){
+   let x=u+5*S(j*.47+i*.88),y=j*10;
+   line(...prev,x,y,'#485831',1.8);prev=[x,y];
+   for(let s of signs){
+    a.save();a.translate(x,y);a.scale(s*.6,.95);a.rotate(-.74+rnd()*.4);
+    a.fillStyle=['#365128','#5b7135','#6a853a','#53622c','#82934a'][Math.floor(rnd()*5)];
+    a.beginPath();a.moveTo(0,0);a.quadraticCurveTo(-8,0,-6,9);a.lineTo(0,18);a.quadraticCurveTo(13,-1,0,0);a.fill();
+    line(0,0,0,15,'#afbb7977',.9);a.restore()
+   }
+  }
+ }
+ next(51,'#e6d5bd');
+ for(let x=0;x<256;x+=32)for(let y=0;y<256;y+=32){
+  let c=grad(x,y,x+32,y+32,'#b3a493','#fff5dc','#f2e6d3','#b7a08a');
+  rect(x,y,32,32,c);frame(x,y,32,32,1,'#e9d8bd','#a58e78');
+  circle(x+16,y+16,4,'#ceb995');circle(x+16,y+16,2,'#fff6de')
+ }
+ grain(0,1555);
+ next(52);seed=textileSeed;return out.canvas
+
 }
 
 // Dimensioned stanchions with three steel rails and a varnished cap.
@@ -1300,6 +1343,226 @@ function aftHouse(d){
 
 
 
+// Cane chairs, a pierced backrest and a pedestal table for the two garden cafés.
+function gardenSet(x,z,shade,step=.752){
+ const cane=0xa47341,trim=0xdda86c,cream=0xf5efd8;
+ cyl(x,.024,z,.269,.059,cane,10,.222,2);
+ cyl(x,.078,z,.088,.601,cane,8,.066,2);
+ cyl(x,.61,z,.073,.107,cane,9,.207,2);
+ cyl(x,.706,z,.501,.061,trim,18,.49,2);
+ cyl(x,.764,z,.49,.022,shade,18,.492,60);
+ stop(x,z,.942,.942);
+ for(let i=0;i<4;i++){
+  const t=pi*.5*i+.724,c=C(t),s=S(t);
+  const p=(u,v,h)=>[x+c*(step+u)-s*v,h,z+s*(step+u)+c*v];
+  const stick=(a,b,r=.018,col=cane)=>tube(a,b,r,col,5,r,2);
+  for(let j of signs)for(let k of signs)stick(p(j*.201,k*.195,.03),p(j*.149,k*.151,.419),.023);
+  cyl(...p(0,0,.354),.27,.076,cane,11,.273,2);
+  cyl(...p(0,0,.423),.254,.054,shade,11,.245,60);
+  const back=(a,h)=>p((.257+h*.038)*C(a),.281*S(a),.411+h*(.286+.24*C(a)));
+  for(let j=0;j<9;j++){
+   let l=3.67*(j/9-.5),r=l+3.67/9;
+   q(back(l,0),back(r,0),back(r,1),back(l,1),white,67,.296,.716);
+   stick(back(l,1),back(r,1),.027,trim);
+   if(j===0||j===3||j===6)stick(back(l,0),back(l,1),.018);
+   if(j===8)stick(back(r,0),back(r,1),.018)
+  }
+  let [X,,Z]=p(0,0,0);
+  stop(X,Z,.475,.475);
+  if(i%2===0){
+   // Porcelain demitasse, saucer, coffee and a small gilt rim.
+   const cup=(u,v,h)=>p(u-step,v,h);
+   cyl(...cup(.315,0,.788),.095,.012,cream,12,.098);
+   cyl(...cup(.315,0,.799),.042,.078,white,12,.064);
+   cyl(...cup(.315,0,.877),.065,.004,brass,12,.064,50);
+   cyl(...cup(.315,0,.882),.059,.001,0x522917,12);
+   hoop(cup(.315,.065,.848),[-s*.029,0,c*.029],[0,.028,0],.006,white,7)
+  }
+ }
+ cyl(x,.787,z,.052,.109,0x759d88,9,.031,62);
+ for(let j=0;j<5;j++){
+  const X=x+.057*S(j*2.37),Z=z+.058*C(j*2.37),Y=.989+.037*S(j*3.51);
+  tube([x,.89,z],[X,Y,Z],.004,0x4d713d,3);
+  for(let i=0;i<5;i++){
+   let a=T*i/5,b=T*(i+1)/5;
+   tri([X,Y-.026,Z],[X+.043*C(a),Y+.015,Z+.043*S(a)],[X+.042*C(b),Y+.017,Z+.042*S(b)],j%2?0xc7485c:0xffdead)
+  }
+ }
+}
+function gardenArch(a,b,z,s){
+ const cream=0xf0e7ce,h=height(),x=(a+b)*.5,w=(b-a)*.458;
+ const pt=t=>[x+w*C(t),1.498+(h-1.727)*S(t),z+s*.061];
+ for(let i=0;i<17;i++)tube(pt(i*pi/17),pt((i+1)*pi/17),.037,cream,5);
+ for(let j of signs){
+  const u=x+w*j;
+  box(u,.06,z+s*.038,.122,1.467,.079,cream);
+  box(u,1.461,z+s*.063,.178,.072,.126,cream);
+  box(u,.046,z+s*.063,.178,.148,.136,cream);
+  hoop([u,2.067,z+s*.066],[.143,0,0],[0,.143,0],.021,cream,12);
+ }
+ panel(a,z+s*.098,b,z+s*.098,h-.95,.904,white,68)
+}
+function cafeParisien(){
+ const a=165.7,b=187,h=height();
+ room(a,b,-13.98,-8.14,'Café Parisien');
+ side(-13.44,a,b,19);floorM(a,b,-13.41,-8.11,3);
+ tile(a+.04,b-.04,-10.433,-8.756,.028,0xe3d3bd,28,1.76,1.68);
+ for(let z of [-10.37,-8.817])box((a+b)*.5,.029,z,b-a-.1,.002,.048,0xc29d69);
+ ceiling(a,b,-13.44,-8.11,66,2.21);
+ // The restaurant wall has two working entrances near the ends.
+ panel(a+2.626,-8.312,b-2.693,-8.312,.027,h-.032,white,66,10);
+ for(let j of signs){
+  let x=j===1?a+2.626:b-2.693;
+  panel(x,-8.312,x,-8.105,.027,h-.032,white,66)
+ }
+ for(let i=0;i<6;i++){
+  const x=a+1.775+i*3.55,X=x-1.775;
+  if(i>0&&i<5)gardenArch(x-1.774,x+1.774,-8.312,-1);
+  panel(x-1.468,-13.361,x+1.468,-13.361,.711,1.648,white,70);
+  for(let u of [-1.471,-.49,.49,1.471]){
+   box(x+u,.661,-13.302,.069,1.76,.11,ivory);
+   box(x+u,1.464,-13.239,.037,.157,.026,brass,50)
+  }
+  for(let y of [.68,1.911,2.34])box(x-0.002,y,-13.281,3.126,.067,.153,white);
+  box(x,.682,-13.24,3.202,.048,.253,0x92663d,2);
+  panel(X,-13.158,X+3.55,-13.158,h-.95,.919,white,68);
+  box(X+.04,.031,-13.218,.169,h-.039,.247,ivory);
+  box(X+.04,h-.137,-10.806,.134,.137,5.21,ivory);
+  lamp(x,-10.48,h);
+  gardenSet(x,-11.678,i%2?0xc58b86:0x829e77);
+  if(i<5)palm(x+1.725,-12.676,.722)
+ }
+ for(let z of [-13.008,-10.615,-8.566])box((a+b)*.5,h-.062,z,b-a,.062,.123,ivory);
+ for(let x of [169.296,172.827,176.37,179.91,183.429])sconce(x,-8.407,-1,0,1.663);
+}
+function cabinBed(x,z,shade){
+ const walnut=0x663724;
+ // Moulded head and foot boards with corner finials.
+ for(let s of signs){
+  const u=x+s*.995,h=s===1?1.166:.794;
+  for(let k of signs){
+   let v=z+k*.477;
+   cyl(u,.033,v,.039,h,walnut,8,.047,2);
+   for(let y of [.107,.375,h-.048])cyl(u,y,v,.062,.047,brass,8,.057,50);
+   ball(u,h+.071,v,.063,gold,50,.061,.063,7)
+  }
+  box(u,.325,z,.065,h-.332,.917,0x966441,2);
+  for(let i of signs){
+   const f=u+i*.037;
+   box(f,.46,z,.015,h-.504,.766,0xaf794a,2);
+   for(let k of signs)box(f,.425,z+k*.402,.057,h-.426,.032,0x69391e,2)
+  }
+  for(let y of [.37,h-.053,h-.007])box(u,y,z,.114,.044,.96,walnut,2);
+  for(let k of signs)tube([u,.54,z+k*.39],[u,h-.071,z+k*.358],.015,brass,5,.015,50)
+ }
+ box(x,.31,z,1.96,.14,1.006,walnut,2);
+ box(x,.447,z,1.959,.152,.958,ivory);
+ // Quilt hangs over the edge with a softly rolled top seam.
+ const curve=(u,v)=>[x+u,.646-.052*(v/.529)**6,z+v];
+ for(let i=-6;i<6;i++){
+  const l=.088*i,r=l+.088;
+  q(curve(-.928,l),curve(.416,l),curve(.416,r),curve(-.928,r),0xfffaee,69,1.316,.136)
+ }
+ for(let s of signs){
+  panel(x-.934,z+s*.528,x+.414,z+s*.528,.343,.253,ivory,69,1.821,.372);
+  tube([x-.937,.347,z+s*.528],[x+.414,.347,z+s*.528],.013,shade);
+  tube([x-.724,.626,z+s*.509],[x-.107,.626,z+s*.509],.029,shade)
+ }
+ box(x-.417,.642,z,.603,.018,1.021,shade,44);
+ for(let u of [-.709,-.131])box(x+u,.66,z,.024,.002,1.02,0xdac099,50);
+ for(let i=0;i<2;i++)ball(x+.693+i*.083,.658+i*.106,z,.271-i*.062,white,60,.107,.441,14);
+ stop(x,z,2.053,1.016)
+}
+function stateroom(x,X,t,z,s){
+ const k=(x+X)/2,depth=(z-t)*s,h=height(),p=v=>t+v*s;
+ const blue=s>0?0x718496:0x9a4f46,trim=0xa98b54;
+ ceiling(x,X,Math.min(t,z),Math.max(t,z),40,1.938);
+ for(let u of [x+.041,X-.042]){
+  box(u,.049,p(depth*.5),.091,h-.055,depth-.035,ivory,5);
+  for(let [y,d] of [[.031,.106],[.907,.036],[h-.169,.093],[h-.076,.078]]){
+   box(u,y,p(depth*.5),.187,d,depth,ivory);
+   box(u,y+.002,p(depth*.5),.2,.012,depth,trim,50)
+  }
+ }
+ for(let u of [p(.082),z-s*.113]){
+  box(k,h-.121,u,X-x,.092,.146,white);
+  box(k,h-.135,u,X-x,.017,.151,brass,50)
+ }
+ // Deep porthole recess and a gathered pair of curtains.
+ box(k,.939,z-s*.079,1.395,1.266,.095,ivory);
+ for(let [R,f,m,c] of [[.454,.132,50,brass],[.412,.147,0,0x392d24],[.381,.152,50,gold],[.352,.158,70,glass]]){
+  tube([k,1.564,z-s*(f-.018)],[k,1.564,z-s*f],R,c,30,R,m,1)
+ }
+ for(let j=0;j<12;j++)ball(k+.432*C(j*T/12),1.564+.432*S(j*T/12),z-s*.151,.017,gold,50,.017,.017,5);
+ tube([k-1.024,2.181,z-s*.185],[k+1.024,2.181,z-s*.185],.026,brass,7,.026,50);
+ box(k,.97,z-s*.173,1.994,.059,.289,ivory);
+ for(let j of signs){
+  let silk=(a,y)=>[k+j*(.859-(.385-.251*S(pi*y))*a),2.174-y*1.193,z-s*(.205+.047*C(a*T*4))];
+  for(let i=0;i<18;i++)for(let n=0;n<4;n++){
+   let l=i/18,r=(i+1)/18,u=.25*n;
+   q(silk(l,u+.25),silk(r,u+.25),silk(r,u),silk(l,u),blue,46,.117,.42)
+  }
+  box(k+j*.789,1.53,z-s*.223,.231,.067,.102,brass,50)
+ }
+ const v=z-s*.849,b=v-s*1.676,mid=(v+b)/2;
+ // A small framed painting faces the beds, above the white dado.
+ panel(x+.112,mid-.803,x+.112,mid+.803,1.22,.904,white,41);
+ for(let j of signs){
+  box(x+.124,1.191,mid+j*.818,.057,.958,.041,brass,50);
+  box(x+.127,1.654+.466*j,mid,.066,.037,1.662,brass,50);
+  sconce(X-.128,mid+j*.838,-1,1,1.422)
+ }
+ cabinBed(k,v,blue);cabinBed(k,b,blue);
+ box(k+.705,.029,mid,.586,.658,.551,walnut,2);box(k+.709,.683,mid,.633,.052,.579,ivory);
+ for(let y of [.247,.525]){
+  box(k+.405,y-.11,mid,.035,.23,.493,oak,2);ball(k+.365,y,mid,.027,brass,50,.029,.03,6)
+ }
+ stop(k+.703,mid,.602,.578);
+ lamp(k+.692,mid,0,.733);
+ pendant(k,p(2.277),h,3);
+ // Vanity with a porcelain basin, framed mirror and paired taps.
+ const u=x+.415,w=p(2.162);
+ box(u,.068,w,.569,.759,1.524,0x986039,2);
+ for(let i of [-1,0,1]){
+  const off=w+i*.481;
+  box(u+.294,.122,off,.042,.624,.437,0xb87a4c,2);
+  box(u+.325,.192,off,.018,.485,.354,0x855937,2);
+  ball(u+.365,.59,off,.026,brass,50,.021,.027,6)
+ }
+ box(u,.814,w,.713,.067,1.641,ivory);
+ cyl(u+.064,.881,w,.182,.098,white,20,.248);
+ cyl(u+.064,.975,w,.238,.003,0xa7bab5,20);
+ hoop([u+.064,.976,w],[.243,0,0],[0,0,.243],.015,white,22);
+ for(let j of signs){
+  let a=u-.173,c=w+j*.16;
+  cyl(a,.879,c,.024,.202,brass,8,.019,50);
+  tube([a,1.062,c],[a+.15,1.062,c],.019,brass,7,.018,50);
+  cyl(a+.14,1.018,c,.018,.06,brass,7,.018,50);
+  cyl(a-.037,1.067,c,.038,.053,white,7)
+ }
+ for(let i=0;i<3;i++){
+  let a=w+s*(.425+i*.108);
+  cyl(u-.128,.882,a,.037,.13,i%2?0x477469:0xae6939,8,.023,62);
+  cyl(u-.128,1.012,a,.022,.035,brass,6,.025,50)
+ }
+ box(u-.266,1.085,w,.065,1.068,1.263,0x8c4c27,2);
+ panel(u-.225,w-.538,u-.225,w+.538,1.167,.901,0x827b76,71);
+ for(let y of [1.124,2.083])box(u-.218,y,w,.095,.049,1.147,brass,50);
+ for(let j of signs)box(u-.218,1.128,w+j*.552,.095,.968,.032,brass,50);
+ stop(u,w,.726,1.637);
+ // Upholstered settee at the entry, with clear space to walk to each bed.
+ const f=X-.548,c=p(2.173);
+ box(f,.13,c,.721,.259,1.766,walnut,2);
+ box(f+.282,.375,c,.19,.697,1.74,ivory,44);
+ for(let j of signs){
+  box(f-.044,.389,c+j*.399,.65,.132,.779,ivory,44);
+  ball(f,.599,c+j*.823,.33,blue,60,.122,.113,10);
+  box(f,.396,c+j*.825,.676,.181,.095,walnut,2)
+ }
+ stop(f,c,.725,1.781);
+ panel(X-.104,c-.603,X-.104,c+.603,1.214,.835,white,45);
+ for(let j of signs)sconce(X-.122,c+j*.825,-1,1,1.597)
+}
 function cabins(a,b,w=12.8,c=5.28,cl=1,span=4.23){
  let N=Math.max(1,Math.round((b-a)/span)),dx=(b-a)/N,bunk=cl===3;
  group(D,1);
@@ -1316,6 +1579,14 @@ function cabins(a,b,w=12.8,c=5.28,cl=1,span=4.23){
  panel(k-.39,z-s*.044,k+.39,z-s*.044,1.13,.77,white,9);
  if(i%2===0)lamp(k,c*s);
  let j=z-s*.83;if((j-t)*s<.78)continue;
+ if(D===3&&a===100&&i===0){
+  floorM(x,x+dx,Math.min(t,z),Math.max(t,z),s>0?28:33,1.555);
+  stateroom(x,x+dx,t,z,s);
+  box(m,0,t+s*.625,.91,2.104,.87,walnut,22);stop(m,t+s*.625,.91,.87);
+  panel(x+dx*.33,u+s*.014,x+dx*.33+.921,u+s*.014,.024,2.12,white,22);
+  continue
+ }
+ if(!bunk&&D<=3)ceiling(x,x+dx,Math.min(t,z),Math.max(t,z),31);
  bed(k,j,bunk);if((j-t)*s>3.64)bed(k,j-s*1.59,bunk);
  if(bunk&&D===5&&a===45){
   lamp(k,t+s*.926);
@@ -1474,9 +1745,18 @@ function deckA(){
  room(189,198.13,-9.66,9.66,'Verantakahvila');side(0,189,198.13,19);
  for(let s of signs){
  side(9.61*s,189,198.13,19,[191.16,196.59],1.98);
- for(let x of [191.46,195.33]){for(let v of [2.16,7.43])table(x,s*v,2,.503,4);lamp(x,s*5.19)}
+ for(let x of [191.46,195.33]){for(let v of [2.16,7.43])gardenSet(x,s*v,0x9cac77);lamp(x,s*5.19)}
  palm(193.47,s*8.17);palm(190.02,s*1.12);
  panel(189.094,1.2*s,189.094,4.17*s,.049,2.59,white,19,2)}
+ ceiling(189,198.13,-9.6,9.6,66,2.047);
+ for(let s of signs){
+  for(let i=0;i<3;i++)gardenArch(189+i*3.04,192.04+i*3.04,.046*s,s);
+  for(let x of [190.19,193.52,196.84]){
+   box(x,height()-.139,4.812*s,.131,.139,9.601,ivory);
+   lamp(x,2.34*s)
+  }
+  for(let z of [1.855,4.755,7.677])panel(198.036,s*(z-1.285),198.036,s*(z+1.285),height()-.914,.897,white,68)
+ }
  for(let s of signs)end(198.13,s===1?4.4:-9.61,s===1?9.61:-4.4,19,[s*6.28]);
  aftHouse(1)
 }
@@ -1503,10 +1783,7 @@ function deckBC(d){
  end(165.7,-13.85,13.85,6,[-10.43,-5.21,0,5.21]);
  if(first){
  dining(165.7,187,8.1,1);
- room(165.7,187,-13.98,-8.14,'Café Parisien');
- side(-13.44,165.7,187,19);floorM(165.7,187,-13.37,-8.14,3);
- for(let x=168.91;x<186;x+=3.6){table(x,-11.62,2,.544,4);lamp(x,-10);
- panel(x-1.04,-13.29,x+1.04,-13.29,.82,1.63,white,27,2);palm(x+1.51,-12.63,.65)}
+ cafeParisien();
  end(187,-13.51,13.51,6,[-10.24,-5.29,0,5.29]);cabins(187,198.13,12.5,5,2)
  }else cabins(165.7,198.13,12.8,5,2);
  aftHouse(d);
@@ -1522,7 +1799,7 @@ function deckBC(d){
  for(let s of signs){
  side(s*10.91,209.11,221,6);for(let x=212.4;x<220;x+=3.75){
  panel(x-1.63,10.82*s,x+1.63,10.82*s,.09,2.21,white,21,3);table(x,7.41*s,0,.55,4);desk(x,3.81*s);lamp(x,1.71*s)}}
- floorM(209.11,221,-10.9,10.9,28);
+ floorM(209.11,221,-10.9,10.9,28);ceiling(209.11,221,-10.9,10.9,31);
  end(poop,-9.89,9.89,5,[-3.66,0,3.66]);
  end(260,-7.12,7.12,5);room(poop,260,-10.2,10.2,'Kolmannen luokan oleskelusali');
  ceiling(poop,260,-10.1,10.1,15,2.52);
@@ -1837,6 +2114,7 @@ function furnishings(make){
  }
 }
 steamerChair=furnishings(steamerChair);
+gardenSet=furnishings(gardenSet);gardenArch=furnishings(gardenArch);stateroom=furnishings(stateroom);
 club=furnishings(club);table=furnishings(table);lamp=furnishings(lamp);
 pendant=furnishings(pendant);sconce=furnishings(sconce);seat=furnishings(seat);
 bed=furnishings(bed);desk=furnishings(desk);palm=furnishings(palm);
@@ -1869,12 +2147,12 @@ pin(1,183.65,.05,0,-4,'Tupakkasali','Mahonki, lasitukset ja takka')
 pin(1,197.57,5.17,177,-6,'Verantakahvila','Köynnössäleiköt ja korikalusteet')
 pin(2,19,-1.66,170,5,'Keulakansi','Ankkuriketjut ja keskiankkurin nosturi')
 pin(2,108.98,-6.99,-112,-8,'Sviitti','Ensimmäisen luokan oleskeluhuone')
-pin(2,167.29,-9.41,-5,-5,'Café Parisien','Tyyrpuurin puolella')
+pin(2,166.932,-9.659,-23,-7,'Café Parisien','Ikkunapöydät tyyrpuurin puolella')
 pin(2,167.31,.17,9,-3,'À la carte -ravintola','Erillinen ravintola')
 pin(2,263.46,0,181,-4,'Peräkansi','Lippu ja telakointisilta')
 pin(3,43.68,4.81,-25,7,'Keulan kaivokansi','Kansien väliset portaat ja etumasto')
 pin(3,96.39,5.9,164,-6,'Pääportaikon aula','Ensimmäinen luokka')
-pin(3,102.09,7.19,112,-12,'Ensimmäisen luokan hytti','Hyttisisustuksen tulkinta')
+pin(3,102.09,7.19,93,-10,'Ensimmäisen luokan hytti','Pesupöytä, sohva ja kaksi vuodetta')
 pin(3,210.65,2.38,15,-5,'Kirjasto','Toinen luokka')
 pin(3,229.74,-4.76,147,9,'Perän kaivokansi','Lastinosturit ja perämasto')
 pin(3,241.23,0,0,-3,'Kolmannen luokan oleskelusali','Peräkannen alla')
@@ -2048,6 +2326,14 @@ void main(){
  vec3 p=P;
  if(kind==57&&pass!=1)p+=normal*clamp((distance(p,eye)-41.)*.000434,0.,.115);
  if(pass==1){gl_Position=vec4(projectSun(p),1.);return;}
+ if(pass==4){
+  // Off-axis projection through the four corners of the vanity mirror.
+  vec2 pane=vec2(sign(eye.z)*8.452,10.9139);
+  float z=p.x-eye.x;
+  vec2 at=(p.zy-eye.zy)*(100.19-eye.x)+(eye.zy-pane)*z;
+  gl_Position=vec4(at/vec2(.538,.4505),z+(z-1000.)*(2.*nearZ/(1000.-nearZ)),z);
+  return;
+ }
  if(pass==2)p.y=-p.y;
  vec3 q=p-eye;float z=dot(q,front);
  gl_Position=vec4(vec2(dot(q,rightV),dot(q,upV))*lens,z+(z-1000.)*(2.*nearZ/(1000.-nearZ)),z);
@@ -2130,8 +2416,9 @@ void main(){
  vec3 al=col.rgb;
  float lacquer=0.;
  if(m==57)al=mix(al,skyColor(-view),smoothstep(42.,340.,dist)*.81);
- if(m>0&&m<48){
- vec2 uv=(vec2(m%8,m/8)+.008+fract(tc)*.984)/8.;
+ if((m>0&&m<48)||(m>=66&&m<=69)){
+ int cell=m>=66?m-18:m;
+ vec2 uv=(vec2(cell%8,cell/8)+.008+fract(tc)*.984)/8.;
  vec2 w=tc/8.;
  vec4 t=textureGrad(tex,uv,dFdx(w),dFdy(w));
  if(t.a<.405)discard;
@@ -2233,6 +2520,8 @@ void main(){
  if(deck>7.5)occ*=.92;
  float lamp=field.g;
  float daylight=field.b*(1.-night*.858);
+ if(deck==2.&&P.z< -8.13&&P.x>165.7&&P.x<187.)daylight+=.73*smoothstep(8.13,13.43,-P.z)*(1.-night);
+ if(deck==3.&&abs(P.z)>6.3&&P.x>100.&&P.x<104.24)daylight+=.56*smoothstep(7.,12.8,abs(P.z))*(1.-night);
  float heightLayer=clamp((y-.06)/1.32,0.,2.);
  float layer=3.*deck+min(floor(heightLayer),1.);
  vec4 sampleLight=mix(probe(layer),probe(layer+1.),heightLayer-min(floor(heightLayer),1.));
@@ -2286,6 +2575,25 @@ void main(){
   float pleats=.822+.128*cos(atan(n.x,n.z)*34.)+.059*rough;
   float fade=pow(ndv,.5);
   colr=al*vec3(1.38,1.106,.868)*pleats*(.823+.373*fade)+vec3(.183,.082,.041)*fade;
+ }
+ if(m==71){
+  vec2 coords=(P.zy-vec2(sign(P.z)*8.452,10.9139))/vec2(1.076,.901)+.5;
+  vec3 reflected=texture(refTex,coords).rgb;
+  colr=.878*reflected*vec3(.977,1.,.959)+vec3(.052,.054,.04)+.011*rough;
+ }
+ if(m==70){
+  // Distant sea seen through the window, aligned with the actual eye direction.
+  vec3 ray=-view;
+  float roll=max(.025,abs(ray.y));
+  vec2 ocean=(P.xz+ray.xz*max(P.y,1.)/roll)*vec2(.714,1.436);
+  float small=noise(ocean+time*.754)*.41+.36*noise(ocean*2.6-time*.358);
+  float haze=exp(-roll*6.8);
+  vec3 sea=mix(vec3(.028,.179,.235)+small*vec3(.303,.401,.468),vec3(.602,.741,.838),haze);
+  sea+=pow(clamp(small*1.6,0.,1.),9.)*vec3(.574,.551,.397)*smoothstep(.056,.2,roll);
+  vec3 day=mix(sea,skyColor(ray)*1.17,smoothstep(-.011,.003,ray.y));
+  vec3 eve=mix(vec3(.082,.134,.206)+small*.184,skyColor(ray)*.79,smoothstep(-.015,.003,ray.y));
+  vec3 inside=vec3(.677,.56,.365)*(.68+.32*cos(rev.x*12.));
+  colr=mix(mix(day,eve,night),inside,.067+.249*fres+.213*night)+.066*lobe;
  }
  if(m==65){
   // The smoke room grate is the only animated fire.
@@ -2556,7 +2864,7 @@ function buffer(w,h,depthOnly=false,readDepth=false){
  g.bindFramebuffer(g.FRAMEBUFFER,null);return {w,h,f,color,depth}
 }
 async function initGL(){
- let g=gl;scene=program(vModel,helpers+fModel);sky=program(vSky,helpers+fSky);finish=program(vSky,fFinish);
+ vanityKey='';let g=gl;scene=program(vModel,helpers+fModel);sky=program(vSky,helpers+fSky);finish=program(vSky,fFinish);
  await phase('Pintamateriaalit');atlas=texture(paint(),false,true);
  await phase('Materiaalien viimeistely');randMap=texture(makeNoise(),true);
  await phase('Sisätilojen varjostus');ambient=texture(ambientMap(),false,false);
@@ -2573,11 +2881,12 @@ function use(program,pass,t){
  if(u.lens)g.uniform2fv(u.lens,cam.lens);
  for(let [k,f] of [['night',dusk?1:0],['time',t],['nearZ',cam.clip],['walking',walking?1:0]])if(u[k])g.uniform1f(u[k],f);
  if(u.pass)g.uniform1i(u.pass,pass);
- let maps=pass===3?[['tex',beauty.color],['shadowT',beauty.depth]]:[['tex',atlas],['noiseT',randMap],['aoTex',ambient],['refTex',pass===2?atlas:mirror.color],['shadowT',pass===1?atlas:shadow.color],['lightT',lightVolume]];
+ let maps=pass===3?[['tex',beauty.color],['shadowT',beauty.depth]]:[['tex',atlas],['noiseT',randMap],['aoTex',ambient],['refTex',pass===2||pass===4?atlas:mirror.color],['shadowT',pass===1?atlas:shadow.color],['lightT',lightVolume]];
  maps.forEach(([k,x],i)=>{if(u[k]){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);g.uniform1i(u[k],i)}})
 }
 function visible(b,pass){
  if(pass===1)return b.zone===0||b.zone===3;
+ if(pass===4)return b.d===3&&b.hi[0]>=100.19&&b.lo[0]<=104.26&&(player.z>0?b.hi[2]>4.21:b.lo[2]<-4.21);
  if(!walking)return b.zone!==1;
  if(b.zone===2)return false;
  const X=cam.eye[0],Y=cam.eye[1],Z=cam.eye[2];
@@ -2605,7 +2914,7 @@ function visible(b,pass){
 
 }
 function drawPass(pass,t){
- let g=gl,b=pass===1?shadow:pass===2?mirror:beauty;
+ let g=gl,b=pass===1?shadow:(pass===2||pass===4)?mirror:beauty;
  g.bindFramebuffer(g.FRAMEBUFFER,b?b.f:null);g.viewport(0,0,b?b.w:g.drawingBufferWidth,b?b.h:g.drawingBufferHeight);
  g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
  use(scene,pass,t);g.bindVertexArray(model);
@@ -2637,6 +2946,17 @@ function size(){
  if(view.width!==W||view.height!==H){view.width=W;view.height=H;dirty=1}
  return w/h
 }
+// While walking, the hull reflection buffer is free. Reuse it for the
+// stateroom looking glass. Its projection depends on eye position, not yaw.
+let vanityKey='';
+function reflectCabin(t){
+ if(player.d!==3||player.x<100.19||player.x>104.235||Math.abs(player.z)<5.61)return;
+ const key=cam.eye.join(':')+dusk;
+ if(vanityKey===key)return;
+ const real=cam,dist=real.eye[0]-100.19;
+ cam={...real,eye:[100.19-dist,real.eye[1],real.eye[2]],clip:dist+.005};
+ try{drawPass(4,t);vanityKey=key}finally{cam=real}
+}
 function render(t){
  let f=size();cam=camera(f);
  let w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
@@ -2644,7 +2964,7 @@ function render(t){
   if(beauty){gl.deleteFramebuffer(beauty.f);gl.deleteTexture(beauty.color);gl.deleteTexture(beauty.depth)}
   beauty=buffer(w,h,false,true);
  }
- if(dirty&&!walking)drawPass(2,t);
+ if(dirty&&!walking){vanityKey='';drawPass(2,t)}else if(walking)reflectCabin(t);
  drawPass(0,t);dirty=0
 }
 

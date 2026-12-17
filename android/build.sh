@@ -12,7 +12,7 @@ mkdir -p "$TEMP_DIR/assets" "$TEMP_DIR/classes" out
 cp index.html "$TEMP_DIR/assets/"
 "$BUILD/aapt2" compile --dir android/res -o "$TEMP_DIR/res.zip"
 "$BUILD/aapt2" link -I "$PLATFORM" --manifest android/AndroidManifest.xml -A "$TEMP_DIR/assets" "$TEMP_DIR/res.zip" -o "$TEMP_DIR/app.apk"
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$PLATFORM" -d "$TEMP_DIR/classes" android/Tour.java
+javac -encoding UTF-8 --release 8 -classpath "$PLATFORM" -d "$TEMP_DIR/classes" android/Tour.java
 "$BUILD/d8" --min-api 26 --lib "$PLATFORM" --output "$TEMP_DIR" "$TEMP_DIR"/classes/fi/haiko650/titanic1912/*.class
 (cd "$TEMP_DIR" && zip -q app.apk classes.dex)
 "$BUILD/zipalign" -f 4 "$TEMP_DIR/app.apk" "$TEMP_DIR/aligned.apk"

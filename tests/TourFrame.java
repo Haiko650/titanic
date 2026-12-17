@@ -19,8 +19,24 @@ class TourFrame {
         if(shot.getWidth()!=480||shot.getHeight()!=960)throw new IllegalStateException("Unexpected screen size");
         int ship=selected(shot,24,836,157,952);
         int walk=selected(shot,183,836,272,952);
-        int deck=selected(shot,37,240,80,360);
-        int a=selected(shot,83,240,125,360);
+        int deck=selected(shot,37,145,80,385);
+        int a=selected(shot,83,145,125,385);
+        if (args[1].equals("atlas") || args[1].equals("map-a")) {
+            int x=args[1].equals("atlas")?57:104;
+            int first=385,last=0;
+            for(int y=145;y<385;y++) {
+                if(selected(shot,x-18,y,x+18,y+1)>17) {
+                    first=Math.min(first,y);last=y;
+                }
+            }
+            if(last-first<28 || last-first>54)throw new IllegalStateException("Missing highlighted deck tab");
+            java.nio.file.Files.writeString(java.nio.file.Path.of("/tmp/tour-tab-y"),Integer.toString((first+last)/2));
+        }
+        if (args[1].equals("exterior") || args[1].equals("stairs")) {
+            int lit=0;
+            for(int x=140;x<340;x++)if((shot.getRGB(x,30)&0xffffff)!=0)lit++;
+            if(lit<160)throw new IllegalStateException("Top of display is letterboxed");
+        }
         System.out.printf("%s selected pixels ship=%d walk=%d V=%d A=%d%n",args[1],ship,walk,deck,a);
         boolean ok=switch(args[1]){
             case "exterior" -> ship>2460 && walk<800;

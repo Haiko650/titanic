@@ -4,7 +4,7 @@ import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 const html=fs.readFileSync('index.html','utf8');
 const code=html.split('<script>').pop().split('</script>')[0];
-const graph=runInNewContext(code+`
+const {graph,views}=runInNewContext(code+`
 build();
 function verifyGuards(){
  const close=(a,b)=>Math.abs(a-b)<.016;
@@ -94,7 +94,25 @@ for(let d=0;d<9;d++){
  }
  graph.push(...Object.values(groups))
 }
-graph
+// Count the main-pass submissions. This deliberately does not estimate fps.
+const views=[];
+for(const aspect of [1.95,393/852]){
+ let total=0,peak=0;
+ for(let i=-1;i<pins.length;i++){
+  walking=i>=0;
+  if(walking){
+   const h=pins[i];player=startAt(h);yaw=h.ang*pi/180;pitch=h.up*pi/180
+  }
+  cam=camera(aspect);
+  const scene=packs.filter(p=>visible(p,0));
+  const n=scene.reduce((a,p)=>a+p.count/3,0);
+  if(!Number.isInteger(n)||n<=0||n>numTriangles)throw Error('Invalid render batch count at '+i);
+  if(walking&&!scene.some(p=>p.d===player.d))throw Error('Active deck culled at '+i);
+  total+=n;peak=Math.max(peak,n)
+ }
+ views.push({aspect,mean:Math.round(total/(pins.length+1)),peak})
+}
+;({graph,views})
 `,{requestAnimationFrame:()=>0},{timeout:30000});
 const found=new Set([0]);
 let last=0;
@@ -107,3 +125,4 @@ for(let i=36;i<39;i++)assert(!found.has(i),'Machinery space is separated by bulk
 console.log('Connected boat deck to all 35 other passenger stops via the stairs.');
 
 console.log('Verified rails at open deck edges and stairwells, B deck gaps, and finite mesh data.');
+for(const v of views)console.log('Main pass at aspect',v.aspect.toFixed(3),'mean triangles',v.mean,'peak',v.peak);

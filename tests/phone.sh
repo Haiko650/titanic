@@ -105,10 +105,10 @@ shot deck
 adb shell input tap 375 889
 sleep 9
 shot atlas
-adb shell input tap 104 314
+adb shell input tap 104 "$(cat /tmp/tour-tab-y)"
 sleep 5
 shot map-a
-adb shell input tap 160 514
+adb shell input tap 160 "$(( $(cat /tmp/tour-tab-y) + 200 ))"
 sleep 15
 shot stairs
 adb shell pidof fi.haiko650.titanic1912

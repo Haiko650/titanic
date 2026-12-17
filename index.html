@@ -35,9 +35,9 @@ dialog{inset:var(--nt) var(--nr) var(--nb) var(--nl);max-width:calc((100vw - var
 <dialog id="atlas"><div class="heading"><div><small>RMS TITANIC</small><h2>Kansikartta</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div id="tabs"></div><canvas id="plan" aria-label="Mallinnetut tilat ja kohteet valitulla kannella"></canvas><div id="list" class="scroll"></div></dialog>
 <dialog id="guide"><div class="heading"><div><small>RMS TITANIC</small><h2>Matka laivalla</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
 <div class="scroll guide">
-<p id="local"></p><p>Versio 0.5 · Huhtikuu 1912</p><h3>Ohjaus</h3>
-<p>Pyöritä ulkokuvaa sormella ja lähennä nipistämällä. <b>Kävele</b> vie venekannelle tai viimeiseen kävelypaikkaan. Liiku vasemman alakulman ohjaimella ja käännä katsetta vetämällä muualta. Kahdella napautuksella kävelet suoraan eteenpäin muutaman askeleen.</p>
-<p>Avoimista ovista voi kulkea. Pääportaissa noustaan leveää keskiosaa välitasanteelle, käännytään ja jatketaan reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä.</p>
+<p id="local"></p><p>Versio 0.6 · Huhtikuu 1912</p><h3>Ohjaus</h3>
+<p>Pyöritä ulkokuvaa yhdellä sormella. Lähennä levittämällä kahta sormea ja siirrä suurennettua näkymää vetämällä kahdella sormella. Kaksoisnapautus lähentää kohdetta tai palauttaa koko laivan. <b>Kävele</b> vie venekannelle tai viimeiseen kävelypaikkaan. Liiku vasemman alakulman ohjaimella ja käännä katsetta vetämällä muualta. Kahdella napautuksella kävelet suoraan eteenpäin muutaman askeleen.</p>
+<p>Avoimista ovista voi kulkea. Pääportaissa noustaan leveää keskiosaa välitasanteelle, käännytään ja jatketaan reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä. Ulkokuvassa hiiren rulla lähentää ja Shift-näppäin pohjassa voit siirtää suurennettua näkymää hiirellä.</p>
 <h3>Mallin tarkkuus</h3>
 <p>Laiva on mallinnettu metrimittakaavassa huhtikuun 1912 asussa. Pituus on 269,0 m ja suurin leveys 28,2 m. Kansivälit, päätilojen järjestys, veneryhmät ja monet huonemitat perustuvat aikakauden lähteisiin.</p>
 <p>Tämä on tulkinta. Rungon kaaret, aukotus, ovet, osa kulkureiteistä, hyttijako, laitteet, veistokset, tekstiilit ja värisävyt ovat likimääräisiä. Kaikki hytit, huoltotilat ja alimmat kannet eivät ole mukana. Luokkarajoituksia ei ole. Kartta esittää kierroksen tiloja.</p>
@@ -106,9 +106,10 @@ function tile(l,r,t,u,h,color,m,s,v=s){
 function box(x,y,z,w,h,d,c,m=0,r=0){
  const cs=C(r),sn=S(r),f=(i,j)=>[x+i*cs-j*sn,y,z+j*cs+i*sn],a=f(-w/2,-d/2),b=f(w/2,-d/2),g=f(w/2,d/2),k=f(-w/2,d/2),up=([x,y,z])=>[x,y+h,z],A=up(a),B=up(b),G=up(g),K=up(k);
  const wood=m===2;
+ if(wood&&Math.max(w,d)>h*1.17&&Math.abs(r)<.11)m=w>d?72:73;
  q(a,b,B,A,c,m,wood?w*.8:1,wood?h*.5:1,[sn,0,-cs],.81);q(g,k,K,G,c,m,wood?w*.8:1,wood?h*.5:1,[-sn,0,cs],.81);
  q(k,a,A,K,c,m,wood?d*.8:1,wood?h*.5:1,[-cs,0,-sn],.81);q(b,g,G,B,c,m,wood?d*.8:1,wood?h*.5:1,[cs,0,sn],.81);
- q(K,G,B,A,c,wood?2:0,1,1,[0,1,0]);q(a,b,g,k,c,0,1,1,[0,-1,0])
+ q(K,G,B,A,c,wood?m:0,1,1,[0,1,0]);q(a,b,g,k,c,0,1,1,[0,-1,0])
 }
 function tube(a,b,r,c,N=6,rt=r,m=0,caps=0){
  if(!m&&r<.04&&zone===0&&Math.hypot(...sub(a,b))>6&&Math.max(a[1],b[1])>5)m=57;
@@ -117,7 +118,25 @@ function tube(a,b,r,c,N=6,rt=r,m=0,caps=0){
  if(i){q(p,P,Q,k,c,m,1,1,u,.9,n);if(caps){tri(b,k,Q,c,m,axis);if(caps>1)tri(a,p,P,c,m,axis.map(v=>-v))}}p=P;k=Q;u=n}
 }
 function cyl(x,y,z,r,h,c,N=10,rt=r,m=0){tube([x,y,z],[x,y+h,z],r,c,N,rt,m,1)}
-function ball(x,y,z,r,c,m=0,ry=r,rz=r,N=9){let prev;for(let j=0;j<=5;j++){let v=pi*(j/5-.5),row=[];for(let i=0;i<=N;i++){const t=T*i/N,n=[C(v)*C(t),S(v),C(v)*S(t)],p=[x+r*n[0],y+ry*n[1],z+rz*n[2]];if(j&&i){let a=prev[i-1],b=prev[i],d=row[i-1];q(a[0],b[0],p,d[0],c,m,1,1,a[1],1,n)}row.push([p,n])}prev=row}}
+// Interpolate the normal in both directions. Ellipsoids need inverse radii.
+function ball(x,y,z,r,c,m=0,ry=r,rz=r,N=9){
+ const bands=m===75||m===76?7:5;
+ let prev;
+ for(let j=0;j<=bands;j++){
+  const a=pi*(j/bands-.5),u=C(a),v=S(a),row=[];
+  for(let i=0;i<=N;i++){
+   let t=T*i/N,n=unit([u*C(t)/r,v/ry,u*S(t)/rz]);
+   let p=[x+r*u*C(t),y+ry*v,z+rz*u*S(t)];
+   row.push([p,n]);
+   if(i&&j){
+    let A=prev[i-1],B=prev[i],C1=row[i],E=row[i-1],out=batch(A[0][0],A[0][2]);
+    if(j>1){vert(out,A[0],A[1],c,m,0,1);vert(out,B[0],B[1],c,m,1,1);vert(out,C1[0],C1[1],c,m,1,0)}
+    if(j<bands){vert(out,A[0],A[1],c,m,0,1);vert(out,C1[0],C1[1],c,m,1,0);vert(out,E[0],E[1],c,m,0,0)}
+   }
+  }
+  prev=row
+ }
+}
 function hoop(center,U,V,radius,c,n=20){let p;for(let i=0;i<=n;i++){let t=i*T/n,k=add(add(center,U,C(t)),V,S(t));if(i)tube(p,k,radius,c,5);p=k}}
 function flush(){
  for(let b of batches.values()){
@@ -147,6 +166,72 @@ function flush(){
 }
 
 function sheet(n){let el=document.createElement('canvas');el.width=el.height=n;return el.getContext('2d')}
+// Quarter-sawn wood. Bake a periodic grain map once instead of computing a
+// stack of fine noise functions for every shaded pixel. R is reflectance,
+// G the signed gradient across growth rings, B the open grain and rays.
+// A staggered run of shell plates, repeating in two courses. Tangent slopes
+// occupy R,G. The shallow overlap and raised rivet heads share a mip pyramid.
+function steelTexture(){
+ const size=1024,H=512,a=sheet(size);
+ a.canvas.height=H;
+ const out=a.createImageData(size,H),data=out.data;
+ const relief=new Float32Array(size*H),mask=new Float32Array(size*H);
+ for(let y=0;y<H;y++)for(let x=0;x<size;x++){
+  const u=(x+(y>=256?512:0))%size,v=y%256;
+  const j=x+y*size;
+  let A=Math.min(u,size-u),B=Math.min(v,256-v);
+  let edge=Math.min(A,B);
+  let fall=edge<4?.19+.81*edge/4:1;
+  let row=Math.min(Math.abs(v-7),Math.abs(v-249),Math.abs(v-15),Math.abs(v-241));
+  let end=Math.min(Math.abs(u-7),Math.abs(u-1017),Math.abs(u-15),Math.abs(u-1009));
+  let rivet=Math.min(Math.hypot(row,(u+4)%16-8),Math.hypot(end,(v+5)%16-8));
+  let cap=Math.sqrt(Math.max(0,1-rivet*rivet/7.56));
+  let groove=Math.min(1,Math.abs(rivet-3.1));
+  relief[j]=1.57*fall+.9*cap+.31*groove+.42*Math.max(0,1-Math.abs(v-4)/8);
+  mask[j]=(.82+.18*fall)*(.79+.21*groove)
+ }
+ for(let y=0;y<H;y++)for(let x=0;x<size;x++){
+  let i=y*size+x;
+  data[i*4]=128+86*(relief[y*size+((x+1)%size)]-relief[y*size+((x+size-1)%size)]);
+  data[i*4+1]=128+86*(relief[(i+size)%relief.length]-relief[(i+relief.length-size)%relief.length]);
+  data[i*4+2]=255*mask[i];data[i*4+3]=255
+ }
+ a.putImageData(out,0,0);return a.canvas
+}
+function timberTexture(){
+ const size=512,a=sheet(size),out=a.createImageData(size,size);
+ const random=new Float32Array(65536),height=new Float32Array(size*size);
+ let state=93284;
+ for(let i=0;i<random.length;i++){
+  state=(Math.imul(state,1664525)+1013904223)>>>0;
+  random[i]=state/4294967296
+ }
+ function sample(x,y,u,v){
+  x*=u;y*=v;
+  let i=Math.floor(x),j=Math.floor(y),p=x-i,q=y-j;
+  p=p*p*(3-2*p);q=q*q*(3-2*q);
+  const a=i&(u-1),b=(i+1)&(u-1),f=(j&(v-1))*256,g=((j+1)&(v-1))*256;
+  return mix(mix(random[a+f],random[b+f],p),mix(random[a+g],random[b+g],p),q)
+ }
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const p=x/size,v=y/size,i=y*size+x;
+  let wave=sample(p,v,4,4)-.5;
+  let w=v+.043*wave+.013*(sample(p,v,8,16)-.5)+.002*sample(p,v,32,32);
+  let split=sample(p,w,8,128),long=sample(p,w,16,256);
+  let ring=.5+.5*C(T*(22*w+.91*sample(p,w,4,16)+.285*split));
+  let pore=clamp((sample(p,w,64,256)-.675)*3.1,0,1)*(.18+.82*ring);
+  let ray=clamp((sample(p,w+wave*.032,16,128)-.753)*4.3,0,1);
+  let k=.39*split+.42*long+.19*sample(p,w,32,64);
+  let stripe=.7*ring**4+.3*ring**8;
+  height[i]=.15*stripe+.095*k+.27*pore;
+  out.data[i*4]=129+68*(k-.5)+38*wave+31*ray-27*stripe-45*pore+19*(random[i&65535]-.5);
+  out.data[i*4+2]=122+104*ray-101*pore+43*(split-.5);
+  out.data[i*4+3]=255
+ }
+ for(let i=0;i<size*size;i++)out.data[i*4+1]=128+489*(height[(i+size)%(size*size)]-height[(i-size+size*size)%(size*size)]);
+ a.putImageData(out,0,0);
+ return a.canvas
+}
 function makeNoise(){
  let a=sheet(256),v=a.getImageData(0,0,256,256);for(let i=0;i<v.data.length;i+=4){v.data[i]=rnd()*255;v.data[i+3]=255}a.putImageData(v,0,0);return a.canvas
 }
@@ -192,7 +277,10 @@ function paint(){
  next(17,'#834522');grain(1,2400);frame(3,3,250,250,6,'#c08748','#4d2717');for(let i=0;i<36;i++){let t=i*pi/18;flower(128+C(t)*108,128+S(t)*108,8,'#d49c57','#62351c')}
  circle(128,128,101,'#3b1b10');circle(128,128,94,'#cc9855');circle(128,128,86,'#fff2cd');
  for(let i=0;i<60;i++){let t=i*pi/30;circle(128+S(t)*81,128-C(t)*81,1.4,'#30251c');if(i%5===0)label(['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i/5],128+S(t)*65,128-C(t)*65,17,'#1d1914')}
- line(128,128,175,96,'#2b1f18',5);line(128,128,97,108,'#2b1f18',7);circle(128,128,6,'#8e5c1d');
+ for(let j=0;j<60;j++){
+  let t=T*j/60;line(128+S(t)*78,128-C(t)*78,128+S(t)*84,128-C(t)*84,'#382b1c',j%5?.91:2.33)
+ }
+ circle(128,128,54,'#937345',1);circle(128,128,49,'#ae9063',1);
  next(18,grad(0,0,0,256,'#335b72','#efbd82','#83623c'));circle(73,116,22,'#fde1a4');rect(0,145,256,111,grad(0,146,0,255,'#617c78','#203a46'));for(let i=0;i<270;i++){let y=148+rnd()*108,x=rnd()*256;line(x,y,x+rnd()*19,y,'#fff7be59',2)}for(let i=0;i<3;i++){let x=108+i*40;rect(x,44+i*9,2,130-i*9,'#393230');for(let y=61+i*8;y<140;y+=24){rect(x-15,y,32,21,'#c5ad84');line(x-17,y,x+18,y,'#493928',3)}}line(87,165,216,165,'#261e19',15);frame(0,0,256,256,8,'#f1ce7b','#8b5a2c');
  next(19,'#fff0cc');for(let i=-8;i<9;i++){line(i*32,0,i*32+256,256,'#587957',5);line(i*32,0,i*32-256,256,'#486649',4)}for(let i=0;i<122;i++){let x=rnd()*256,y=rnd()**3*105;star(x,y,4+10*rnd(),5,i%2?'#376240':'#547f35')}
  next(20);circle(128,128,91,'#eedfc5',55);for(let i=0;i<4;i++){a.beginPath();a.arc(128,128,91,i*pi/2+.5,i*pi/2+.92);a.strokeStyle='#9d5131';a.lineWidth=56;a.stroke()}label('TITANIC',128,36,20,'#25323a');label('LIVERPOOL',128,218,14,'#25323a');
@@ -244,11 +332,6 @@ function paint(){
  a.save();a.translate(128,0);a.scale(s,1);
  for(let i=0;i<5;i++){a.beginPath();a.moveTo(6+i*5,220);a.bezierCurveTo(71,197,58,150+i*9,99,156+i*6);a.bezierCurveTo(141,168+i*8,68,256,61,212+i*3);a.strokeStyle=['#a56029','#5a2a12','#c78241','#5b2916','#b06832'][i];a.lineWidth=4;a.stroke()}
  for(let i=0;i<14;i++){let t=i*.18;flower(8+99*S(t),105-81*C(t),7.2,'#b06a32','#6c3315')}
- let c=grad(36,65,101,46,'#51260e','#db9951','#7d3f1e','#c0843c','#643014');
- a.fillStyle=c;a.beginPath();a.moveTo(67,64);a.bezierCurveTo(100,50,91,117,84,143);a.quadraticCurveTo(88,173,104,197);a.bezierCurveTo(83,192,60,207,52,194);a.bezierCurveTo(71,145,35,147,65,109);a.bezierCurveTo(40,105,66,85,59,80);a.fill();
- for(let i=0;i<6;i++){a.beginPath();a.moveTo(65+i*2,113);a.bezierCurveTo(45+i*6,151,87-i,150,51+8*i,193);a.strokeStyle=i%2?'#592b12':'#c18043';a.lineWidth=2;a.stroke()}
- circle(69,64,13,'#5d3015');circle(66,66,10,'#c68641');circle(65,67,8,'#a36631');circle(68,59,9,'#74451f');
- for(let j=0;j<2;j++){a.strokeStyle=j?'#cb8b4c':'#512614';a.lineWidth=j?5:10;a.beginPath();a.moveTo(62,85);a.quadraticCurveTo(32,77,32,55);a.lineTo(13,39);a.stroke();a.beginPath();a.moveTo(81,87);a.quadraticCurveTo(108,105,86,125);a.stroke()}
  a.restore()}
  for(let i=0;i<12;i++){let t=T*i/12;flower(128+31*C(t),173+27*S(t),7,'#cf8744','#733915')}
  next(39,grad(0,0,0,256,'#bdcccf','#ebf1e7','#fcf7e1','#d2e0e1'));
@@ -523,10 +606,10 @@ function hull(){
  let rings=[[-10.54,0],[-10.46,.65],[-9.5,.87],[-6,.962],[-4,1],[.45,1],[Y[3]-.24,1],[Y[3]-.07,1],[Y[3],1]];
  for(let j=1;j<rings.length;j++){
  let [y,k]=rings[j-1],[h,l]=rings[j];let color=j<=5?0x902d23:j===7?0xf0b657:0x151d27;
- q(p(a,v,y,k),p(b,w,y,k),p(b,w,h,l),p(a,v,h,l),color,j===6?54:0,1,1,null,.65)}
+ q(p(a,v,y,k),p(b,w,y,k),p(b,w,h,l),p(a,v,h,l),color,j===6?54:j===5?80:j===7?50:0,1,1,null,.87)}
  let raised=a<fore||a>=poop,mid=a>=b1&&b<=b2;
- panel(a,v,b,w,Y[3],mid||raised?2.75:.16,mid?white:0x151b21);
- if(mid){panel(a,v,b,w,Y[2],a>=BX&&b<=EX?2.75:.123,white);tube([a,Y[2],v],[b,Y[2],w],.059,0xb6b8ad,4)}
+ panel(a,v,b,w,Y[3],mid||raised?2.75:.16,mid?white:0x151b21,mid?78:54);
+ if(mid){panel(a,v,b,w,Y[2],a>=BX&&b<=EX?2.75:.123,white,78);tube([a,Y[2],v],[b,Y[2],w],.059,0xb6b8ad,4)}
  if(raised){
   panel(a,v,b,w,Y[2]-.055,.193,a<fore?0x1e2931:white);
   group(2);rail(a,v,b,w,0,1.072);group(3);base=0
@@ -541,7 +624,7 @@ function hull(){
  let t=(high?.61:whiteSide&&mid?.285:.245),h=high?1.19:t*2;
  if(high&&(x>EX-.66||x<BX+.66))continue;
  if(high&&(x>187||x<59))t=.41;
- panel(x-t,s*(beam(x-t)+.058),x+t,s*(beam(x+t)+.058),y-h*.5,h,white,high?10:9)
+ panel(x-t,s*(beam(x-t)+.058),x+t,s*(beam(x+t)+.058),y-h*.5,h,whiteSide&&mid?white:0x29303a,high?10:79)
  }}
  for(let y of [2.8,6.1,8.5])for(let i=1;i<xs.length;i++){let a=xs[i-1],b=xs[i];panel(a,s*(beam(a)+.01),b,s*(beam(b)+.01),y,.042,0x26303b)}
  const name=(x,u,y,m,h)=>{let l=x-s*u,r=x+s*u;panel(l,(beam(l)+.10)*s,r,(beam(r)+.10)*s,y,h,white,m)};
@@ -1054,6 +1137,138 @@ function bed(x,z,bunk=false){
 
 
 
+// Dressed figures for the oak relief and cast-bronze lamps. Coordinates in
+// each local workshop frame are depth, height, distance from the centreline.
+function statuette(x,y,z,side,lamp=false){
+ const scale=lamp?.475:1,depth=lamp?1:.53;
+ const P=(u,v,w)=>[x+scale*u*depth,y+scale*v,z+scale*w*side];
+ const oak=lamp?0x926a39:0xb27540,dark=lamp?0x533c2a:0x754225;
+ const hem=lamp?0xb58a4c:0xcf9352,m=lamp?75:76;
+ function oval(u,v,w,a,b,c,color=oak,n=8){
+  ball(...P(u,v,w),scale*a*depth,color,m,scale*b,scale*c,n)
+ }
+ function cord(A,B,r,t=r,c=oak,N=6){
+  tube(P(...A),P(...B),scale*r,c,N,scale*t,m,1)
+ }
+ function chain(pts,r,c=oak){
+  for(let i=1;i<pts.length;i++)cord(pts[i-1],pts[i],r,r,c,5)
+ }
+ function arc(A,B,C1,r,color=hem,N=6){
+  let a=A;
+  for(let i=1;i<=N;i++){
+   let t=i/N,b=A.map((v,k)=>(1-t)*(1-t)*v+2*t*(1-t)*B[k]+t*t*C1[k]);
+   cord(a,b,r*(1-.64*t),r*(1-.64*t),color,5);a=b
+  }
+ }
+ // The ridges fall from a gathered belt into an asymmetric skirt.
+ function mantle(rows,folds,n){
+  let prev;
+  for(let j=0;j<rows.length;j++){
+   let [h,mid,w,d,bias]=rows[j],row=[];
+   for(let i=0;i<=n;i++){
+    let t=T*i/n,pleat=.5+.5*C(t*folds+.7*h+1.35*bias);
+    let wave=.883+.155*pleat;
+    let u=d*S(t)*wave+.047,v=h+(.023+.022*bias)*C(t*2+.24)+.011*pleat;
+    let point=P(u,v,mid+w*C(t)*wave);
+    row.push(point);
+    if(i&&prev)q(prev[i-1],prev[i],point,row[i-1],oak,m,1,1,null,.878)
+   }
+   prev=row
+  }
+ }
+ if(!lamp){
+  mantle([[-.012,.063,.323,.198,.09],[.084,.034,.287,.227,.12],[.302,.023,.24,.232,.37],[.553,-.034,.215,.226,.75],[.718,.006,.211,.157,.56],[.875,.045,.214,.171,.23],[1.029,.025,.166,.133,.024],[1.094,.019,.153,.127,.006]],9,36);
+  for(let j=0;j<7;j++){
+   let q=(j-3)/3;
+   arc([.174,.984,q*.127],[.302-.099*Math.abs(q),.563,q*.206-.142],[.266-.115*Math.abs(q),.045,.031+q*.272],.021,hem,8)
+  }
+  for(let i=0;i<5;i++){
+   let k=i*.042;
+   arc([.208,1.063-k,.183],[.32,.624-k,.042],[.238,.647-k,-.194],.015,i%2?oak:hem,7)
+  }
+  for(let j of signs)oval(.135,.016,.149*j,.107,.041,.086,dark);
+ }else{
+  // Draped bronze tunic, small boots and feathered wings.
+  for(let j of signs){
+   let a=[0,.615,j*.116],b=[j*.097,.345,j*.123],c=[-.023,.1,j*.139];
+   cord(a,b,.12,.083);cord(b,c,.084,.053);oval(.046,.068,j*.133,.132,.066,.081);
+   for(let k=0;k<6;k++){
+    let t=k/5;
+    arc([-.084,1.04,.129*j],[-.257,1.091+.295*t,j*.42],[-.198,.734+t*.677,j*(.417+.088*t)],.051,hem,5)
+   }
+  }
+  mantle([[.48,-.013,.282,.206,.144],[.72,-.035,.243,.224,.377],[.901,0,.189,.171,.055],[1.101,0,.205,.157,.055]],7,35);
+ }
+ // Bodice, sash, collar and sleeves.
+ oval(.052,1.12,-.004,.162,.213,.194);
+ cord([.029,1.208,0],[.056,1.414,-.046],.083,.062);
+ for(let i=0;i<3;i++)arc([.071,1.286-i*.064,.188],[.322,1.175-i*.073,-.026],[.09,1.16-i*.072,-.186],.023,hem);
+ for(let i of signs)oval(.032,1.214,i*.176,.105,.094,.084);
+ if(!lamp){
+  let hand=[.244,1.491,-.61];
+  cord([.03,1.208,-.166],[.164,1.323,-.387],.073,.046);
+  cord([.164,1.323,-.387],hand,.052,.03);
+  oval(...hand,.049,.043,.073,hem);
+  cord([.054,1.212,.189],[.137,.987,.326],.069,.047);
+  cord([.137,.987,.326],[.216,.82,.16],.052,.035);
+  oval(.224,.815,.143,.044,.061,.041);
+  for(let k=0;k<5;k++)arc([.095,1.178,.225],[.117,.823,.377+k*.013],[.126,.336+k*.066,.244],.026,k%2?hem:oak);
+ }else{
+  cord([.081,1.214,-.158],[.208,1.137,-.294],.075,.061);
+  cord([.208,1.137,-.294],[.248,1.451,-.364],.065,.044);
+  cord([.038,1.195,.145],[.239,.943,.192],.07,.053);
+  cord([.239,.943,.192],[.283,1.158,-.23],.06,.044);
+  oval(.268,1.147,-.228,.065,.057,.063);oval(.245,1.45,-.365,.068,.064,.066);
+  let t=[.274,1.713,-.489];
+  cord([.262,1.056,-.21],t,.046,.098,hem,12);
+  for(let j=0;j<7;j++){
+   let v=j/7;
+   let a=[.262+.012*v,1.058+v*.655,-.21-v*.279];
+   cord(a,[a[0],a[1]+.028,a[2]-.012],.058+.054*v,.06+.054*v,hem,10)
+  }
+  cord(t,[.274,1.827,-.489],.092,.194,hem,12);
+  cord([.274,1.82,-.489],[.274,1.859,-.489],.197,.205,hem,12);
+  let glow=P(.274,2.035,-.489);
+  ball(...glow,.099,light,49,.119,.099,13);
+  sources.push([D,glow[0],glow[2],2.42,.83,glow[1]]);
+ }
+ // Simplified carved profile turned toward the dial. Locks sit behind it.
+ let hs=lamp?1.18:1;
+ const H=(a,b,c,u,v,w,color=oak,n=8)=>oval(.06+a*hs,1.432+b*hs,-.04+c*hs,u*hs,v*hs,w*hs,color,n);
+ H(-.031,.057,.034,.141,.15,.142,dark);
+ H(.055,.007,-.048,.119,.137,.116,oak,16);
+ H(.085,-.061,-.078,.084,.072,.076,oak);
+ H(.164,-.009,-.102,.031,.042,.022,hem,6);
+ H(.168,.021,-.077,.014,.008,.025,dark,7);
+ H(.151,.021,-.125,.009,.008,.012,dark,7);
+ H(.162,.037,-.056,.017,.01,.037,oak,7);
+ H(.161,-.059,-.111,.016,.009,.021,dark,7);
+ H(.093,-.012,.059,.028,.042,.026,hem,5);
+ for(let i=0;i<12;i++){
+  let t=i*.36;
+  H(.038+.081*C(t),.037+.128*S(t),.054+.068*C(t+.71),.054,.049,.047,i%3?oak:hem,6)
+ }
+ for(let i=0;i<6;i++)H(.042+.041*S(i),.134+.027*C(i*.85),-.114+i*.038,.061,.042,.049,oak,6);
+ if(!lamp){
+  for(let i=0;i<6;i++)H(.02+.057*S(i*2.15),.05-i*.043,.118,.074,.061,.071,i%2?dark:oak,6);
+  for(let j=0;j<5;j++)arc([.113,1.513,.036+j*.014],[.124,1.851-.041*j,.344],[.095,1.584-j*.067,.439],.023,hem);
+ }
+}
+function bronzeLamp(x,z,s){
+ // Octagonal plinth at the end of each A-deck handrail.
+ box(x,.043,z,.333,.955,.333,0x96542c,2);
+ for(let k of signs){
+  box(x+k*.166,.238,z,.036,.646,.206,walnut,2);
+  box(x,.238,z+k*.166,.206,.646,.036,walnut,2);
+  for(let j of signs)cyl(x+j*.133,.157,z+k*.133,.037,.746,oak,7,.037,2)
+ }
+ for(let [y,r,d,c] of [[.042,.403,.092,walnut],[.135,.366,.069,oak],[.89,.36,.078,oak],[.96,.417,.047,walnut],[1.007,.403,.026,oak]]){
+  box(x,y,z,r,d,r,c,2)
+ }
+ cyl(x,1.031,z,.2,.052,0x59422e,12,.187,75);
+ cyl(x,1.083,z,.18,.022,brass,12,.163,50);
+ statuette(x,1.105,z,s,true)
+}
 function carvedClock(x){
  const y=.813;
  // Layered oak arch and a turned brass bezel around the Roman dial.
@@ -1075,18 +1290,22 @@ function carvedClock(x){
    tube([X,h,v],[X+.031,h-.118*C(t-.5),v-.114*s*S(t+.6)],.052,0xb87d43,7,.008,2,1);
    if(k%2===0)ball(X+.039,h-.037,v-.039*s,.049,0xac733e,2,.057,.048,6);
   }
-  // Low relief drapery follows the figures either side of the clock.
-  for(let j=0;j<5;j++){
-   let p;
-   for(let i=0;i<=9;i++){
-    let t=i/9,q=[x+.057+.046*S(pi*t),1.01-1.153*t+.057*j,s*(.645+.073*j+.082*S(t*5.61-.84*j))];
-    if(p)tube(p,q,.021,0x985223,6,.022,2);
-    p=q
-   }
+  statuette(x+.152,-.116,.786*s,s);
+  box(x+.132,-.192,.801*s,.229,.093,.763,oak,2);
+  box(x+.125,-.223,.801*s,.186,.043,.695,walnut,2);
+  // The laurel above the bezel is held between the two figures.
+  for(let i=0;i<12;i++){
+   let t=i/12,u=t+.093;
+   let a=[x+.21,1.427+.186*t,s*(.184-.161*t*t)];
+   let b=[x+.21,1.427+.186*u,s*(.184-.161*u*u)];
+   tube(a,b,.016,oak,6,.014,76);
+   tube(a,[x+.221,a[1]+.077+.064*t,a[2]+s*(i%2?.077:-.063)],.024,i%2?0xd39c54:0xbb7d32,6,.002,76,1)
   }
-  for(let k=0;k<=5;k++){
-   let v=.589+.087*k;
-   tube([x+.073,.88,v*s],[x+.106,1.122+.234*S(pi*k*.22),(.392+.063*k)*s],.059,0xb06a36,7,.011,2)
+  for(let i=0;i<9;i++){
+   let t=i/8;
+   let b=s*(.096+t*.413),u=.249-.256*C(t*pi*.6);
+   ball(x+.109,u,b,.038,0xa56637,76,.046,.048,6);
+   tube([x+.126,u,b],[x+.126,u-.117,b+.065*s],.029,0xbe8747,6,.003,76)
   }
  }
  for(let [r,offset,c,m] of [[.493,.03,walnut,2],[.456,.056,oak,2],[.434,.078,brass,50],[.401,.092,0x825127,50],[.379,.101,0xd1ae66,50]]){
@@ -1096,9 +1315,9 @@ function carvedClock(x){
    if(p)tube(p,q,r<.41?.011:.019,c,6,r<.41?.011:.019,m);p=q
   }
  }
- const hand=(a,len,r)=>tube([x+.102,y,0],[x+.106,y+len*C(a),len*S(a)],r,0x211c16,6,.008,0,2);
- hand(.988,.32,.017);hand(-1.154,.237,.024);
- tube([x+.106,y,0],[x+.137,y,0],.035,brass,10,.028,50,2);
+ const hand=(a,len,r)=>tube([x+.039,y,0],[x+.041,y+len*C(a),len*S(a)],r,0x211c16,6,.008,0,2);
+ hand(-pi/3,.319,.011);hand(11*pi/36,.222,.016);
+ tube([x+.04,y,0],[x+.067,y,0],.029,brass,10,.028,50,2);
  for(let [r,c,m] of [[1.522,oak,2],[1.468,walnut,2],[1.426,0xa76531,2],[1.361,brass,50]]){
   let p;for(let i=0;i<=28;i++){
    let a=pi*i/28,q=[x+.087,2.12+r*.363*S(a),r*C(a)];
@@ -1122,7 +1341,7 @@ function grand(r){
  function ban(a,z,b,Z,u,v){
  let l=Math.hypot(b-a,Z-z),n=Math.max(1,Math.round(l/.47));
  q([a,u+.075,z],[b,v+.075,Z],[b,v+.908,Z],[a,u+.908,z],white,36,n,1);
- for(let [y,R,c] of [[.084,.062,oak],[.879,.052,oak],[.962,.078,walnut]])tube([a,u+y,z],[b,v+y,Z],R,c,7);
+ for(let [y,R,c] of [[.084,.062,oak],[.879,.052,oak],[.962,.078,walnut]])tube([a,u+y,z],[b,v+y,Z],R,c,9,R,Math.abs(b-a)>Math.abs(Z-z)?72:73);
  for(let j=0;j<=Math.ceil(l/2);j++){
  let t=j/Math.ceil(l/2),p=mix(a,b,t),g=mix(z,Z,t),e=mix(u,v,t);box(p,e,g,.127,1.02,.127,oak,2);
  if(d<2){
@@ -1151,9 +1370,7 @@ function grand(r){
  for(let v1 of [0,.28,.59,.9]){let x2=mix(k,X,v1);box(x2,h-.214,s*(w+.034),.186,.242,.184,oak,2)}let v=d?X:X+1.15;
  if(!d){ban(X,s*f,v,s*f,h,h)}
  if(s===1&&(!d||x===158&&d===1))ban(v,f,v,-f,h,h);
- if(!d&&x===89){let u=X+.024;box(u,.025,s*f,.34,.64,.34,oak,2);
- ball(u,.867,s*f,.147,0x58442e,50,.22,.141);ball(u,1.151,s*f,.106,0x715031,50);
- tube([u,.95,s*f],[u,1.31,s*(f+.19)],.043,brass);ball(u,1.417,s*(f+.19),.115,light,49)}
+ if(!d&&x===89)bronzeLamp(X+.057,s*f,s)
  }
  group(d,1);end(x-.055,-w,w,6);stop(x-.055,0,.13,2*w,true);
  panel(x-.035,w,x-.035,-w,H-h,Math.max(1.33,h-H),white,6,6);
@@ -2138,7 +2355,7 @@ pin(0,80.14,1.94,-36,-8,'Radiohuone','Langaton lennätin')
 pin(0,97.98,2.01,197,10,'Portaikon ylätasanne','Takorauta, messinki ja lasikupoli')
 pin(0,101.27,-6.84,0,-5,'Voimistelusali','Kuntopyörät ja soutulaitteet')
 pin(0,165.1,-10.04,164,9,'Perän veneryhmä','Veneet ja taavetit')
-pin(1,95.27,0,180,17,'Pääportaikko','Katso ylös kupoliin ja tutki kelloa')
+pin(1,96.32,0,180,12,'Pääportaikko','Katso ylös kupoliin ja tutki kelloa')
 pin(1,73.75,11.44,0,-3,'Lasitettu kävelykansi','Tuulelta suojattu etuosa')
 pin(1,100.95,4.14,7,-4,'Luku- ja kirjoitussali','Vaaleat paneelit ja kirjoituspöydät')
 pin(1,129.6,.18,179,-6,'Salonki','Ensimmäinen luokka')
@@ -2217,7 +2434,9 @@ function label(p){
 
 
 
+let panX=0,panY=0;
 let walking=false,player=startAt(pins[0]),yaw=0,pitch=.08,zoom=1,angle=1,elev=.19,dusk=false,selected=0;
+let grainMap,domeShadow,plateMap;
 let res=1,dirty=1,lastW=0,lastH=0,scene,sky,finish,beauty,shadow,model,mirror,atlas,randMap,ambient,lightVolume,shadowSize;
 const V=()=> $('view'),sundir=unit([-.72,.52,.473]);
 function camera(aspect){
@@ -2230,12 +2449,23 @@ function camera(aspect){
  for(let i=0;i<10;i++)m=L*.5-m*(L-m)*S(dir)*C(elev)/d;
  f=[S(dir)*C(elev),-S(elev),-C(dir)*C(elev)];let origin=[m,15.9,0];eye=add(origin,f,-d);
  const R=unit(cross(f,[0,1,0])),U=cross(R,f);
+ let left=0,right=0,low=0,high=0;
  F=.092;for(let p of [[0,14,0],[0,0,0],[L,15,0],[L,0,0],[46,47,0],[236,45,0],[73,39,0],[190,39,0],[12,0,3],[252,0,7],[59,21,14.4],[59,21,-14.4],[206,20,14],[206,20,-14],[102,0,14],[102,0,-14],[151,40,0]]){
  let v=sub(p,origin),dep=d+dot(v,f);F=Math.max(F,Math.abs(dot(v,R))/(dep*aspect*.889),Math.abs(dot(v,U))/(dep*.635))}
+ // Clamp the focus to the projected ship, in units of the unzoomed image.
+ for(let [x,z] of st)for(let s of signs){
+  const v=sub([x,12+sheer(x),s*z],origin),d0=d+dot(v,f);
+  const a=dot(v,R)/(d0*aspect*F),b=dot(v,U)/(d0*F);
+  left=Math.min(left,a);right=Math.max(right,a);
+  low=Math.min(low,b-12.5/(d0*F));high=Math.max(high,b+29.1/(d0*F))
+ }
+ const room=Math.max(0,1-1/zoom);
+ panX=clamp(panX,Math.max(left,-room),Math.min(right,room));
+ panY=clamp(panY,Math.max(low,-room),Math.min(high,room));
  F/=zoom;clip=2
  }
  let R=unit(cross(f,[0,1,0])),U=cross(R,f);
- return {eye,f,R,U,lens:[1/(aspect*F),1/F],clip}
+ return {eye,f,R,U,lens:[1/(aspect*F),1/F],clip,offset:walking?[0,0]:[zoom*panX,zoom*panY]}
 }
 // Irradiance at three heights per deck. RGB stores the dominant direction,
 // alpha the energy. Light positions come from the fixtures in the model.
@@ -2300,9 +2530,13 @@ precision highp float;
 precision highp int;
 precision highp sampler2D;
 uniform vec3 eye,front,rightV,upV,sun;
-uniform vec2 lens;
+uniform vec2 lens,orbitOffset;
 uniform float time,night,nearZ,walking;
-uniform sampler2D tex,noiseT,aoTex,refTex,shadowT,lightT;
+uniform sampler2D tex,noiseT,aoTex,refTex,shadowT,lightT,grainT,domeT,plateT;
+vec4 domeProjection(vec3 p){
+ float h=22.36-p.y;
+ return vec4((p.xz-vec2(92.1,0.))*.591,1.03*h-1.6,h);
+}
 vec3 projectSun(vec3 p){
  vec3 z=sun,y=normalize(cross(z,vec3(1.,0.,0.))),x=cross(y,z);
  p-=vec3(134.,17.,0.);
@@ -2326,6 +2560,7 @@ void main(){
  vec3 p=P;
  if(kind==57&&pass!=1)p+=normal*clamp((distance(p,eye)-41.)*.000434,0.,.115);
  if(pass==1){gl_Position=vec4(projectSun(p),1.);return;}
+ if(pass==5){gl_Position=domeProjection(p);return;}
  if(pass==4){
   // Off-axis projection through the four corners of the vanity mirror.
   vec2 pane=vec2(sign(eye.z)*8.452,10.9139);
@@ -2336,7 +2571,7 @@ void main(){
  }
  if(pass==2)p.y=-p.y;
  vec3 q=p-eye;float z=dot(q,front);
- gl_Position=vec4(vec2(dot(q,rightV),dot(q,upV))*lens,z+(z-1000.)*(2.*nearZ/(1000.-nearZ)),z);
+ gl_Position=vec4(vec2(dot(q,rightV),dot(q,upV))*lens-orbitOffset*z,z+(z-1000.)*(2.*nearZ/(1000.-nearZ)),z);
 }`;
 const helpers=`
 float hash2(vec2 uv){return texture(noiseT,uv/256.).r;}
@@ -2359,6 +2594,30 @@ vec4 probe(float layer){
  return texture(lightT,(vec2(mod(layer,2.)*512.,floor(layer*.5)*60.)+cell+.5)/1024.);
 }
 // Project the ribs of the forward skylight onto the oak gallery.
+// A second depth view is baked from above the forward glass dome. Partial
+// occlusion allows the large, diffusing skylight to wrap around the stairs.
+float canopyVisibility(vec3 p,vec3 n){
+ vec4 clip=domeProjection(p+.032*n);
+ vec3 d=clip.xyz/clip.w*.5+.5;
+ if(clip.w<1.||any(greaterThan(abs(d.xy-.5),vec2(.488))))return 1.;
+ float shadow=0.;
+ float radius=1./float(textureSize(domeT,0).x);
+ for(int j=0;j<4;j++){
+  float t=float(j)*2.399;
+  vec2 offset=vec2(cos(t),sin(t))*(float(j)+1.)*radius*.92;
+  float delta=d.z-texture(domeT,d.xy+offset).r;
+  shadow+=smoothstep(.00037,.00386,delta);
+ }
+ return 1.-shadow*.146;
+}
+float glazedReflection(vec3 r){
+ if(r.y<.114)return 0.;
+ vec2 roof=P.xz-vec2(92.1,0.)+r.xz*((20.746-P.y)/r.y);
+ float x=length(roof);
+ float bars=abs(sin(16.*atan(roof.x,roof.y)))*x;
+ float lattice=(.56+.44*smoothstep(.04,.31,bars))*(.62+.38*smoothstep(.02,.21,abs(x-3.49)));
+ return (1.-smoothstep(3.43,4.382,x))*lattice;
+}
 float roofLight(vec3 p){
  float h=max(0.,20.88-p.y);
  vec2 pt=p.xz-vec2(92.1,0.)+vec2(-.835,.526)*h;
@@ -2408,7 +2667,12 @@ float shade(vec3 p,vec3 n,float lam){
 }
 void main(){
  if((walking<.5||pass==2)&&P.y<.012)discard;
- int m=kind;
+ int m=(kind==72||kind==73)?2:kind;
+ if(pass==5){
+  if(P.y>20.59||m==39||m==49||m==51||m==64)discard;
+  if(m==36&&texture(tex,(vec2(4.,4.)+.008+fract(tc)*.984)/8.).a<.45)discard;
+  fragColor=vec4(1.);return;
+ }
  if(pass==1){fragColor=vec4(1.);return;}
  vec3 view=normalize(eye-P),n=normalize(N);
  if(dot(n,view)<0.)n=-n;
@@ -2437,8 +2701,38 @@ void main(){
  float rough=hash2(P.xz*36.+P.y*vec2(67.,18.));
  if(m==53){vec2 pos=vec2(atan(n.z,n.x)*5.1,P.y*.716);
  al*=.975+.043*noise(pos);al*=.951+.049*smoothstep(0.,.04,fract(pos.y));}
- if(m==54){float t=P.y*1.04;al*=.943+.057*smoothstep(.02,.12,fract(t));
- al+=vec3(.013,.025,.033)*smoothstep(8.,.14+8.1,min(P.y,8.2));}
+ if(m==54||m==78||m==80){
+  float sheer=P.x<66.?3.21*pow(max(0.,(66.-P.x)/66.),2.):1.38*pow(max(0.,(P.x-199.)/70.),2.);
+  float y=P.y-sheer*smoothstep(.15,8.9,P.y);
+  vec2 sheet=vec2(P.x/8.32,(y-.408)/2.898);
+  vec2 idx=vec2(floor(sheet.x+.5*mod(floor(2.*sheet.y),2.)),floor(2.*sheet.y));
+  vec3 steel=texture(plateT,sheet).rgb;
+  float seam=abs(fract(sheet.y*2.)-.5);
+  float grey=noise(idx+.164);
+  float drip=noise(P.xy*vec2(4.93,.35));
+  float sheen=noise(P.xy*vec2(.855,.13));
+  float edge=smoothstep(.469,.499,seam);
+  float clearWater=1.-smoothstep(.05,2.4,P.y+.24*sheen);
+  al*=steel.b*(.893+.167*grey+.044*drip-.147*edge);
+  vec3 u=normalize(vec3(abs(n.z),0.,-n.x*sign(n.z)));
+  n=normalize(n-u*((steel.x-.502)*1.367+.041*(sheen-.6))-vec3(0.,(steel.y-.502)*1.359+.026*(grey-.5),0.));
+  lacquer=.057+.132*clearWater;
+  if(m==54){
+   al+=vec3(.027,.031,.033)*(grey-.3)+vec3(.014,.009,.007)*drip;
+   al*=.764+.201*smoothstep(0.,1.6,P.y);
+  }
+  if(m==78)al*=1.-.137*smoothstep(.49,.53,fract((y+.03)/2.74))*(1.-smoothstep(.51,.68,fract((y+.03)/2.74)));
+ }
+ if(m==79){
+  vec2 pos=tc*2.-1.;float r=length(pos);
+  if(r>1.)discard;
+  vec3 u=vec3(n.z,0.,-n.x);
+  float bevel=smoothstep(.688,.807,r)*(1.-smoothstep(.83,.974,r));
+  n=normalize(n+bevel*(pos.x*u-vec3(0.,pos.y,0.)));
+  al=mix(vec3(.021,.055,.073),vec3(.288,.255,.192),smoothstep(.649,.712,r));
+  if(r>.87)al=col.rgb*.76;
+ }
+
  if(m==1||m==2||m==15||m==50)al*=.933+.106*rough;
  if(m==60){
   al*=.939+.062*rough;
@@ -2452,40 +2746,50 @@ void main(){
   float plank=floor(P.z/.13583);
   float tone=noise(vec2(P.x*.16,plank*4.25));
   float seam=fract(P.z/.13583);
-  float grain=noise(vec2(P.x*.88,P.z*137.+tone*3.1));
-  float fine=noise(vec2(P.x*5.,P.z*458.+tone));
-  float fade=1.-smoothstep(5.,33.,dist);
-  al*=vec3(.952,.977,1.035)*(.93+.126*tone+(.127*grain+.083*fine-.11)*fade);
+  vec2 wood=vec2(P.x*.378+tone*.817,P.z*2.319+.23*plank);
+  vec3 fiber=texture(grainT,wood).rgb-.5;
+  float fade=1.-smoothstep(4.,26.,dist);
+  al*=vec3(.937,.945,.978)*(.92+.145*tone+.982*fiber.x);
   float ridge=exp(-min(seam,1.-seam)*56.);
-  n=normalize(n+vec3(.011*(tone-.5),0.,(.049*(grain-.5)+.028*(fine-.5)+.137*ridge*sign(seam-.5))*fade));
+  n=normalize(n+vec3(.011*(tone-.5),0.,(.124*fiber.y+.126*ridge*sign(seam-.5))*fade));
   al*=1.-.33*ridge*fade;
+  lacquer=.233+.057*tone;
  }
- if(m==2||m==6||m==7||m==22||m==56||m==38||m==47){
-  vec2 wood=vec2(dot(P,vec3(3.1,1.11,4.9)),dot(P,vec3(54.62,.11,38.23)));
-  if(m==56)wood=vec2((P.x+P.z)*1.48,P.y*163.);
-  if(m==6||m==7||m==38||m==47)wood=vec2(P.y*1.46,(P.x+P.z)*55.);
-  float swirl=noise(wood*vec2(.714,.126));
-  float bands=noise(wood+vec2(0.,2.2*swirl));
-  float fibre=noise(wood*vec2(1.71,3.37)+vec2(0.,2.7*bands));
-  float growth=.5+.5*cos(24.*swirl+bands*5.26);
-  float nearWood=1.-smoothstep(4.,15.,dist);
-  al*=vec3(.959,.977,.976)*(.798+.153*bands+.187*swirl+nearWood*(.113*fibre+.081*growth-.083));
-  if(m==7)al*=vec3(.888,.838,.813);
-  if(m==2||m==6||m==7)lacquer=.627;
-  n=normalize(n+vec3(fibre-.5,bands-.5,swirl-.5)*nearWood*.046);
-  lacquer=max(lacquer,m==56?.87:.43);
+ if(m==2||m==6||m==7||m==22||m==56||m==38||m==47||m==76){
+  // Grain runs along the timber member, including stair treads and cornices.
+  vec3 axis=kind==72?vec3(1.,0.,0.):kind==73?vec3(0.,0.,1.):vec3(0.,1.,0.);
+  if(m==56)axis=vec3(1.,0.,0.);
+  if(abs(dot(axis,n))>.885)axis=abs(n.x)<.676?vec3(1.,0.,0.):vec3(0.,0.,1.);
+  vec3 across=normalize(cross(n,axis));
+  vec2 plank=vec2(dot(P,axis),dot(P,across));
+  if(m==76||m==2&&kind==2)plank=vec2(P.y,P.x+P.z*.82);
+  vec2 uv=plank*vec2(.422,1.343);
+  float panel=floor(plank.y/.692);
+  float variation=noise(vec2(panel,2.4));
+  vec3 fibers=texture(grainT,uv+vec2(.21*variation,0.)).rgb-.5;
+  float ray=texture(grainT,uv*.381+vec2(.27,.44)).b-.5;
+  float pore=fibers.z;
+  al*=vec3(.943,.975,1.041)*(.994+.847*fibers.x+.187*ray+.067*(variation-.5));
+  if(m==7)al*=vec3(.904,.828,.823);
+  // Narrow, burnished edges of the raised and fielded oak panels.
+  if(m==6||m==7||m==22||m==47){
+   vec2 f=abs(fract(tc)-.5);
+   float lip=min(abs(f.x-.431),abs(f.x-.389));
+   float ridge=(1.-smoothstep(.0,.017,lip))*(1.-smoothstep(3.,16.,dist));
+   n=normalize(n+across*(ridge*.202*sign(.413-f.x)*sign(fract(tc.x)-.5)));
+   al*=1.-.084*ridge;
+  }
+  n=normalize(n+across*(fibers.y*.172));
+  lacquer=.608+.484*pore+.35*ray;
  }
- if(m==54||m==53||m==15){
+
+ if(m==53||m==15){
   float p=P.y*1.04;float col=floor(p);
   float joint=fract((P.x+.56*col)*.202);
   float border=1.-smoothstep(.0,.014,min(joint,1.-joint));
   float line=1.-smoothstep(.0,.032,fract(p));
   float patina=noise(vec2(P.x+P.z,P.y*.49));
   al*=.94+.093*patina-.069*max(line,border);
-  if(m==54){
-    al+=vec3(.014,.028,.034)*noise(P.xy*vec2(.8,.216));
-    al*=.81+.19*smoothstep(.35,2.18,P.y);
-  }
  }
  float lam=max(0.,dot(n,sun));float sh=1.;
  if(P.y>8.66&&warm<.95&&lam>.01&&pass!=2)sh=shade(P,n,lam);
@@ -2530,17 +2834,31 @@ void main(){
  float diffuse=max(0.,dot(n,ray));
  float lobe=pow(max(0.,dot(rev,normalize(ray+vec3(.001)))),18.)*power;
  bool landing=(deck<2.1&&P.x>86.&&P.x<100.&&abs(P.z)<8.6);
+ float openness=landing?canopyVisibility(P,n):1.;
  float skylight=landing?(1.-night*.96)*roofLight(P):0.;
- vec3 bounce=vec3(.425,.411,.403)+vec3(.081,.077,.064)*n.y;
+ vec3 bounce=vec3(.373,.362,.355)+vec3(.072,.071,.06)*n.y;
+ float baseShade=1.-smoothstep(.018,.54,y);
+ float ceilingShade=smoothstep(2.21,2.81,y);
+ float vertical=1.-abs(n.y);
+ occ*=1.-warm*vertical*(baseShade*.224+ceilingShade*.131);
+ occ*=1.-warm*.102*(1.-field.r)*(1.-smoothstep(.18,1.11,y));
  vec3 indirect=bounce*(.956+.128*n.x+.087*n.z)*mix(1.,.699,night);
- float glow=.234*sqrt(lamp)+power*(.282+.522*diffuse)+.018;
+ float glow=.164*sqrt(lamp)+power*(.264+.679*diffuse)+.028;
  indirect+=mix(vec3(1.,.774,.502),vec3(1.05,.703,.369),night)*glow;
  float facingWindow=max(0.,n.z*sign(P.z));
- indirect+=vec3(.376,.459,.535)*daylight*(.63+.715*facingWindow+.28*n.y);
+ indirect+=vec3(.41,.498,.574)*daylight*(.59+.794*facingWindow+.308*n.y);
  if(warm>.03){
   float pane=throughGlass(y);
   indirect+=vec3(1.,.829,.619)*pane*(.32+.723*lam)*(1.-.91*night);
-  if(landing)indirect+=vec3(1.,.855,.647)*skylight*(.296+.534*lam);
+  if(landing){
+   vec3 l=normalize(vec3(92.1,22.36,0.)-P);
+   float domeLambert=max(0.,dot(n,l));
+   float upper=1.-smoothstep(3.67,7.63,length(P.xz-vec2(92.1,0.)));
+   vec3 day=vec3(.926,.974,1.08)*(1.-night);
+   indirect*=1.-upper*(1.-openness)*(.371-.113*night);
+   indirect+=upper*openness*(.23+.792*domeLambert)*(day*.592+vec3(.72,.422,.206)*night*.588);
+   indirect+=vec3(1.,.897,.731)*skylight*openness*(.228+.476*lam);
+  }
  }
  if(deck==4.&&P.x>111.&&P.x<145.)indirect+=vec3(.078,.08,.079);
  if(landing&&P.x<90.2&&abs(P.z)<2.1)indirect+=vec3(.167,.081,.058);
@@ -2558,6 +2876,10 @@ void main(){
  if(m==2||m==6||m==7||m==56||m==38){
   colr+=vec3(1.,.714,.432)*(.32*lobe+.081*glint)*occ;
  }
+ if(landing&&(m==2||m==6||m==38||m==3||m==50||m==76)){
+  float glass=glazedReflection(rev);
+  colr+=glass*vec3(.94,.922,.858)*(.072+.257*fres)*(1.-.89*night);
+ }
  if(m==50||m==62)colr+=vec3(1.,.8,.508)*lobe*.78;
  colr+=vec3(1.,.911,.809)*reflections*lacquer*occ;
  if(m==52)colr+=vec3(.274,.341,.374)*reflectWin;
@@ -2568,6 +2890,16 @@ void main(){
  colr+=mix(vec3(.04,.035,.02),vec3(.694,.521,.18),.45+.32*cos(rev.y*23.)+.134*cos(rev.x*19.))*(.23+fres)+vec3(1.,.823,.41)*flare*.61;}
  if(m==1||m==2||m==3||m==23||m==24||m==6||m==7)colr+=vec3(.865,.786,.65)*fres*.144*occ;
  colr+=tint*spec*(m==50?.85:(m==48?.47:.057))*(1.-warm*.58);
+ if(m==75||m==76){
+  float key=clamp(dot(n,normalize(vec3(.58,.767,-.31))),0.,1.);
+  float sheen=pow(max(0.,dot(rev,normalize(vec3(.37,.84,-.333)))),9.);
+  colr=al*vec3(1.,.939,.854)*(.28+.688*key+.204*n.x+.31*power)*occ*(.847+.153*openness);
+  colr+=vec3(.893,.621,.297)*(sheen*.202+fres*.2+lobe*.294);
+  if(m==75){
+   colr=colr*vec3(.644,.746,.742)+vec3(.153,.108,.075)*smoothstep(.77,1.,key);
+   colr+=vec3(.84,.642,.321)*(.16*max(0.,rev.y)+.361*lobe+.23*sheen);
+  }
+ }
  if(m==49){
   colr=al*vec3(1.51,1.19,.94)*(.793+.391*ndv);
  }
@@ -2627,7 +2959,24 @@ void main(){
   colr+=al*backlight*(m==27?.472:.262);
  }
  if(m==56)colr+=.161*skyColor(rev)*fres;
- if(m==54)colr+=skyColor(rev)*.039*(1.+fres);
+ if(m==79){
+  vec2 pt=tc*2.-1.;
+  float r=length(pt);
+  float cabin=noise(floor(P.xy*vec2(.741,.369))+.1);
+  vec3 interior=mix(vec3(.036,.073,.102),vec3(.57,.693,.72),smoothstep(-.179,.26,rev.y)*.61);
+  vec3 glass=mix(interior,vec3(.932,.616,.294),night*smoothstep(.23,.48,cabin)*(.79+.31*cabin));
+  colr=mix(glass,colr+vec3(.62,.528,.407)*spec,smoothstep(.664,.738,r));
+ }
+ if(m==54||m==80||m==78){
+  vec3 reflected=skyColor(rev)*(.016+.027*fres)*(.14+.86*smoothstep(-.01,.35,rev.y));
+  float low=1.-smoothstep(.0,3.8,P.y);
+  colr+=reflected+vec3(.359,.352,.33)*spec*.486;
+  if(m==54){
+   float ripple=noise(vec2(P.x*1.31+time*.218,P.y*6.8+time*.62));
+   float spark=pow(ripple,3.);
+   colr+=vec3(.053,.108,.122)*(.123+spark)*low*(1.-night*.8);
+  }
+ }
  else colr=mix(colr,al*1.16,clamp(lit,0.,1.));
  if(pass==2)colr*=.854;
  float fog=walking>.5?min(.36,.000057*dist*dist):min(.22,.00000088*dist*dist);
@@ -2735,7 +3084,8 @@ vec3 ocean(vec3 d,vec2 screenPos){
  return mix(c,fogColor(),smoothstep(310.,1680.,dist));
 }
 void main(){
- vec3 d=normalize(front+pos.x*rightV/lens.x+pos.y*upV/lens.y);
+ vec2 look=pos+orbitOffset;
+ vec3 d=normalize(front+look.x*rightV/lens.x+look.y*upV/lens.y);
  vec3 c;
  if(d.y>0.)c=skyView(d);else c=ocean(d,pos);
  if(d.y>.006||eye.y>38.){
@@ -2782,7 +3132,7 @@ void main(){
    occ+=weight*clamp((a+b-.008-scale*.092)/scale,0.,1.);
    stepV=mat2(-.246,.969,-.969,-.246)*stepV;
   }
-  c*=1.-.094*occ*(1.-smoothstep(27.,49.,z));
+  c*=1.-.116*occ*(1.-smoothstep(27.,49.,z));
  }
  // Screen-space reflections on level polished floors. Reject off-screen hits.
  if(surface.a>.025&&z<21.){
@@ -2817,8 +3167,8 @@ void main(){
  }
  c+=glow*vec3(.129,.106,.064);
  c=clamp(c,0.,1.);
- c+=.152*(c*c*(3.-2.*c)-c);
- c=mix(vec3(lum(c)),c,.922);
+ c+=.183*(c*c*(3.-2.*c)-c);
+ c=mix(vec3(lum(c)),c,.875);
  c+=vec3(.001,.006,.014)*(1.-c);
  c*=1.-.067*smoothstep(.22,1.92,dot(pos,pos));
  fragColor=vec4(c,1.);
@@ -2866,10 +3216,11 @@ function buffer(w,h,depthOnly=false,readDepth=false){
 async function initGL(){
  vanityKey='';let g=gl;scene=program(vModel,helpers+fModel);sky=program(vSky,helpers+fSky);finish=program(vSky,fFinish);
  await phase('Pintamateriaalit');atlas=texture(paint(),false,true);
- await phase('Materiaalien viimeistely');randMap=texture(makeNoise(),true);
+ await phase('Materiaalien viimeistely');randMap=texture(makeNoise(),true);grainMap=texture(timberTexture(),true,true);plateMap=texture(steelTexture(),true,true);
  await phase('Sisätilojen varjostus');ambient=texture(ambientMap(),false,false);
  await phase('Valaisimien ja lasikupolin valo');lightVolume=texture(bakeLights());
  shadowSize=Math.min(g.getParameter(g.MAX_TEXTURE_SIZE),economy?2048:4096);
+ domeShadow=buffer(economy?512:1024,economy?512:1024,true);
  shadow=buffer(shadowSize,shadowSize/4,true);mirror=economy?buffer(448,288):buffer(768,512);
  model=g.createVertexArray();g.bindVertexArray(model);
  for(let i=0;i<5;i++)g.enableVertexAttribArray(i);
@@ -2879,12 +3230,14 @@ function use(program,pass,t){
  const g=gl,{p,u}=program;g.useProgram(p);
  for(let [k,d] of [['eye',cam.eye],['front',cam.f],['rightV',cam.R],['upV',cam.U],['sun',dusk?unit([-.72,.142,.473]):sundir]])if(u[k])g.uniform3fv(u[k],d);
  if(u.lens)g.uniform2fv(u.lens,cam.lens);
+ if(u.orbitOffset)g.uniform2fv(u.orbitOffset,cam.offset);
  for(let [k,f] of [['night',dusk?1:0],['time',t],['nearZ',cam.clip],['walking',walking?1:0]])if(u[k])g.uniform1f(u[k],f);
  if(u.pass)g.uniform1i(u.pass,pass);
- let maps=pass===3?[['tex',beauty.color],['shadowT',beauty.depth]]:[['tex',atlas],['noiseT',randMap],['aoTex',ambient],['refTex',pass===2||pass===4?atlas:mirror.color],['shadowT',pass===1?atlas:shadow.color],['lightT',lightVolume]];
+ let maps=pass===3?[['tex',beauty.color],['shadowT',beauty.depth]]:[['tex',atlas],['noiseT',randMap],['aoTex',ambient],['refTex',pass===2||pass===4?atlas:mirror.color],['shadowT',pass===1?atlas:shadow.color],['lightT',lightVolume],['grainT',grainMap],['plateT',plateMap],['domeT',pass===5?atlas:domeShadow.color]];
  maps.forEach(([k,x],i)=>{if(u[k]){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);g.uniform1i(u[k],i)}})
 }
 function visible(b,pass){
+ if(pass===5)return b.d<=1&&b.zone!==2&&b.hi[0]>85.7&&b.lo[0]<100.2&&b.lo[1]<20.59;
  if(pass===1)return b.zone===0||b.zone===3;
  if(pass===4)return b.d===3&&b.hi[0]>=100.19&&b.lo[0]<=104.26&&(player.z>0?b.hi[2]>4.21:b.lo[2]<-4.21);
  if(!walking)return b.zone!==1;
@@ -2914,7 +3267,10 @@ function visible(b,pass){
 
 }
 function drawPass(pass,t){
- let g=gl,b=pass===1?shadow:(pass===2||pass===4)?mirror:beauty;
+ if(pass===1&&!domeShadow.ready){
+  drawPass(5,t);domeShadow.ready=true
+ }
+ let g=gl,b=pass===5?domeShadow:pass===1?shadow:(pass===2||pass===4)?mirror:beauty;
  g.bindFramebuffer(g.FRAMEBUFFER,b?b.f:null);g.viewport(0,0,b?b.w:g.drawingBufferWidth,b?b.h:g.drawingBufferHeight);
  g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
  use(scene,pass,t);g.bindVertexArray(model);
@@ -2989,7 +3345,7 @@ function mode(on){
  walking=on;dirty=1;resetInput();
  pressed('walk',on);pressed('orbit',!on);
  document.body.classList.toggle('walking',on);$('loc').hidden=!on;
- if(!on){let portrait=innerWidth<innerHeight;angle=portrait?1.049:.613;elev=portrait?.153:.081;zoom=1}
+ if(!on){let portrait=innerWidth<innerHeight;angle=portrait?1.049:.613;elev=portrait?.153:.081;zoom=1;panX=panY=0}
  positionText();hint(on?'Liiku ohjaimella · katso vetämällä':'Pyöritä vetämällä · lähennä nipistämällä')
 }
 function go(k){
@@ -3027,7 +3383,20 @@ function mapDeck(d){
  }
  if(walking&&d===player.d){ctx.beginPath();ctx.arc(X(player.x),Z(player.z),4.4,0,T);ctx.fillStyle='#9affee';ctx.fill();ctx.strokeStyle='#102e3f';ctx.stroke()}
 }
-function changeZoom(f){zoom=clamp(zoom*f,.67,7);dirty=1}
+// Pinch and drag use the old and new contact midpoints so the same rivet
+// stays under the fingers during zoom. Mouse users can Shift-drag to pan.
+function changeZoom(f,fromX,fromY,toX=fromX,toY=fromY){
+ const before=zoom;
+ zoom=clamp(zoom*f,.69,22);
+ if(zoom<=1){panX=panY=0}
+ else if(Number.isFinite(fromX)){
+  const r=view.getBoundingClientRect();
+  const x=u=>2*(u-r.left)/r.width-1,y=v=>1-2*(v-r.top)/r.height;
+  panX+=x(fromX)/before-x(toX)/zoom;
+  panY+=y(fromY)/before-y(toY)/zoom
+ }
+ dirty=1
+}
 function joystick(e){
  let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,z=e.clientY-r.top-r.height/2;
  let v=Math.max(Math.hypot(x,z),r.width*.32);dx=x/v;dz=-z/v;auto=0;
@@ -3068,15 +3437,20 @@ function controls(){
  view.onpointermove=e=>{
  let p=points.get(e.pointerId);if(!p)return;
  let u=e.clientX-p.x,v=e.clientY-p.y;dirty=1;p.len+=Math.hypot(u,v);
- if(points.size>1){let b=Array.from(points.values()).find(k=>k!==p);if(!walking)changeZoom(Math.max(4,Math.hypot(e.clientX-b.x,e.clientY-b.y))/Math.max(4,Math.hypot(p.x-b.x,p.y-b.y)))}
+ if(points.size>1){
+  let b=Array.from(points.values()).find(k=>k!==p);
+  if(!walking)changeZoom(Math.max(4,Math.hypot(e.clientX-b.x,e.clientY-b.y))/Math.max(4,Math.hypot(p.x-b.x,p.y-b.y)),
+   (p.x+b.x)*.5,(p.y+b.y)*.5,(e.clientX+b.x)*.5,(e.clientY+b.y)*.5);
+ }
+ else if(!walking&&zoom>1&&(e.shiftKey||e.buttons===2))changeZoom(1,p.x,p.y,e.clientX,e.clientY)
  else if(walking){yaw+=u*.0053;pitch=clamp(pitch-v*.0051,-1.47,1.47)}
  else{angle-=u*.0059;elev=clamp(elev+v*.004,.021,1.335)}
  p.x=e.clientX;p.y=e.clientY};
  view.onlostpointercapture=view.onpointerup=view.onpointercancel=e=>{
  let p=points.get(e.pointerId);points.delete(e.pointerId);
  if(!p||e.type!=='pointerup'||p.len>=8||performance.now()-p.t>=270)return;
- let t=performance.now();if(t-lastTap<310&&lastTap){if(walking)auto=auto?0:1.55;else changeZoom(zoom>1.3?1/zoom:1.8);lastTap=0}else lastTap=t};
- view.onwheel=e=>{e.preventDefault();if(!walking)changeZoom(Math.exp(-e.deltaY*.0011))};
+ let t=performance.now();if(t-lastTap<310&&lastTap){if(walking)auto=auto?0:1.55;else changeZoom(zoom>1.16?1/zoom:2.55,e.clientX,e.clientY);lastTap=0}else lastTap=t};
+ view.onwheel=e=>{e.preventDefault();if(!walking)changeZoom(Math.exp(-e.deltaY*.0011),e.clientX,e.clientY)};
  view.oncontextmenu=e=>e.preventDefault();
  addEventListener('keydown',e=>{if(guide.open||atlasDialog.open)return;
  let k=e.key.toLowerCase();if(k==='m')$('map').click();

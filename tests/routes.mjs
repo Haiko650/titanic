@@ -132,6 +132,20 @@ for(const aspect of [1.95,393/852]){
  }
  views.push({aspect,mean:Math.round(total/(pins.length+1)),peak})
 }
+// Analytic projection check for mouse wheel, pinch and free two-finger movement.
+walking=false;
+view={getBoundingClientRect:()=>({left:20,top:15,width:900,height:460})};
+zoom=1;panX=panY=0;angle=0;elev=.08;
+changeZoom(4,290,245,350,236);
+let projected=camera(900/460).offset;
+if(Math.abs((-.4*zoom-projected[0])-(330/450-1))>1e-6 ||
+   Math.abs(-projected[1]-(1-221/230))>1e-6)throw Error('Incorrect pinch anchor');
+changeZoom(100,470,245);
+if(zoom!==22)throw Error('Zoom limit');
+walking=true;
+if(camera(900/460).offset.some(x=>x!==0))throw Error('Pan leaked into walk mode');
+walking=false;changeZoom(1/zoom);
+if(panX||panY||zoom!==1)throw Error('Failed to reset orbit');
 ;({graph,views})
 `,{requestAnimationFrame:()=>0},{timeout:30000});
 const found=new Set([0]);

@@ -34,7 +34,7 @@ chrome.stdio[4].on('data',d=>{
  }
 });
 chrome.on('exit',code=>{for(let p of pending.values())p.fail(Error('Chrome exited '+code))});
-const timeout=setTimeout(()=>{chrome.kill();process.exitCode=1;console.log('Time limit reached')},295000);
+const timeout=setTimeout(()=>{chrome.kill();process.exitCode=1;console.log('Time limit reached')},325000);
 const wait=n=>new Promise(r=>setTimeout(r,n));
 async function js(expression){
  const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -73,6 +73,10 @@ async function safeArea(left,top,right){
 }
 async function touch(type,x,y){
  await send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]})
+}
+async function fingers(type,points){
+ await send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id:id+11}))});
+ await wait(230)
 }
 try{
  const {targetInfos}=await send('Target.getTargets');
@@ -120,6 +124,23 @@ try{
  await size(852,393);await safeArea(66,0,0);await safeArea(0,0,66);
  console.log('Portrait and both landscape camera cutouts passed');
  await js('mode(false)');await capture('ship');
+ assert.equal(await js("domeShadow.ready && gl.getError()===0"),true);
+ // Keep the feature under the midpoint of the fingers while zooming and panning.
+ await fingers('touchStart',[[245,185],[325,185]]);
+ await fingers('touchMove',[[141,185],[436,185]]);
+ const before=await js('[zoom,panX,panY]');
+ await fingers('touchMove',[[239,185],[534,185]]);
+ await fingers('touchEnd',[]);
+ const after=await js('[zoom,panX,panY,points.size]');
+ assert.ok(before[0]>2.5 && after[1]<before[1]-.02 && after[3]===0,'Pinch followed by pan');
+ const anchor=285/426-1;
+ assert.ok(Math.abs((anchor-before[1])*before[0]-(288.5/426-1))<.035,'Pinch midpoint');
+ assert.ok(Math.abs((anchor-after[1])*after[0]-(386.5/426-1))<.035,'Drag midpoint');
+ console.log('Touch zoom and pan passed',before,after);
+ await js('angle=0;elev=.04;zoom=11;panX=-.804;panY=-.062;dirty=1;render(1.3)');
+ await capture('hull-detail');
+ await js('mode(false)');
+ assert.deepEqual(await js('[zoom,panX,panY]'),[1,0,0]);
  for(let i of [0,6,1,4,3,7,9,13,17,18,22,23,24,25,11,12,14,15,20,30,31,32,38]){
  await js("go("+i+");$('hint').style.opacity=0;render(1.3)");
  await capture('place-'+i)

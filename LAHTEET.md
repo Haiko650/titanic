@@ -22,3 +22,11 @@ Matkustajakarttoihin ja sisarlaiva Olympiciin perustuvissa yksityiskohdissa on e
 Kaiteiden pituudet ja aukot on sovitettu mallin kansiin ja portaisiin. Tolppavälit, poikkileikkaukset, pintojen sävyt, valaistus, sää, savu ja aallokko ovat havainnollistavia.
 
 Peli muodostaa mallin ja pintamateriaalit ohjelmallisesti. Arkistovalokuvia, piirustusten kuvatiedostoja tai muiden pelien malleja ei jaella pelipaketissa.
+
+## Sisätilat ja valaistus versiossa 0.4
+
+[The Shipbuilderin kuvaus matkustajatiloista](https://www.encyclopedia-titanica.org/passenger-accommodation.html) on vuodelta 1911 ja käsittelee sekä Olympicin että Titanicin tiloja. D-kannen vastaanottosalin suunnittelussa käytettiin jaksoa, jossa kuvataan pääportaiden suhdetta saliin ja ruokasaliin, vaaleaa panelointia, tummaa Axminster-mattoa, sohvia ja flyygeliä. Portaikon puupintojen, metallikoristeiden ja lasikaton esikuvina käytettiin kuvausta ja Olympicin valokuvaa.
+
+Maton kuvio, flyygelin tarkka sijainti, maalaukset, kellon kehys ja metallikoristeiden muodot on suunniteltu tätä mallia varten. Samoin kävelykannen tuolien määrä ja sijainti sekä takkatulen ja ikkunoista lankeavan valon ilme ovat tulkintoja. Portaikon koristeita ja vastaanottosalin kalustusta on yksinkertaistettu.
+
+[Titanic: Honor and Gloryn Project 401](https://titanichg.com/project-401) toimi visuaalisena vertailukohtana. Vertailussa painottuivat sisätilojen mittakaavan tuntu, valo ja lähietäisyydeltä erottuvat materiaalit. Mallinnus perustuu yllä lueteltuihin historiallisiin lähteisiin. Pelin kuvia, malleja, tekstuureja, ääniä tai koodia ei ole sisällytetty tähän kierrokseen.

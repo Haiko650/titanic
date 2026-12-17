@@ -5,6 +5,7 @@ export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/c
 export ANDROID_USER_HOME="$HOME/.android"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p screenshots "$ANDROID_AVD_HOME"
+javac -d /tmp tests/TourFrame.java
 if [[ -c /dev/kvm && ! -w /dev/kvm && "${GITHUB_ACTIONS:-}" == "true" ]]; then
   sudo setfacl -m "u:$(id -un):rw" /dev/kvm
 fi
@@ -42,25 +43,58 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb install out/Titanic-1912.apk
-sleep 18
+# The launcher updates while the first Android profile is being provisioned.
+# Handle only the launcher dialog in this disposable emulator. Never close an
+# application failure dialog for the tour or ignore a missing focused window.
+check_launcher(){
+ local focus
+ focus="$(adb shell dumpsys window | grep mCurrentFocus || true)"
+ printf '%s\n' "$focus"
+ if grep -Fq 'Application Not Responding: com.google.android.apps.nexuslauncher' <<<"$focus"; then
+   echo 'Closing the unresponsive emulator launcher'
+   adb shell input tap 174 535
+   sleep 6
+ fi
+}
+sleep 32
+check_launcher
 adb logcat -c
 adb shell am start -W -n fi.haiko650.titanic1912/.Tour
 shot(){
-  adb exec-out screencap -p > "screenshots/$1.png"
-  base64 -w 6800 "screenshots/$1.png" | sed "s/^/SCREEN $1 /"
+  local file="screenshots/$1.png" attempt
+  for attempt in 1 2 3 4; do
+    check_launcher
+    adb exec-out screencap -p > "$file"
+    if adb shell dumpsys window | grep mCurrentFocus | grep -F 'fi.haiko650.titanic1912/.Tour' &&
+       java -Djava.awt.headless=true -cp /tmp TourFrame "$file" "$1"; then
+      base64 -w 6800 "$file" | sed "s/^/SCREEN $1 /"
+      return 0
+    fi
+    sleep 6
+  done
+  base64 -w 6800 "$file" | sed "s/^/SCREEN failed-$1 /"
+  echo "Android did not reach $1"
+  return 1
 }
 sleep 7
+check_launcher
 # Dismiss the initial Android tutorial in this new phone profile.
 adb shell input tap 374 389
 sleep 41
 shot exterior
 adb shell dumpsys window | grep mCurrentFocus || true
-adb shell input tap 227 906
+adb shell input tap 227 879
 sleep 14
 shot deck
-adb shell input tap 375 906
+adb shell input tap 375 879
 sleep 9
 shot atlas
+adb shell input tap 104 314
+sleep 5
+shot map-a
+adb shell input tap 160 514
+sleep 15
+shot stairs
 adb shell pidof fi.haiko650.titanic1912
 adb logcat -d > /tmp/phone.log
 grep -Ei 'WebGL|CONSOLE|FATAL EXCEPTION|crash.*titanic1912|ANR in|Input dispatching timed out' /tmp/phone.log | tail -30 || true

@@ -402,7 +402,13 @@ function funnel(x,i){
  if(i===0)for(let z of [-.26,0,.26])cyl(x-1.42,14,z,.125,1.36,brass,10);
  for(let n of signs)for(let j=0;j<3;j++){
  let top=fx(h*.695,(n<0?pi:0)+n*s*(.42+.37*j));let foot=[x+n*(9-2.22*j),.28,s*(i===0?8.2:9.66)];
- tube(top,foot,.029,iron,4);cyl(foot[0],0,foot[2],.067,.31,iron,6)}
+ // Keep the stays above the gym and wireless/boat deck house ceilings.
+ let roof=0;
+ if(i===1&&s<0&&foot[0]<113.56){roof=3.142;foot=[Math.max(100.18,foot[0]),roof+.28,-9.285]}
+ else if(i===0){roof=3.166;foot[1]+=roof}
+ if(i===1&&s>0&&foot[0]<100){roof=3.05;foot=[99.09,roof+.28,8.071]}
+ if(roof)box(foot[0],roof-.04,foot[2],.331,.068,.282,steel);
+ tube(top,foot,.029,iron,4);cyl(foot[0],roof,foot[2],.067,.31,iron,6)}
  }
  for(let i=0;i<2;i++)tube([x-3.32,3,i*.42-.21],[x-3.82+h/6,h,i*.42-.21],.036,iron,5)
  for(let t=3.2;t<h;t+=.41)tube([x-3.82+t/6,t,-.22],[x-3.82+t/6,t,.22],.026,iron,4)
@@ -864,7 +870,17 @@ function gym(){
  for(let n of signs){tube([x-.38,.44,z+n*.16],[x+.24,.94,z+n*1.05],.039,oak);box(x+n*.82,0,z,.117,.399,.612,walnut)}
  box(x-.11,.425,z,.56,.082,.48,oak);stop(x,z,1.81,.56)}
  let z=-8.51;
- for(let k of [-.4,.4]){hoop([x+k,.407,z],[.34,0,0],[0,.34,0],.036,iron);tube([x+k,.38,z],[x-k*.6,.89,z],.037,steel);tube([x+k,.38,z],[x+k,0,z],.041,steel);box(x+k,0,z,.141,.07,.63,walnut)}
+ for(let k of [-.4,.4]){hoop([x+k,.407,z],[.34,0,0],[0,.34,0],.036,iron);tube([x+k,.38,z],[x-k*.6,.89,z],.037,steel);tube([x+k,.38,z],[x+k,0,z],.041,steel);box(x+k,0,z,.141,.07,.63,walnut);
+ for(let l=0;l<8;l++)tube([x+k,.407,z],[x+k+.329*C(l*pi*.25),.407+.329*S(l*pi*.25),z],.008,0x6a7074,4);
+ tube([x+k,.407,z],[x,.393,z],.032,steel);
+ tube([x+k,.407,z-.075],[x+k,.407,z+.075],.052,brass,8,.052,50,2)
+ }
+ for(let s of signs){
+  tube([x,.392,z],[x,.392+s*.159,z+s*.147],.019,steel,5);
+  box(x,.365+s*.159,z+s*.147,.134,.045,.086,iron)
+ }
+ tube([x-.238,.446,z],[x-.238,.921,z],.027,steel);
+ tube([x+.23,.49,z],[x+.23,.907,z],.028,steel);
  box(x-.24,.903,z,.29,.097,.192,walnut);tube([x+.23,.879,z-.33],[x+.23,.879,z+.33],.037,iron);stop(x,z,1.47,.56)
  }
 }
@@ -898,6 +914,22 @@ function cabins(a,b,w=12.8,c=5.28,cl=1,span=4.23){
  if(i%2===0)lamp(k,c*s);
  let j=z-s*.83;if((j-t)*s<.78)continue;
  bed(k,j,bunk);if((j-t)*s>3.64)bed(k,j-s*1.59,bunk);
+ if(bunk&&D===5&&a===45){
+  lamp(k,t+s*.926);
+  const Z=j-s*.535;
+  for(let offset of [.331,.791])tube([k+offset,.01,Z-.203*s],[k+offset,1.81,Z],.029,steel);
+  for(let y=.26;y<1.46;y+=.289)box(k+.563,y,Z-.203*s*(1-y/1.81),.452,.039,.096,oak,2);
+  stop(k+.56,Z-s*.114,.475,.236);
+  tube([k-.909,1.836,j-s*.421],[k+.226,1.836,j-s*.421],.021,steel);
+  tube([k+.226,1.467,j-s*.421],[k+.226,1.84,j-s*.421],.021,steel);
+  const X=x+.347,v=t+s*1.013;
+  box(X,.023,v,.53,.718,.766,0x966942,2);box(X,.738,v,.612,.057,.816,oak,2);
+  cyl(X,.796,v,.14,.123,ivory,14,.218);
+  cyl(X,.919,v,.203,.01,0x92a6a6,14);
+  hoop([X,.93,v],[.212,0,0],[0,0,.212],.018,ivory,14);
+  panel(x+.084,v-.266,x+.084,v+.266,1.064,.642,glass,48);
+  stop(X,v,.53,.798)
+ }
  if(!bunk){
  floorM(x,x+dx,Math.min(t,z),Math.max(t,z),i%2?33:28);
  box(m,0,t+s*.625,.91,2.104,.87,walnut,22);lamp(k,t+s*1.19);
@@ -1029,6 +1061,27 @@ function deckBC(d){
  floorM(209.11,221,-10.9,10.9,28);
  end(poop,-9.89,9.89,5,[-3.66,0,3.66]);
  end(260,-7.12,7.12,5);room(poop,260,-10.2,10.2,'Kolmannen luokan oleskelusali');
+ ceiling(poop,260,-10.1,10.1,15,2.52);
+ for(let s of signs){
+  for(let x=poop;x<260;x+=2.56){
+   let X=Math.min(260,x+2.56),u=s*(beam(x)-.152),v=s*(beam(X)-.152),k=(x+X)*.5;
+   panel(x,u,X,v,0,height(),ivory,15,2);
+   panel(x,u-.018*s,X,v,.081,.732,0xcebb95,2,2);
+   const p=(j,y)=>[k+j,y,mix(u,v,.5+j/(X-x))-.057*s];
+   if(X-x>1.3)q(p(-.31,1.182),p(.31,1.182),p(.31,1.802),p(-.31,1.802),white,9);
+   tube([x,.839,u-s*.054],[X,.839,v-s*.054],.051,oak,5,.051,56);
+   if(X-x>1.3){
+    let z=(u+v)*.5-s*.391;
+    box(k,.409,z,2.156,.09,.43,oak,2);stop(k,z,2.108,.438);
+    for(let j of signs)box(k+j*.826,.011,z,.105,.411,.29,walnut);
+    lamp(k+.244,z-s*.809)
+   }
+  }
+ }
+ for(let x=238;x<260;x+=1.325){
+  box(x,height()-.139,0,.103,.139,(beam(x)-.133)*2,ivory);
+  for(let s of signs)box(x,height()-.212,s*5.2,.563,.085,.179,ivory);
+ }
  for(let s of signs)for(let x=241.72;x<258;x+=4.84){table(x,s*3.16,2,.73,4);post(x,s*5.2);lamp(x,s*1.51)}
 }
 
@@ -1244,7 +1297,7 @@ pin(4,147.2,6.52,12,-5,'Keittiö','Kahden ruokasalin välissä')
 pin(4,192.05,.17,3,-4,'Toisen luokan ruokasali','Pitkät pöydät')
 pin(5,102.2,6.99,0,-4,'Scotland Road','Paapuurin pitkä käytävä')
 pin(5,95.98,0,180,-4,'Pääportaikon alapää','E-kannen tasanne')
-pin(5,50.68,8.92,136,-12,'Kolmannen luokan hytti','Kerrossängyt')
+pin(5,50.68,8.54,57,-15,'Kolmannen luokan hytti','Kerrossängyt')
 pin(6,76.66,-9.44,1,-9,'Uima-allas','Ensimmäisen luokan uimala')
 pin(6,92.71,-8.51,-12,-6,'Turkkilainen kylpylä','Kaakelit ja lepovuoteet')
 pin(6,111.24,4.21,0,-5,'Kolmannen luokan ruokasali','Laivan keskiosassa')

@@ -96,7 +96,7 @@ try{
  console.log('Route failures',result);
  await capture('grand-portrait');
  await size(852,393);await js('mode(false)');await capture('ship');
- for(let i of [0,6,1,13,17,18,22,25,11,14,30,31,32,38]){
+ for(let i of [0,6,1,4,13,17,18,22,23,25,11,14,30,31,32,38]){
  await js("go("+i+");$('hint').style.opacity=0;render(1.3)");
  await capture('place-'+i)
  }

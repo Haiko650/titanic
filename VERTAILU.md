@@ -2,7 +2,7 @@
 
 ## Versiot 0.5 ja 0.6
 
-Kuvapareissa on käytetty samaa kameran paikkaa, katselusuuntaa, valaistustilaa ja kuvasuhdetta. Peli piirtää näkymät ilman käyttöliittymää. Avaa kuva nähdäksesi pinnat läheltä. [Version 0.5 lähdekoodi](https://github.com/Haiko650/titanic/tree/c57fba5cd3ee983c5bc285a52c1e370dcab1d391) · [Version 0.6 lähdekoodi](https://github.com/Haiko650/titanic/tree/3330e7d5c678793d11e3d938e70d9add47d237d2)
+Kuvapareissa on käytetty samaa kameran paikkaa, katselusuuntaa, valaistustilaa ja kuvasuhdetta. Peli piirtää näkymät ilman käyttöliittymää. Avaa kuva nähdäksesi pinnat läheltä. [Version 0.5 lähdekoodi](https://github.com/Haiko650/titanic/tree/c57fba5cd3ee983c5bc285a52c1e370dcab1d391) · [Version 0.6 lähdekoodi](https://github.com/Haiko650/titanic/tree/ca6974950945d6ff3ca487480edd9a2522cba29c)
 
 | Versio 0.5 | Versio 0.6 |
 | --- | --- |

@@ -50,6 +50,27 @@ async function capture(name){
  fs.writeFileSync('screenshots/'+name+'.jpg',Buffer.from(data,'base64'));
  console.log('Captured '+name+'.jpg');
 }
+// Simulate asymmetric cutouts without reducing the WebGL canvas area.
+async function safeArea(left,top,right){
+ const bounds=await js(`(()=>{
+  const doc=document.documentElement;
+  const rect=q=>document.querySelector(q).getBoundingClientRect();
+  const edges=[${left},${top},${right}];
+  ['left','top','right'].forEach((side,i)=>doc.style.setProperty('--native-'+side,edges[i]+'px'));
+  const box=rect('#view');
+  const hits=['header','#loc','#joy'].map(q=>rect(q));
+  $('map').click();
+  hits.push(rect('#atlas'));
+  const result=[
+    box.top===0 && box.left===0 && box.width===innerWidth && box.height===innerHeight,
+    hits.every(r=>r.width>0 && r.left>=edges[0]-.5 && r.top>=edges[1]-.5 && r.right<=innerWidth-edges[2]+.5)
+  ];
+  $('atlas').close();
+  ['left','top','right'].forEach(side=>doc.style.removeProperty('--native-'+side));
+  return result
+ })()`);
+ assert.deepEqual(bounds,[true,true],'Safe area '+[left,top,right]);
+}
 async function touch(type,x,y){
  await send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]})
 }
@@ -95,7 +116,10 @@ try{
  return failures})()`);
  console.log('Route failures',result);
  await capture('grand-portrait');
- await size(852,393);await js('mode(false)');await capture('ship');
+ await safeArea(0,84,0);
+ await size(852,393);await safeArea(66,0,0);await safeArea(0,0,66);
+ console.log('Portrait and both landscape camera cutouts passed');
+ await js('mode(false)');await capture('ship');
  for(let i of [0,6,1,4,3,7,9,13,17,18,22,23,24,25,11,14,30,31,32,38]){
  await js("go("+i+");$('hint').style.opacity=0;render(1.3)");
  await capture('place-'+i)

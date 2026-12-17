@@ -84,11 +84,11 @@ Yläreunan aurinkopainike vaihtaa valaistusta. Äänet saa käyttöön kaiutinpa
 
 ## Peli Androidilla
 
-Nämä kolme kuvakaappausta ovat version 0.4 Android 14 -emulaattoritestistä. Niissä näkyvät pelin omat kosketuspainikkeet.
+Nämä kolme kuvakaappausta ovat ladattavan version 0.6 Android 14 -emulaattoritestistä. Emulaattorin näyttö oli 480 × 960 pikseliä. Kuvat sisältävät kosketuspainikkeet. Fyysisen puhelimen suorituskykyä ei mitattu.
 
 | Ulkokuva | Venekansi | Pääportaikko |
 | --- | --- | --- |
-| ![Laiva ja alavalikko](kuvat/android-ulkokuva.png) | ![Venekansi ja kosketusohjain](kuvat/android-venekansi.png) | ![A-kannen pääportaikko Androidilla](kuvat/android-paaportaikko.png) |
+| ![Laiva ja alavalikko](kuvat/android-laiva06.png) | ![Venekansi ja kosketusohjain](kuvat/android-kansi06.png) | ![A-kannen pääportaikko Androidilla](kuvat/android-portaat06.png) |
 
 ## Kuvia kierrokselta
 

@@ -42,18 +42,33 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb install out/Titanic-1912.apk
+sleep 18
+adb logcat -c
 adb shell am start -W -n fi.haiko650.titanic1912/.Tour
 shot(){
   adb exec-out screencap -p > "screenshots/$1.png"
   base64 -w 6800 "screenshots/$1.png" | sed "s/^/SCREEN $1 /"
 }
-sleep 24
+sleep 7
+# Dismiss the initial Android tutorial in this new phone profile.
+adb shell input tap 374 389
+sleep 41
 shot exterior
+adb shell dumpsys window | grep mCurrentFocus || true
 adb shell input tap 227 906
-sleep 9
+sleep 14
 shot deck
 adb shell input tap 375 906
-sleep 5
+sleep 9
 shot atlas
 adb shell pidof fi.haiko650.titanic1912
-adb logcat -d | grep -Ei 'WebGL|CONSOLE|FATAL EXCEPTION|crash.*titanic1912' | tail -25 || true
+adb logcat -d > /tmp/phone.log
+grep -Ei 'WebGL|CONSOLE|FATAL EXCEPTION|crash.*titanic1912|ANR in|Input dispatching timed out' /tmp/phone.log | tail -30 || true
+if grep -qE 'ANR in fi.haiko650.titanic1912|FATAL EXCEPTION' /tmp/phone.log; then
+  echo 'The emulator detected an application failure'
+  exit 1
+fi
+if cmp -s screenshots/exterior.png screenshots/deck.png || cmp -s screenshots/atlas.png screenshots/deck.png; then
+  echo 'Android screens did not change'
+  exit 1
+fi

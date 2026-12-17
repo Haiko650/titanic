@@ -57,7 +57,12 @@ public final class Tour extends Activity {
             String html = out.toString("UTF-8")
               .replace("id=\"expand\"", "id=\"expand\" hidden")
               .replace("e.target='_blank'", "e.target='_self'");
-            tour.loadDataWithBaseURL(ORIGIN, html, "text/html", "UTF-8", ORIGIN);
+            // Let the first native frame and window insets settle before starting WebGL.
+            tour.postDelayed(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    tour.loadDataWithBaseURL(ORIGIN, html, "text/html", "UTF-8", ORIGIN);
+                }
+            }, 550);
         } catch (IOException e) { throw new IllegalStateException(e); }
     }
 

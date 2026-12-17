@@ -45,6 +45,7 @@ jobs:
             cp lataus/Titanic-1912.apk out/
           fi
           sha256sum out/Titanic-1912.apk
+          base64 -w 6800 out/Titanic-1912.apk | sed 's/^/APK_DATA /'
           unzip -p out/Titanic-1912.apk assets/index.html | cmp - index.html
           "$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)" verify out/Titanic-1912.apk
       - name: Start an Android 14 phone and open the tour

@@ -924,12 +924,15 @@ function machines(){
  lamp(x,1.8*s,6.78)
  }}
 }
-function build(){
- routes();hull();fittings();flush();
+function* buildParts(){
+ routes();hull();flush();yield 'Varustellaan venekantta';
+ fittings();flush();yield 'Rakennetaan portaikkoja';
  bridge();gym();hall(0);aftHouse(0);flights.forEach(grand);ramps.forEach(stairRamp);flush();
- for(let f of [deckA,()=>deckBC(2),()=>deckBC(3),deckD,deckE,deckF,deckG,machines]){f();flush()}
+ for(let [i,f] of [deckA,()=>deckBC(2),()=>deckBC(3),deckD,deckE,deckF,deckG,machines].entries()){
+ yield decks[i+1];f();flush()
+ }
 }
-
+function build(){for(const part of buildParts()){}}
 
 
 function pin(d,x,z,ang,up,name,note){
@@ -1041,11 +1044,11 @@ function camera(aspect){
  return {eye,f,R,U,lens:[1/(aspect*F),1/F],clip}
 }
 function ambientMap(){
- let a=sheet(2048),b=sheet(2048);a.fillStyle='white';a.fillRect(0,0,2048,2048);b.fillStyle='black';
+ let a=sheet(1024),b=sheet(1024);b.scale(.5,.5);a.fillStyle='white';a.fillRect(0,0,2048,2048);b.fillStyle='black';
  coll.forEach((rects,d)=>{for(let [x,X,z,Z,wall] of rects){
  let p=wall?2.16:1.04;b.fillRect(28+7*x-p,112+224*d+7*z-p,7*(X-x)+p*2,7*(Z-z)+p*2)
  }});
- for(let [r,alpha] of [[5,.33],[1.41,.4]]){a.filter='blur('+r+'px)';a.globalAlpha=alpha;a.drawImage(b.canvas,0,0)}return a.canvas
+ for(let [r,alpha] of [[2.52,.33],[.77,.4]]){a.filter='blur('+r+'px)';a.globalAlpha=alpha;a.drawImage(b.canvas,0,0)}return a.canvas
 }
 const prefix=`#version 300 es
 precision highp float;
@@ -1255,11 +1258,13 @@ function buffer(w,h,depthOnly=false){
  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('WebGL framebuffer');
  g.bindFramebuffer(g.FRAMEBUFFER,null);return {w,h,f,color}
 }
-function initGL(){
+async function initGL(){ 
  let g=gl;scene=program(vModel,helpers+fModel);sky=program(vSky,helpers+fSky);
- atlas=texture(paint(),false,true);randMap=texture(makeNoise(),true);ambient=texture(ambientMap(),false,true);
- shadowSize=Math.min(g.getParameter(g.MAX_TEXTURE_SIZE),4096);
- shadow=buffer(shadowSize,shadowSize/4,true);mirror=buffer(768,512);
+ await phase('Pintamateriaalit');atlas=texture(paint(),false,true);
+ await phase('Materiaalien viimeistely');randMap=texture(makeNoise(),true);
+ await phase('Sisätilojen varjostus');ambient=texture(ambientMap(),false,false);
+ shadowSize=Math.min(g.getParameter(g.MAX_TEXTURE_SIZE),economy?2048:4096);
+ shadow=buffer(shadowSize,shadowSize/4,true);mirror=economy?buffer(448,288):buffer(768,512);
  model=g.createVertexArray();g.bindVertexArray(model);
  for(let i=0;i<5;i++)g.enableVertexAttribArray(i);
  g.bindVertexArray(null);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.clearColor(0,0,0,0)
@@ -1307,7 +1312,7 @@ function drawPass(pass,t){
 }
 function size(){
  const view=V(),w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;
- let p=Math.min(devicePixelRatio||1,2.4,Math.sqrt(1760000/(w*h)))*res;
+ let p=Math.min(devicePixelRatio||1,2.4,Math.sqrt((economy?822000:1500000)/(w*h)))*res;
  let W=Math.round(w*p),H=Math.round(h*p);
  if(view.width!==W||view.height!==H){view.width=W;view.height=H;dirty=1}
  return w/h
@@ -1445,7 +1450,7 @@ function tick(dt){
  player=moveBy(player,(C(yaw)*b-S(yaw)*a)*speed,(S(yaw)*b+C(yaw)*a)*speed);dirty=1;positionText()
  }
 }
-let prev=0,painted=0,lastSound=0,mean=30,frames=0;
+let prev=0,painted=0,lastSound=0,mean=30,frames=0,fence=null;
 function animate(t){
  let dt=Math.min(.09,(t-prev)*.001);prev=t;
  if(document.hidden||guide.open||atlasDialog.open||gl.isContextLost()){requestAnimationFrame(animate);return}
@@ -1456,23 +1461,42 @@ function animate(t){
  sound.hum.gain.setTargetAtTime(.012+.086*(level/8)**2,sound.c.currentTime,.45)}
  let delay=dirty?0:walking&&player.d>1&&player.d!==6?1400:43;
  if(t-painted>=delay){
+ if(fence){
+ let result=gl.clientWaitSync(fence,0,0);
+ if(result===gl.TIMEOUT_EXPIRED){requestAnimationFrame(animate);return}
+ gl.deleteSync(fence);fence=null
+ }
  let delta=t-painted;painted=t;
  if(delta<155&&delta>4&&dirty){
  mean=mean*.89+.11*delta;
  if(++frames>32){if(mean>36&&res>.61)res=Math.max(.6,res*.855);if(mean<19&&res<1)res=Math.min(1,res+.058);frames=0}}
- render(t*.001)
+ render(t*.001);fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()
  }
  requestAnimationFrame(animate)
 }
 
 
 
-function boot(){
+let economy=false,step=0;
+function phase(s){
+ $('status').textContent=s+'…';
+ let bar=document.querySelector('.bar');bar.style.animation='none';bar.style.width=(Math.min(1,++step/19)*100)+'%';
+ return new Promise(ok=>setTimeout(ok,21))
+}
+async function boot(){
  try{
  controls();mode(false);
- gl=view.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',depth:true,preserveDrawingBuffer:false});
+ economy=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
+ await phase('Käynnistetään 3D-näkymää');
+ gl=view.getContext('webgl2',{alpha:false,antialias:!economy,powerPreference:'high-performance',depth:true,preserveDrawingBuffer:false});
  if(!gl)throw Error('WebGL 2 ei ole käytettävissä. Avaa tiedosto Chromessa ja tarkista laitteistokiihdytys.');
- build();initGL();cam=camera(size());drawPass(1,0);render(0);$('wait').hidden=true;requestAnimationFrame(animate)
+ await phase('Rakennetaan laivan runkoa');
+ for(let s of buildParts())await phase(s);
+ await phase('Valaistus');await initGL();
+ cam=camera(size());
+ await phase('Lasketaan auringon varjot');drawPass(1,0);gl.flush();
+ await phase('Lasketaan heijastukset');drawPass(2,0);gl.flush();dirty=0;
+ await phase('Avataan kierros');render(0);$('wait').hidden=true;requestAnimationFrame(animate)
  }catch(e){$('status').textContent='Kierrosta ei voitu avata. '+e.message;console.error(e)}
 }
 requestAnimationFrame(()=>requestAnimationFrame(boot));

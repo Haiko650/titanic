@@ -40,7 +40,17 @@ function verifyGuards(){
   }
  }
  for(let g of guards)check([g.x,g.z,g.X,g.Z,g.b,g.h].every(Number.isFinite),'invalid dimensions');
- for(let p of packs)if(!p.data.every(Number.isFinite))throw Error('Invalid mesh coordinates on deck '+p.d);
+ for(let p of packs){
+  if(!p.data.every(Number.isFinite)||![...p.lo,...p.span].every(Number.isFinite)||p.span.some(s=>s<=0))throw Error('Invalid mesh coordinates on deck '+p.d);
+  // Positions and local UV offsets are packed into 16-bit integers by flush().
+  if(p.n%36)throw Error('Incomplete triangle on deck '+p.d);
+  const a=p.data;
+  for(let k=9;k<=10;k++)for(let i=k;i<p.n;i+=36){
+   const u=a[i],v=a[i+12],w=a[i+24];
+   const start=Math.floor(Math.min(u,v,w));
+   if(Math.round((Math.max(u,v,w)-start)*512)>65535)throw Error('UV overflow on deck '+p.d+' at '+i+' / '+[u,v,w]);
+  }
+ }
 }
 verifyGuards();
 let graph=[];

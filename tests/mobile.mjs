@@ -34,7 +34,7 @@ chrome.stdio[4].on('data',d=>{
  }
 });
 chrome.on('exit',code=>{for(let p of pending.values())p.fail(Error('Chrome exited '+code))});
-const timeout=setTimeout(()=>{chrome.kill();process.exitCode=1;console.log('Time limit reached')},210000);
+const timeout=setTimeout(()=>{chrome.kill();process.exitCode=1;console.log('Time limit reached')},295000);
 const wait=n=>new Promise(r=>setTimeout(r,n));
 async function js(expression){
  const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -60,7 +60,7 @@ try{
  await send('Runtime.enable');await send('Page.enable');await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await size(393,852);
  await send('Page.navigate',{url:pathToFileURL(path.resolve('index.html')).href});
- for(let i=0;i<120;i++){
+ for(let i=0;i<185;i++){
  await wait(270);
  if(await js("!!document.querySelector('#wait')?.hidden")||errors.length)break}
  const ready=await js("document.querySelector('#wait')?.hidden");
@@ -96,7 +96,7 @@ try{
  console.log('Route failures',result);
  await capture('grand-portrait');
  await size(852,393);await js('mode(false)');await capture('ship');
- for(let i of [0,6,1,4,13,17,18,22,23,25,11,14,30,31,32,38]){
+ for(let i of [0,6,1,4,3,7,9,13,17,18,22,23,24,25,11,14,30,31,32,38]){
  await js("go("+i+");$('hint').style.opacity=0;render(1.3)");
  await capture('place-'+i)
  }

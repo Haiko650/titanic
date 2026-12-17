@@ -1,5 +1,34 @@
 # Titanic 1912 · Kuvavertailu
 
+## Versiot 0.5 ja 0.6
+
+Kuvapareissa on käytetty samaa kameran paikkaa, katselusuuntaa, valaistustilaa ja kuvasuhdetta. Peli piirtää näkymät ilman käyttöliittymää. Avaa kuva nähdäksesi pinnat läheltä. [Version 0.5 lähdekoodi](https://github.com/Haiko650/titanic/tree/c57fba5cd3ee983c5bc285a52c1e370dcab1d391) · [Version 0.6 lähdekoodi](https://github.com/Haiko650/titanic/tree/3330e7d5c678793d11e3d938e70d9add47d237d2)
+
+| Versio 0.5 | Versio 0.6 |
+| --- | --- |
+| **A-kannen pääportaikko** | **A-kannen pääportaikko** |
+| ![A-kannen pääportaikko 0.5](kuvat/vertailu/portaikko-05.jpg) | ![A-kannen pääportaikko 0.6](kuvat/portaikko06.jpg) |
+| **Valaisin ja askelmien varjot** | **Valaisin ja askelmien varjot** |
+| ![Valaisin ja askelmien varjot 0.5](kuvat/vertailu/valaisin-05.jpg) | ![Valaisin ja askelmien varjot 0.6](kuvat/valaisin06.jpg) |
+| **Kellon puuleikkaukset** | **Kellon puuleikkaukset** |
+| ![Kellon puuleikkaukset 0.5](kuvat/vertailu/kello-05.jpg) | ![Kellon puuleikkaukset 0.6](kuvat/kello06.jpg) |
+| **Ylätasanne ja lasikupoli** | **Ylätasanne ja lasikupoli** |
+| ![Ylätasanne ja lasikupoli 0.5](kuvat/vertailu/kupoli-05.jpg) | ![Ylätasanne ja lasikupoli 0.6](kuvat/kupoli06.jpg) |
+| **Venekannen lankut** | **Venekannen lankut** |
+| ![Venekannen lankut 0.5](kuvat/vertailu/kansi-05.jpg) | ![Venekannen lankut 0.6](kuvat/kansi06.jpg) |
+| **Tupakkasalin puupaneelit** | **Tupakkasalin puupaneelit** |
+| ![Tupakkasalin puupaneelit 0.5](kuvat/vertailu/tupakkasali-05.jpg) | ![Tupakkasalin puupaneelit 0.6](kuvat/tupakkasali06.jpg) |
+
+Kaiteen valaisinta ja kellon hahmoja voi katsella eri suunnista. Katso myös askelmien varjoja ja puun syitä. Kannen lankkujen ero näkyy parhaiten kuvan etureunassa.
+
+### Uudet lähikuvat ulkokuvassa
+
+| Keulan nimi ja kaiteet | Levysaumat ja niittirivit |
+| --- | --- |
+| ![Keula](kuvat/keula06.jpg) | ![Kylki](kuvat/levytys06.jpg) |
+
+Ulkokuvaa voi nyt siirtää zoomauksen aikana. Aiemmassa versiossa näitä kamerakulmia ei saanut valittua.
+
 ## Versiot 0.4 ja 0.5
 
 Kuvat on otettu pelin omasta 3D-näkymästä ilman painikkeita. Jokaisessa parissa kameran paikka ja suunta ovat samat. [Version 0.4 lähdekoodi](https://github.com/Haiko650/titanic/tree/a33f1fb332ef5a4bea0be28e2e0949835520330d) · [Version 0.5 lähdekoodi](https://github.com/Haiko650/titanic/tree/c57fba5cd3ee983c5bc285a52c1e370dcab1d391)

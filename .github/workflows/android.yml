@@ -1,0 +1,26 @@
+name: Build the Android tour
+on:
+  push:
+    paths:
+      - index.html
+      - android/**
+      - .github/workflows/android.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble and verify standalone APK
+        run: bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Titanic-Android
+          path: out/Titanic-1912.apk
+          if-no-files-found: error
+          retention-days: 30

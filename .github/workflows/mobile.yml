@@ -1,0 +1,27 @@
+name: Mobile WebGL tour
+on:
+  push:
+    paths:
+      - index.html
+      - tests/mobile.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check walking routes and render in Chrome
+        run: node tests/mobile.mjs
+      - name: Save mobile views
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Titanic-mobile
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 7

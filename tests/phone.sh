@@ -22,7 +22,7 @@ if [[ ! -f "$ANDROID_AVD_HOME/rms-test.ini" ]]; then
 fi
 emulator -list-avds
 test -s "$ANDROID_AVD_HOME/rms-test.ini"
-emulator @rms-test -no-snapshot -no-boot-anim -no-audio -no-window -gpu swangle -skin 480x960 -memory 3072 -camera-back none -camera-front none >/tmp/rms-emulator.log 2>&1 &
+emulator @rms-test -no-snapshot -no-boot-anim -no-audio -no-window -gpu lavapipe -skin 480x960 -memory 3072 -camera-back none -camera-front none >/tmp/rms-emulator.log 2>&1 &
 EMU=$!
 # An offline or crashed emulator can leave adb blocked indefinitely, including
 # inside the exit handler. Keep the emulator log and preserve the original error.
@@ -79,7 +79,8 @@ check_launcher(){
    sleep 6
  fi
 }
-sleep 32
+# Wait out Google Services provisioning on a completely new user profile.
+sleep 62
 check_launcher
 phone_adb logcat -c
 phone_adb shell am start -W -n fi.haiko650.titanic1912/.Tour
@@ -107,6 +108,15 @@ shot(){
 }
 sleep 7
 check_launcher
+# During first boot Android can terminate clients when its Google font
+# provider is replaced. Only retry this explicit system dependency event.
+# Preserve the original log and fail normally on crashes or ANRs.
+if ! phone_adb shell pidof fi.haiko650.titanic1912 &&
+   phone_adb logcat -d -s ActivityManager:I | grep -E 'Killing [0-9]+:fi[.]haiko650[.]titanic1912/.*depends on provider com[.]google[.]android[.]gms/[.]fonts[.]provider[.]FontsProvider'; then
+  sleep 15
+  phone_adb shell am start -W -n fi.haiko650.titanic1912/.Tour
+  sleep 7
+fi
 # A first-boot profile can take the foreground during the launch. Restore a
 # live tour activity, retaining the original logcat buffer and crash checks.
 if phone_adb shell dumpsys window | grep mCurrentFocus | grep -F 'com.google.android.apps.nexuslauncher/' && phone_adb shell pidof fi.haiko650.titanic1912; then

@@ -29,7 +29,7 @@ dialog{background:linear-gradient(125deg,#18364a,#081d2b 82%);border:var(--borde
 <dialog id="atlas"><div class="heading"><div><small>RMS TITANIC</small><h2>Kansikartta</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div id="tabs"></div><canvas id="plan" aria-label="Mallinnetut tilat ja kohteet valitulla kannella"></canvas><div id="list" class="scroll"></div></dialog>
 <dialog id="guide"><div class="heading"><div><small>RMS TITANIC</small><h2>Matka laivalla</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
 <div class="scroll guide">
-<p id="local"></p><h3>Ohjaus</h3>
+<p id="local"></p><p>Versio 0.3 · Huhtikuu 1912</p><h3>Ohjaus</h3>
 <p>Pyöritä ulkokuvaa sormella ja lähennä nipistämällä. <b>Kävele</b> vie venekannelle tai viimeiseen kävelypaikkaan. Liiku vasemman alakulman ohjaimella ja käännä katsetta vetämällä muualta. Kahdella napautuksella kävelet suoraan eteenpäin muutaman askeleen.</p>
 <p>Avoimista ovista voi kulkea. Pääportaissa noustaan leveää keskiosaa välitasanteelle, käännytään ja jatketaan reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä.</p>
 <h3>Mallin tarkkuus</h3>
@@ -45,6 +45,9 @@ dialog{background:linear-gradient(125deg,#18364a,#081d2b 82%);border:var(--borde
 <a href="https://www.encyclopedia-titanica.org/passenger-accommodation.html">The Shipbuilder, matkustajatilat, 1911</a>
 <a href="https://commons.wikimedia.org/wiki/File:Grand_staircase.jpg">Olympicin portaikko, The Shipbuilder, 1911</a>
 <a href="https://titanicverein.ch/titanic/bauplane-olympic-titanic/">Titanic-Verein Schweiz, piirustusten muutokset</a>
+<a href="https://commons.wikimedia.org/wiki/File:Swimming_pool_of_the_RMS_Olympic.jpg">Olympicin uimala, vertailukuva</a>
+<a href="https://www.encyclopedia-titanica.org/working-arrangements-of-the-ships.html">The Shipbuilder, ankkurit ja kansikoneet, 1911</a>
+<a href="https://www.titanicinquiry.org/USInq/AmInq05Lightoller02.php">Charles Lightollerin todistus venepeitteistä, 1912</a>
 <a href="https://www.encyclopedia-titanica.org/what-height-are-titanics-funnels.html">Savupiippujen korkeudet ja kallistus</a>
 </div></dialog>
 <div id="wait"><div>RMS TITANIC<div class="bar"></div><p id="status">Rakennetaan laivamallia…</p></div></div>
@@ -91,6 +94,7 @@ function box(x,y,z,w,h,d,c,m=0,r=0){
  q(K,G,B,A,c,wood?2:0,1,1,[0,1,0]);q(a,b,g,k,c,0,1,1,[0,-1,0])
 }
 function tube(a,b,r,c,N=6,rt=r,m=0,caps=0){
+ if(!m&&r<.04&&zone===0&&Math.hypot(...sub(a,b))>6&&Math.max(a[1],b[1])>5)m=57;
  const axis=unit(sub(b,a)),U=unit(cross(axis,Math.abs(axis[1])<.9?[0,1,0]:[1,0,0])),V=cross(axis,U);
  let p,k,u;for(let i=0;i<=N;i++){const t=T*i/N,n=add(U.map(v=>v*C(t)),V,S(t)),P=add(a,n,r),Q=add(b,n,rt);
  if(i){q(p,P,Q,k,c,m,1,1,u,.9,n);if(caps){tri(b,k,Q,c,m,axis);if(caps>1)tri(a,p,P,c,m,axis.map(v=>-v))}}p=P;k=Q;u=n}
@@ -193,10 +197,68 @@ function paint(){
  next(39);return out.canvas
 }
 
-function rail(x,z,X,Z,b=0,h=1.04){
- const len=Math.hypot(X-x,Z-z),n=Math.ceil(len/1.65);
- for(let i=0;i<4;i++){let y=b+h*(.2+i*.26);tube([x,y,z],[X,y,Z],i===3?.049:.018,i===3?walnut:white,4)}
- for(let i=0;i<=n;i++){let t=i/n;box(mix(x,X,t),b,mix(z,Z,t),.053,h,.05,ivory)}
+// Dimensioned stanchions with three steel rails and a varnished cap.
+// Stair guards share dimensions with the solid edges on the map.
+const guards=[];
+function rail(x,z,X,Z,b=0,h=1.054,style=0,solid=false){
+ const len=Math.hypot(X-x,Z-z);if(len<.015)return;
+ const n=Math.max(1,Math.ceil(len/1.53)),a=Math.atan2(Z-z,X-x),timber=style===1,flat=style===2;
+ guards.push({deck:D,x,z,X,Z,b,h,solid});
+ function at(t,y){return [mix(x,X,t),b+y,mix(z,Z,t)]}
+ for(let i=0;i<=n;i++){
+  const t=i/n,[xx,y,zz]=at(t,0),last=i===n;
+  const r=timber?.046:.029;
+  if(timber)box(xx,b,zz,.093,h,.093,oak,2,a);
+  else cyl(xx,b,zz,r,h,white,6,r*.82);
+  cyl(xx,b,zz,r*1.94,.07,timber?walnut:ivory,7,r*1.41);
+  cyl(xx,b+h-.096,zz,r*1.47,.077,timber?brass:ivory,7,r*1.47,timber?50:0);
+  if(last)continue;
+  const t2=(i+1)/n;
+  for(let j=1;j<=3;j++){
+   let H=h*(.233*j-.025);
+   tube(at(t,H),at(t2,H),timber?.029:.018,timber?oak:white,5);
+  }
+  if(timber)for(let k=1;k<=5;k++){let [p,,v]=at(t+k/n/6,0);box(p,b+.06,v,.026,h-.068,.026,walnut,2,a)}
+  tube(at(t,h-.03),at(t2,h-.03),flat?.035:.051,flat?white:0x8e552c,8,flat?.035:.051,flat?0:56,(i===0||i===n-1)?2:0);
+  if(!flat)tube(at(t,h-.087),at(t2,h-.087),.019,timber?brass:ivory,4);
+ }
+ if(solid&&b<.22&&Math.min(Math.abs(X-x),Math.abs(Z-z))<.001)
+   stop((x+X)/2,(z+Z)/2,Math.abs(X-x)+.068,Math.abs(Z-z)+.068,true);
+}
+function landingGuards(){
+ // The four B-deck cut ends. Only the exact mouths of the stairs stay open.
+ for(let edge of [fore,b1,b2,poop]){
+  group(2);let z=-beam(edge)+.043;
+  let gaps=ramps.filter(t=>t.d===2&&t.high===edge).sort((a,b)=>a.z-b.z);
+  for(let r of gaps){
+   rail(edge,z,edge,r.z-r.w,0,1.065,0,true);z=r.z+r.w
+  }
+  rail(edge,z,edge,beam(edge)-.043,0,1.065,0,true);
+ }
+ // Complete the guards around actual floor cut-outs, not across the stair path.
+ for(let r of ramps){
+  const {d,low,high,z,w,skip}=r;
+  let outside=d<=2&&(low<60||low>220||low===147);
+  let edge=d===1&&low<BX?BX:low;
+  if(skip===2){
+   group(d+1,1);
+   for(let x of [low,high])rail(x,z-w,x,z+w,0,1.043,1,true)
+  }
+  if(d===2&&outside)continue;
+  group(d,outside?0:1);
+  let style=outside?0:d>4?2:1;
+  for(let j of signs){let Z=z+(w+.01)*j;
+   rail(edge,Z,high,Z,.001,1.02,style,true);
+   panel(edge,Z,high,Z,-.135,.153,outside?ivory:walnut,2);
+  }
+  // Stacked flights share a threshold. The next flight starts at this edge.
+  const stacked=ramps.some(t=>t.d+t.skip===d&&t.low===low&&t.z===z);
+  if(low===edge&&!stacked){
+   rail(low,z-w,low,z+w,0,1.02,style,true);
+   box(low,-.11,z,.091,.13,2*w,style===1?walnut:ivory,2);
+  }
+  for(let j of signs)box(high,.001,z+j*w,.119,1.093,.119,style===1?walnut:white,2);
+ }
 }
 function floors(a,b,m=1,y=0,z=-20,Z=20,ceil=false,t=m===1?4.65:1.75){
  let h=holes[D-(ceil?1:0)]||[],xs=[...new Set([a,b,...st.map(t=>t[0]),...h.flatMap(t=>t.slice(0,2))].filter(t=>t>=a&&t<=b))].sort((a,b)=>a-b);
@@ -228,14 +290,26 @@ function stairRamp({d,low,high,z,w,skip}){
  for(let i=0;i<count;i++){let x=low+(i+.5)*delta/count;
  box(x,i*h/count-.04,z,Math.abs(delta)/count+.005,h/count+.04,2*w,oak,2)}
  for(let s of signs){let Z=z+(w-.03)*s;
+ let edge=ext?ivory:walnut;
+ for(let [x,y] of [[low,0],[high,h]]){
+  cyl(x,y,Z,.062,1.015,edge,9,.052);
+  cyl(x,y,Z,.113,.088,edge,9,.079);
+  cyl(x,y+.916,Z,.076,.074,ext?white:brass,9,.076,ext?0:50);
+  ball(x,y+1.015,Z,.081,ext?walnut:brass,ext?56:50,.064,.084,8)
+ }
+ tube([high,h+1.022,Z],[high,h+1.022,z+s*(w+.048)],.061,walnut,8,.059,56,2);
  for(let i=0;i<=count;i+=2){let t=i/count;box(low+delta*t,h*t,Z,.045,.93,.045,ext?ivory:walnut)}
- for(let v of [.32,.67,.95])tube([low,v,Z],[high,v+h,Z],v>.9?.055:.023,v>.9?walnut:ivory,6)
+ for(let v of [.32,.67,.983])tube([low,v,Z],[high,v+h,Z],v>.9?.055:.023,v>.9?walnut:ivory,6,v>.9?.055:.023,v>.9?56:0,2)
+ }
+ for(let s of signs){
+  let Z=z+w*s;
+  q([low,-.211,Z],[high,h-.211,Z],[high,h+.049,Z],[low,.049,Z],ext?ivory:oak,2,4,1);
  }
  if(skip===2){group(d+1,1);for(let s of signs)box((low+high)/2,0,z+s*(w+.06),delta,2.86,.13,oak,2);stop((low+high)/2,z,delta,w*2)}
 }
 function hull(){
  group(3);base=0;
- const xs=[...new Set([0,2,6,9,17,20,30,fore,44,48,58,62,72,78,104,121,137,156,185,201,215,b2,230,poop,245,255,266,...st.map(t=>t[0])])].sort((a,b)=>a-b);
+ const xs=[...new Set([0,2,6,9,17,20,30,fore,44,48,BX,58,62,72,78,104,121,137,156,185,201,EX,215,b2,230,poop,245,255,266,...st.map(t=>t[0])])].sort((a,b)=>a-b);
  for(let s of signs){
  for(let i=1;i<xs.length;i++){
  let a=xs[i-1],b=xs[i],v=beam(a)*s,w=beam(b)*s;
@@ -245,10 +319,13 @@ function hull(){
  let [y,k]=rings[j-1],[h,l]=rings[j];let color=j<=5?0x902d23:j===7?0xf0b657:0x151d27;
  q(p(a,v,y,k),p(b,w,y,k),p(b,w,h,l),p(a,v,h,l),color,j===6?54:0,1,1,null,.65)}
  let raised=a<fore||a>=poop,mid=a>=b1&&b<=b2;
- panel(a,v,b,w,Y[3],mid||raised?2.75:.87,mid?white:0x151b21);
- if(mid){panel(a,v,b,w,Y[2],2.75,white);tube([a,Y[2],v],[b,Y[2],w],.059,0xb6b8ad,4)}
- if(raised){panel(a,v,b,w,Y[2]-.01,.86,a<fore?0x171f29:white);tube([a,Y[2]+.86,v],[b,Y[2]+.86,w],.061,walnut,6)}
- if(!mid&&!raised)tube([a,Y[3]+.88,v],[b,Y[3]+.88,w],.055,walnut,5)
+ panel(a,v,b,w,Y[3],mid||raised?2.75:.16,mid?white:0x151b21);
+ if(mid){panel(a,v,b,w,Y[2],a>=BX&&b<=EX?2.75:.123,white);tube([a,Y[2],v],[b,Y[2],w],.059,0xb6b8ad,4)}
+ if(raised){
+  panel(a,v,b,w,Y[2]-.055,.193,a<fore?0x1e2931:white);
+  group(2);rail(a,v,b,w,0,1.072);group(3);base=0
+ }
+ if(!mid&&!raised){group(3);rail(a,v,b,w);base=0}
  }
  for(let y of [2.05,4.6,7.29,10.54,13.42]){
  const high=y>12,whiteSide=y>9;let x=high?55:11,i=0;
@@ -256,6 +333,7 @@ function hull(){
  const mid=x>b1&&x<b2;
  if(whiteSide&&!mid&&((x>fore&&x<poop)||x<20)||!whiteSide&&((i%7===2&&y<6)||(x<36||x>231)&&i%3===2||y<3&&(x>65&&x<151)))continue;
  let t=(high?.61:whiteSide&&mid?.285:.245),h=high?1.19:t*2;
+ if(high&&(x>EX-.66||x<BX+.66))continue;
  if(high&&(x>187||x<59))t=.41;
  panel(x-t,s*(beam(x-t)+.058),x+t,s*(beam(x+t)+.058),y-h*.5,h,white,high?10:9)
  }}
@@ -266,8 +344,21 @@ function hull(){
  ball(x,8.55,z,.8,iron,0,.79,.43);
  tube([x,8.45,z],[x+.36,6.55,z+s*.24],.24,iron,8);for(let g of signs)tube([x+.36,6.6,z+s*.23],[x+.36+g*.8,7.45,z+s*.23],.22,iron,7,.35)
  }
- for(let x of [b1,b2]){let w=beam(x),z=x===b1?7.8:7;for(let [l,k] of [[-w,-z-.89],[-z+.89,z-.89],[z+.89,w]])panel(x,l,x,k,Y[2],2.745,ivory,11,Math.max(1,Math.floor((k-l)/2)),1)}
- for(let [z,Z] of [[-beam(fore),-7.42],[-5.78,5.78],[7.42,beam(fore)]])panel(fore,z,fore,Z,Y[3],2.745,ivory);
+ // Bulkheads face the open well decks. The step landings are one deck above.
+ for(let x of [b1,b2]){let w=beam(x),g=x===b1?3.34:4.39;
+  for(let [a,b] of [[-w,-g-.81],[-g+.81,g-.81],[g+.81,w]]){
+   panel(x,a,x,b,Y[3],Y[2]-Y[3],ivory,11,Math.round((b-a)/1.8));
+   stop(x,(a+b)*.5,.1,b-a,true);
+  }
+  panel(x,-w,x,w,Y[2]-.16,.16,ivory);
+ }
+ panel(fore,-beam(fore),fore,beam(fore),Y[3],2.74,ivory,15,12);
+ panel(0,-.05,0,.05,.01,Y[2],iron);
+ panel(L,-.08,L,.08,.01,Y[2],iron);
+ group(2);rail(0,-.05,0,.05);rail(L,-.08,L,.08);
+ group(0);
+ for(let s of signs)rail(BX,s*12.23,BX,s*widthAt(0,BX));
+
  group(3);floors(0,L);group(2);floors(0,fore);floors(poop,L);floors(b1,b2);group(1);floors(BX,EX);group(0);floors(BX,EX);
  for(let d of [0,1]){group(d);for(let s of signs){
  for(let [a,b] of [[BX,68],[68,80],[80,176],[176,191],[191,EX]]){
@@ -280,11 +371,14 @@ function hull(){
  for(let i=0;i<n;i++){
  let x=mix(a,b,i/n),X=mix(a,b,(i+1)/n),v=side(x),w=side(X);
  box(x,.02,v,j?.135:.26,2.84,.17,white);
- panel(x,v,X,w,0,j?.84:.99,white);panel(x,v,X,w,j?2.36:2.27,j?.52:.6,white);
- tube([x,j?.87:1,v],[X,j?.87:1,w],.05,j?walnut:ivory,4);
+ panel(x,v,X,w,0,j?.135:.99,white);panel(x,v,X,w,j?2.36:2.27,j?.52:.6,white);
+ if(j)rail(x,v,X,w);else tube([x,1,v],[X,1,w],.05,ivory,4);
  if(!j){tube([x,2.05,v],[X,2.05,w],.033,ivory,4);group(1,2);panel(x,v,X,w,.97,1.34,glass,48);group(1)}
  }}
- for(let x=BX+1;x<EX;x+=2.56)box(x,2.68,s*11.35,.105,.14,4.5,ivory)}
+ for(let x=BX+1;x<EX;x+=2.56){
+  if(x>146.89&&x<151.4){box(x,2.68,s*12.67,.105,.14,1.96,ivory);continue}
+  box(x,2.68,s*11.35,.105,.14,Math.min(4.5,2*(widthAt(1,x)-11.35)),ivory)
+ }}
  if(d===1){
  for(let x of [BX,EX]){let w=widthAt(d,x);
  if(x===BX){for(let [a,b] of [[-w,-11.39],[-9.89,9.89],[11.39,w]])panel(x,a,x,b,0,1.02,white);panel(x,-w,x,w,2.24,.64,ivory);for(let z=-12;z<=12;z+=1.46)if(Math.abs(Math.abs(z)-10.65)>.8)box(x,1,z,.17,1.26,.19,ivory)}
@@ -323,6 +417,20 @@ function boat(x,z,n,y=0,fold=false){
  if(i%2===0)tube(at(a,j,1,1),at(a,j,0,.19),.04,oak,4)}
  q(at(a,-1,.12,.34),at(b,-1,.12,.34),at(b,1,.12,.34),at(a,1,.12,.34),oak);
  if(i%2===0&&i!==0){let l=at(a,1,.77,.91);box(l[0],l[1],z,.3,.065,2*(l[2]-z),oak,2)}}
+ if(!fold&&n>0){
+  // Slightly crowned, taut canvas and lacing along both gunwales.
+  function cover(t,s,u){
+   let a=at(t,s,1,u);a[1]+=.049+.162*(1.-u*u)*S(pi*t)+.014*C(t*18*pi)*u;return a
+  }
+  for(let j of signs)for(let k=0;k<26;k++){
+   let a=k/26,b=(k+1)/26;
+   for(let u of [0,.5])q(cover(a,j,u),cover(b,j,u),cover(b,j,u+.5),cover(a,j,u+.5),0xd6c6a9,59);
+   if(k%2===1&&k<25){
+    let A=cover(a,j,1.026),B=at(b,j,.612,.91);
+    tube(A,B,.019,walnut,4);tube(B,cover(b+1/26,j,1.026),.019,walnut,4)
+   }
+  }
+ }
  if(!fold){stop(x,z,len-.65,w*1.83);
  for(let j of signs){
  let ax=x+j*(len*.5-.31);box(x+j*len*.26,0,z,.3,.43,1.73,walnut);
@@ -354,7 +462,80 @@ function mast(x,foremast){
  for(let h=.2;h<16;h+=.35)tube([x-.46+h/6.4,h,-.26],[x-.46+h/6.4,h,.26],.03,steel,4);
  }else panel(f(h)[0],0,f(h)[0]+3.6,.6,h-1.94,1.89,white,26)
 }
+// Centre anchor, its recessed bed and handling crane. Positions and rigging are estimates.
+function forecastle(){
+ group(2);
+ const tar=0x20262b,paint=0xdecfb8;
+ const cx=10.76;
+ // Recessed bed with a cast shank, flukes, a stockless crown and a shackle.
+ q([3.06,.02,-.58],[7.28,.02,-1.07],[7.28,.02,1.07],[3.06,.02,.58],0x293137);
+ for(let s of signs){
+  tube([3,.092,s*.61],[7.34,.092,s*1.08],.086,iron,6);
+  tube([6.46,.17,0],[6.76,.27,s*.73],.219,steel,8,.183);
+  tube([6.76,.27,s*.73],[5.41,.262,s*.52],.211,steel,6,.067);
+  tri([6.42,.428,s*.91],[6.42,.428,s*.256],[5.38,.35,s*.56],steel)
+ }
+ tube([3.31,.167,0],[6.68,.22,0],.124,steel,8,.184);
+ hoop([3.4,.202,0],[.212,0,0],[0,0,.165],.061,steel,10);
+ for(let x of [3.06,7.28])box(x,.017,0,.12,.17,x<4?1.26:2.18,iron);
+ stop(5.18,0,4.23,1.38);stop(8.99,0,3.54,1.018);
+ // Tapered pedestal, heel, boom, back stays and tackle.
+ for(let [y,r,h,k,c] of [[0,.76,.119,.76,tar],[.118,.644,.246,.574,tar],[.36,.562,2.14,.381,tar],[2.5,.465,.17,.47,paint],[2.67,.383,1.99,.248,paint],[4.66,.324,.168,.321,iron],[4.82,.226,.387,.119,paint]])cyl(cx,y,0,r,h,c,22,k);
+ stop(cx,0,1.42,1.44);
+ for(let i=0;i<16;i++){
+  let a=T*i/16;cyl(cx+.67*C(a),.12,.67*S(a),.045,.047,steel,6);
+  box(cx+.516*C(a),.28,.516*S(a),.086,.558,.073,iron,0,a)
+ }
+ for(let s of signs){
+  const A=[cx,.864,s*.455],B=[2.19,2.59,s*.149],C=[cx,4.52,s*.241];
+  tube(A,B,.173,paint,9,.096);
+  tube(C,B,.039,steel,5);
+  tube([cx,4.7,s*.25],[12.72,.092,s*.81],.043,steel,5);
+  cyl(12.72,0,s*.81,.162,.126,iron);
+  tube([2.19,2.64,.096*s],[2.36,.841,.096*s],.023,tar,5);
+  tube([2.298,.873,s*.067],[3.42,.243,0],.023,steel,5);
+  for(let i=0;i<8;i++){
+   let t=i/8,u=(i+1)/8;
+   let p=t=>[mix(cx,2.19,t),mix(.864,2.59,t),(.455-.306*t)*s];
+   tube(p(t),p(u).map((w,j)=>j===2?-w:w),.039,paint,4);
+   let a=p(t),b=p(t+.024);tube(a,b,.183-t*.07,steel,8)
+  }
+  tube([cx+.098,3.98,.354*s],[cx+.256,1.18,.404*s],.037,tar)
+ }
+ for(let [x,y,r] of [[2.19,2.56,.228],[2.36,.798,.146],[cx,.874,.296]]){
+  tube([x,y,-r],[x,y,r],r,steel,16,r,0,2);
+  tube([x,y,-r-.055],[x,y,r+.055],r*.32,brass,10,r*.32,50,2)
+ }
+ tube([1.13,0,0],[1.13,4.79,0],.074,ivory,9,.036);
+ ball(1.13,4.816,0,.065,brass,50);
+ // Chain stoppers, hawse lips, studs and beds for the two bower chains.
+ for(let s of signs){
+  for(let x of [7.35,12.58,18.13]){
+   let z=s*(1.34+.076*(x-7));
+   box(x,0,z,1.05,.081,.575,iron,0,s*.076);
+   for(let j of signs){box(x,.081,z+j*.22,.576,.316,.098,steel,0,s*.076);cyl(x-.354,.08,z+j*.215,.055,.048,brass,6)}
+   tube([x,.379,z-.287],[x,.379,z+.287],.065,iron,8,.065,0,2);
+   stop(x,z,.893,.53)
+  }
+  let x=20.31,z=2.62*s;
+  cyl(x,0,z,.69,.147,iron,16);cyl(x,.142,z,.568,.336,steel,16,.48);
+  cyl(x,.455,z,.582,.091,iron,16);cyl(x,.543,z,.305,.247,iron);
+  for(let i=0;i<10;i++){let a=i*T/10;cyl(x+.47*C(a),.543,z+.47*S(a),.038,.052,steel,6)}
+  stop(x,z,1.285,1.27);
+  for(let i=0;i<36;i++){let x=7+.36*i,z=s*(1.34+.076*(x-7));let v=i%2?[0,.09,0]:[0,0,.09];tube(add([x,.137,z],v),add([x,.137,z],v,-1),.027,steel,5)}
+ }
+}
+// Coils of laid hemp on the wooden deck.
+function coil(x,z,r){
+ let last;
+ for(let i=0;i<=72;i++){
+  let t=i/72,a=T*t*4.5,u=r*(.37+.63*t),p=[x+u*C(a),.048,z+u*S(a)];
+  if(last)tube(last,p,.041,0xb99864,5,.041,58);last=p
+ }
+ tube(last,[x-r*1.59,.05,z-.46],.042,0xb99864,5,.041,58)
+}
 function fittings(){
+ forecastle();
  group(0);
  [72.6,108.1,143.6,179.1].forEach((x,i)=>funnel(x,i));
  for(let s of signs){
@@ -362,7 +543,17 @@ function fittings(){
  boat(65.9,s*10.67,1,0,true);stop(65.9,s*10.67,7.3,1.98);boat(66.8,s*6.92,1,3.18,true);
  for(let x of [104,115,126,139,145,156,163]){
  let z=s*12.98;for(let j=0;j<5;j++)box(x,j<3?.49:.7+(j-3)*.17,z+s*(j<3?j*.174-.25:.19),2.52,.083,.15,oak,2);
- for(let k of signs){box(x+k*.95,0,z,.104,.52,.45,iron);box(x+k*.95,.48,z+s*.2,.094,.5,.078,iron)}stop(x,z,2.4,.51)}
+ for(let k of signs){
+  let X=x+k*.95;
+  for(let j of signs){
+   box(X,0,z+j*.19,.112,.054,.17,iron);
+   tube([X,.036,z+j*.19],[X,.478,z+j*.131],.045,iron,7);
+   tube([X,.463,z+j*.117],[X,.729,z+j*.164],.036,iron,7)
+  }
+  tube([X,.707,z-.189],[X,.707,z+.189],.046,iron);
+  tube([X,.48,z+s*.222],[X,.935,z+s*.28],.041,iron);
+  box(X,.442,z,.123,.051,.47,steel)
+ }stop(x,z,2.4,.51)}
  for(let x of [118.9,122.4,137.6,149,154,168.3,171.7,186,193])vent(x,s*(x<151?5.02:6.11),x<149?.49:.66,0,x%2?1:-1);
  for(let x of [102,126,155,165.3])panel(x-.47,s*13.8,x+.47,s*13.8,.18,.91,white,20)
  }
@@ -380,6 +571,8 @@ function fittings(){
  }
  for(let z of signs)for(let k of signs)cyl(132.9+1.68*k,0,1.84*z,.086,3.3,ivory);
  box(132.9,3.22,0,4,.21,4.27,ivory);for(let z of signs)rail(130.9,z*2.08,134.9,z*2.08,3.4);
+ for(let x of [130.9,134.9])rail(x,-2.08,x,2.08,3.4);
+ for(let u of signs)for(let j of signs)stop(132.9+1.68*u,1.84*j,.2,.2);
  cyl(132.9,3.39,0,.32,1,oak,9);ball(132.9,4.44,0,.42,brass,50);
  mast(40.2,true);mast(231.6,false);
  for(let s of signs){
@@ -399,13 +592,23 @@ function fittings(){
  for(let x of [14.2,24,31,242.6,252]){let z=s*(beam(x)-1);
  box(x,0,z,2,.17,.81,iron);for(let j of signs){cyl(x+j*.54,.17,z,.255,.62,iron);cyl(x+j*.54,.78,z,.31,.06,steel)}stop(x,z,1.8,.74)}
  for(let x of [30.61,35,246.85])vent(x,s*2.68,.53);
+ coil(16.16,s*3.23,.56);coil(249.5,s*6.32,.546);coil(255.61,s*4.88,.59);
  for(let x of [242.7,244.8])cyl(x,0,s*7.52,.123,3.25,white)
  }
  group(2);box(243.8,3.1,0,2.74,.22,17.41,ivory);
  for(let x of [242.49,245.12])rail(x,-8.6,x,8.6,3.28);
+ for(let s of signs){
+  rail(242.49,8.6*s,245.12,8.6*s,3.28);
+  cyl(244.57,3.28,s*7.61,.12,1.04,brass,10,.068,50);
+  tube([244.47,4.36,s*7.61],[244.67,4.36,s*7.61],.25,brass,16,.25,50,2);
+  panel(244.675,s*7.61+.221,244.675,s*7.61-.221,4.138,.444,white,34);
+  tube([242.55,.18,s*7.51],[244.83,3.23,s*7.51],.054,ivory);
+  tube([244.83,.18,s*7.51],[242.55,3.23,s*7.51],.054,ivory);
+  for(let j of [242.7,244.8])stop(j,s*7.52,.27,.25);
+ }
  for(let [d,x] of [[2,25.8],[3,45.55],[3,227.72],[2,251.49]]){
  group(d);box(x,0,0,5.1,.71,4.52,ivory);box(x,.69,0,5.2,.12,4.66,0xb6a084,2);stop(x,0,5.1,4.5)}
- group(2);tube([265.6,0,0],[267.3,8.5,0],.132,oak,8,.063);panel(267.28,0,271.54,.9,6.31,2,white,25);
+ group(2);stop(265.6,0,.37,.31);tube([265.6,0,0],[267.3,8.5,0],.132,oak,8,.063);panel(267.28,0,271.54,.9,6.31,2,white,25);
 }
 
 
@@ -438,7 +641,9 @@ function post(x,z,h=height(),c=ivory,r=.13){
  for(let [y,k,H,g] of [[.25,1.26,.058,brass],[h-.31,1.32,.16,c],[h-.167,1.63,.045,brass],[h-.13,1.96,.14,c]])cyl(x,y,z,r*k,H,g,8);
  stop(x,z,r*2,r*2)
 }
+const sources=[];
 function lamp(x,z,y=height(),b=0){
+ sources.push([D,x,z,b?2.45:3.85,b?.96:.84]);
  if(b){cyl(x,b,z,.112,.036,brass,8,.112,50);cyl(x,b+.031,z,.043,.294,brass,7,.025,50);
  cyl(x,b+.26,z,.18,.214,0xffd69a,10,.095,49);cyl(x,b+.255,z,.183,.022,brass)}
  else{cyl(x,y-.22,z,.047,.22,brass,6);cyl(x,y-.189,z,.188,.053,brass,10,.125,50);ball(x,y-.279,z,.145,light,49,.144,.145,7)}
@@ -458,14 +663,33 @@ function seat(x,z,a,c=0x456751,arm=true,mat=12){
 function table(x,z,style=0,r=.69,n=4){
  let formal=style===1,simple=style===2;
  cyl(x,.024,z,.35,.092,walnut,8,.281,2);cyl(x,.097,z,.145,.594,walnut,8,.088,2);
- cyl(x,formal?.52:.681,z,r,formal?.24:.093,formal?white:oak,14,r*.98,formal?0:2);
+ if(formal){
+  // The edge falls in folds under the smooth table top.
+  let hem=(a,y,R)=>[x+R*C(a),y,z+R*S(a)];
+  for(let i=0;i<32;i++){
+   let a=T*i/32,b=T*(i+1)/32;
+   let fall=k=>hem(k,.357+.032*C(k*8),r+.052+.035*C(k*16));
+   q(fall(a),fall(b),hem(b,.76,r),hem(a,.76,r),0xe2dfd8,60,1,1,null,.714)
+  }
+  cyl(x,.749,z,r,.013,white,26,r,60)
+ }else cyl(x,.681,z,r,.093,oak,14,r*.98,2);
  stop(x,z,2*r-.05,2*r-.05);if(!simple)lamp(x,z,0,.769);
  for(let i=0;i<n;i++){
  let t=T*i/n+.25*pi,u=C(t),v=S(t),p=r+.23;
  seat(x+u*p,z+v*p,t,simple?0xd9a05e:formal?0x974f41:0x5e8369,!formal&&!simple,simple?35:12);
  if(formal){let a=x+u*(r-.185),b=z+v*(r-.185);
- cyl(a,.767,b,.12,.016,0xe3e6de,9,.129);cyl(a,.784,b,.103,.005,white,8);box(a+.157*v,.77,b-.157*u,.203,.015,.022,0xdadae0,50,t);
- cyl(a-.157*v-u*.104,.772,b+.157*u-v*.104,.016,.111,0xc0ad88,5,.052,50)}
+ cyl(a,.767,b,.115,.014,0xcac8bb,13,.131);
+ cyl(a,.781,b,.129,.006,0xd1ae69,13,.13,50);cyl(a,.787,b,.121,.005,white,13);
+ for(let j of signs)box(a+.156*v*j,.769,b-.156*u*j,.209,.015,.022,0xdadae0,62,t);
+ let X=a-.147*v-u*.121,Z=b+.147*u-v*.121;
+ cyl(X,.767,Z,.034,.013,0xcfdce1,7,.011,62);
+ cyl(X,.78,Z,.011,.078,0xc4c7b5,6,.013,62);
+ cyl(X,.856,Z,.026,.072,0xc9d2cd,8,.045,62);
+ let p=[a+.089*u+.029*v,.794,b+.089*v-.029*u],q1=[a-.083*u+.027*v,.794,b-.083*v-.027*u];
+ tri(p,q1,[a-.013*u,.871,b-.013*v],white,60);
+ tri(p,[a-.013*u,.871,b-.013*v],[a-.063*u-.033*v,.794,b-.063*v+.033*u],ivory,60)
+ }
+
  }
 }
 function hearth(x,z,s=1){
@@ -512,6 +736,7 @@ function grand(r){
  box(p+(j?-.5:.5)*3.2/n,y-.027,z,.039,.037,wid,brass,50)}
  }
  for(let s of signs){ban(k,s*f,X,s*f,H,0);ban(k,s*(f+.043),X,s*(f+.043),H,h);
+ ban(k,s*(w-.087),X,s*(w-.087),H,h);
  ban(x,s*w,k,s*w,h,h);ban(k,s*w,X,s*w,h,h);
  let Z=s*w;
  q([k,H-.28,Z],[X,h-.29,Z],[X,h+.048,Z],[k,H+.074,Z],oak,2,3.8,1);
@@ -541,6 +766,7 @@ function grand(r){
  }else panel(x+.023,.87,x+.023,-.87,.17,1.19,white,18)
 }
 function dome(x){
+ sources.push([0,x,0,6.2,.9],[1,x,0,6.5,1.1]);
  group(0,3);let r=3.92,y=3.045;
  let at=(a,t)=>[x+r*C(a)*C(t),y+1.86*S(t),r*S(a)*C(t)];
  const out=a=>[x+4.4*C(a)/Math.max(Math.abs(C(a)),Math.abs(S(a))),y,4.4*S(a)/Math.max(Math.abs(C(a)),Math.abs(S(a)))];
@@ -789,7 +1015,11 @@ function deckBC(d){
  }else cabins(165.7,198.13,12.8,5,2);
  aftHouse(d);
  if(first){
- for(let x of [b1,b2]){let w=beam(x);rail(x,-w,x,-8.79);rail(x,-6.11,x,6.11);rail(x,8.79,x,w)}
+ for(let s of signs){
+   for(let [a,b] of [[b1,BX],[EX,b2]]){
+    let xx=a;while(xx<b){let k=Math.min(b,xx+2.6);rail(xx,s*(beam(xx)-.084),k,s*(beam(k)-.084));xx=k}
+   }
+  }
  return}
  end(209.1,-11,-4.52,6,[-6.3]);end(209.1,4.52,11,6,[6.3]);room(209.1,221,-11,11,'Toisen luokan kirjasto');
  end(221,-11,11,5,[-4.62,4.62]);
@@ -853,13 +1083,59 @@ function deckF(){
  room(75,91.86,-14,-4.21,'Uima-allas');side(-4.22,75,91.86,15,[77.24]);
  floorM(75,91.86,-13.55,-4.21,24,1.84);side(-13.11,75,91.86,15);
  const a=79.3,b=88.45,z=-9.15,r=2.135;
- for(let s of signs){let v=z+s*r;box((a+b)/2,.023,v,9.5,.4,.187,white,24);box((a+b)/2,.42,v,9.52,.053,.206,ivory);
- for(let x of [78.31,81.79,84.82,88.15]){lamp(x,z+2.69*s);post(x,z+3.33*s,height(),white,.071)}
+ // Posts, overhead pipes, handrails and steps informed by Olympic's swimming bath.
+ const cap=0x9a6a42,metal=0xa9ada7, mid=(a+b)*.5;
+ const pipe=(p,q,r=.022)=>tube(p,q,r,metal,8,r,62,2);
+ for(let s of signs){
+  let v=z+s*r;
+  box(mid,.023,v,9.5,.4,.187,white,24);box(mid,.42,v,9.52,.053,.206,cap,2);
+  for(let x of [78.31,81.79,84.82,88.15])lamp(x,z+2.69*s);
+  for(let i=0;i<5;i++){
+   let x=a+.05+i*(b-a-.1)*.25;
+   cyl(x,.473,v,.082,height()-.474,ivory,12,.069);
+   for(let y of [.48,1.19,height()-.15])cyl(x,y,v,.101,.072,0xe1e0cf,12);
+   box(x,height()-.159,v,.235,.153,.213,white);
+   if(i<4){
+    let u=s<0&&i===0?a+1.236:x;
+    if(u!==x)pipe([u,.459,v],[u,1.212,v],.037);
+    pipe([u,1.212,v],[x+(b-a-.1)*.25,1.212,v],.038);
+   }
+   for(let j of signs)tube([x,height()-.391,v],[x+.357*j,height()-.078,v],.043,ivory,6)
+  }
+  pipe([a,.362,v-s*.173],[b,.362,v-s*.173],.033);
+  for(let i=0;i<=12;i++)pipe([a+i*.751,.365,v-s*.173],[a+i*.751,.373,v]);
+  for(let k=0;k<2;k++){
+   let Z=v-s*(.366+.202*k);
+   tube([75.08,height()-.174,Z],[91.84,height()-.174,Z],k?.056:.089,0xd7d8ce,10);
+   for(let x=a;x<b;x+=1.785)cyl(x,height()-.237,Z,.092,.218,ivory,8)
+  }
+  for(let x of [a,b])pipe([x,.471,z+s*1.056],[x,1.225,z+s*1.056],.034)
  }
- for(let x of [a,b])box(x,.023,z,.194,.44,2*r,ivory);
- stop((a+b)/2,z,b-a,2*r);
- tile(a,b,z-r,z+r,.34,0x3c9b9e,52,1);
- for(let g of [a+.32,a+.96]){tube([g,.42,z-r-.43],[g,.89,z-r],.037,brass);tube([g,.89,z-r],[g,.32,z-r+.325],.037,brass)}
+ for(let x=75.34;x<91.86;x+=.652)box(x,height()-.083,z,.071,.083,7.88,0xe1e0d4);
+ for(let x of [a,b]){
+  box(x,.023,z,.194,.403,2*r,ivory,24);box(x,.425,z,.219,.048,2*r+.21,cap,2);
+  pipe([x,1.214,z-r],[x,1.214,z+r],.039)
+ }
+ stop(mid,z,b-a+.187,2*r+.19);
+ tile(a,b,z-r,z+r,.303,0x3c9b9e,52,1);
+ for(let g of [a+.345,a+1.06]){
+  let route=[[.727,.05],[.727,.844],[.611,1.068],[.359,1.152],[0,1.146],[-.519,.89],[-1.11,.547],[-1.231,.348],[-1.231,.219]];
+  for(let j=1;j<route.length;j++){
+   let p=route[j-1],q=route[j];pipe([g,p[1],z-r-p[0]],[g,q[1],z-r-q[0]],.037)
+  }
+ }
+ for(let i=0;i<3;i++)box(a+.699,.057+.143*i,z-r-.669+i*.251,.761,.143,.26,oak,2);
+ stop(a+.699,z-r-.399,.761,.812);
+ for(let x=77.27;x<91.1;x+=2.99){
+  panel(x-.277,-13.064,x+.277,-13.064,1.434,.554,white,9);
+  box(x,.342,-12.861,2.38,.085,.448,oak,2);stop(x,-12.861,2.38,.452);
+  for(let j of signs)box(x+.945*j,.04,-12.862,.105,.325,.381,walnut)
+ }
+ for(let x=78.83;x<=90.7;x+=1.79){
+  panel(x-.809,-4.264,x+.809,-4.264,.081,1.971,white,22);
+  box(x,.012,-4.319,.966,.072,.191,oak,2)
+ }
+
  end(91.86,-13.86,13.86,5,[-9,-4.95,0,6]);
  room(91.86,108,-13.79,-6.14,'Turkkilainen kylpylä');
  side(-6.14,91.86,108,14,[96.65]);side(-13.57,91.86,108,14);
@@ -925,7 +1201,7 @@ function machines(){
  }}
 }
 function* buildParts(){
- routes();hull();flush();yield 'Varustellaan venekantta';
+ routes();hull();landingGuards();flush();yield 'Varustellaan venekantta';
  fittings();flush();yield 'Rakennetaan portaikkoja';
  bridge();gym();hall(0);aftHouse(0);flights.forEach(grand);ramps.forEach(stairRamp);flush();
  for(let [i,f] of [deckA,()=>deckBC(2),()=>deckBC(3),deckD,deckE,deckF,deckG,machines].entries()){
@@ -951,7 +1227,7 @@ pin(1,129.6,.18,179,-6,'Salonki','Ensimmäinen luokka')
 pin(1,164.98,0,180,1,'Perän portaikko','Yhteys B- ja C-kansille')
 pin(1,183.65,.05,0,-4,'Tupakkasali','Mahonki, lasitukset ja takka')
 pin(1,197.57,5.17,177,-6,'Verantakahvila','Köynnössäleiköt ja korikalusteet')
-pin(2,17.78,0,180,-5,'Keulakansi','Ankkuriketjut')
+pin(2,19,-1.66,170,5,'Keulakansi','Ankkuriketjut ja keskiankkurin nosturi')
 pin(2,108.98,-6.99,-112,-8,'Sviitti','Ensimmäisen luokan oleskeluhuone')
 pin(2,167.29,-9.41,-5,-5,'Café Parisien','Tyyrpuurin puolella')
 pin(2,167.31,.17,9,-3,'À la carte -ravintola','Erillinen ravintola')
@@ -1024,7 +1300,7 @@ function label(p){
 
 
 let walking=false,player=startAt(pins[0]),yaw=0,pitch=.08,zoom=1,angle=1,elev=.19,dusk=false,selected=0;
-let res=1,dirty=1,lastW=0,lastH=0,scene,sky,shadow,model,mirror,atlas,randMap,ambient,shadowSize;
+let res=1,dirty=1,lastW=0,lastH=0,scene,sky,finish,beauty,shadow,model,mirror,atlas,randMap,ambient,shadowSize;
 const V=()=> $('view'),sundir=unit([-.72,.52,.473]);
 function camera(aspect){
  let eye,f,F,clip,dir=walking?yaw:angle;
@@ -1044,15 +1320,32 @@ function camera(aspect){
  return {eye,f,R,U,lens:[1/(aspect*F),1/F],clip}
 }
 function ambientMap(){
- let a=sheet(1024),b=sheet(1024);b.scale(.5,.5);a.fillStyle='white';a.fillRect(0,0,2048,2048);b.fillStyle='black';
+ let a=sheet(1024),b=sheet(1024);b.scale(.5,.5);a.fillStyle='#ff0000';a.fillRect(0,0,2048,2048);b.fillStyle='black';
  coll.forEach((rects,d)=>{for(let [x,X,z,Z,wall] of rects){
  let p=wall?2.16:1.04;b.fillRect(28+7*x-p,112+224*d+7*z-p,7*(X-x)+p*2,7*(Z-z)+p*2)
  }});
- for(let [r,alpha] of [[2.52,.33],[.77,.4]]){a.filter='blur('+r+'px)';a.globalAlpha=alpha;a.drawImage(b.canvas,0,0)}return a.canvas
+ for(let [r,alpha] of [[2.31,.53],[.64,.52]]){a.filter='blur('+r+'px)';a.globalAlpha=alpha;a.drawImage(b.canvas,0,0)}
+ a.filter='none';a.globalAlpha=1;a.globalCompositeOperation='lighter';
+ const pool=(d,x,z,r,c,k)=>{
+  let u=(28+7*x)*.5,v=(112+224*d+7*z)*.5,R=r*3.5;
+  let g=a.createRadialGradient(u,v,0,u,v,R);
+  for(let [t,w] of [[0,1],[.22,.72],[.58,.263],[1,0]])g.addColorStop(t,'rgba('+c+','+Math.min(1,k*w)+')');
+  a.fillStyle=g;a.fillRect(u-R,v-R,2*R,2*R)
+ };
+ for(let [d,x,z,r,k] of sources)pool(d,x,z,r,'0,255,0',k);
+ for(let d=0;d<7;d++)for(let s of signs){
+  let [a,b]=limits[d];for(let x=a+1;x<b;x+=2.74){
+   let Z=d===0?8.23:d===1?9.32:beam(x)-.53;
+   pool(d,x,s*Z,d===1?4.8:4.15,'0,0,255',d>4?.31:.74)
+  }
+ }
+ for(let d of [0,1])pool(d,92,0,7,'0,0,255',d?.52:.94);
+ return a.canvas
 }
 const prefix=`#version 300 es
 precision highp float;
 precision highp int;
+precision highp sampler2D;
 uniform vec3 eye,front,rightV,upV,sun;
 uniform vec2 lens;
 uniform float time,night,nearZ,walking;
@@ -1077,6 +1370,7 @@ flat out int kind;
 void main(){
  P=position;N=normal;tc=uv;col=color;kind=int(material+.5);
  vec3 p=P;
+ if(kind==57&&pass!=1)p+=normal*clamp((distance(p,eye)-41.)*.000434,0.,.115);
  if(pass==1){gl_Position=vec4(projectSun(p),1.);return;}
  if(pass==2)p.y=-p.y;
  vec3 q=p-eye;float z=dot(q,front);
@@ -1085,11 +1379,11 @@ void main(){
 const helpers=`
 float hash2(vec2 uv){return texture(noiseT,uv/256.).r;}
 float noise(vec2 p){vec2 f=fract(p);return hash2(floor(p)+.5+f*f*(3.-2.*f));}
-vec3 fogColor(){return mix(vec3(.79,.862,.895),vec3(.94,.614,.434),night);}
+vec3 fogColor(){return mix(vec3(.87,.902,.904),vec3(.942,.638,.476),night);}
 vec3 skyColor(vec3 d){
- float y=clamp(d.y,0.,1.);float g=pow(1.-y,4.);
- vec3 sky=mix(mix(vec3(.128,.374,.626),vec3(.094,.134,.292),night),fogColor(),g);
- float glare=max(0.,dot(d,normalize(mix(sun,vec3(-.72,.079,.473),night))));
+ float y=clamp(d.y,0.,1.);float g=pow(1.-y,6.7);
+ vec3 sky=mix(mix(vec3(.117,.336,.568),vec3(.086,.132,.231),night),fogColor(),g);
+ float glare=max(0.,dot(d,sun));
  return sky+(vec3(1.,.876,.63)*(.23*pow(glare,9.)+.52*pow(glare,128.)+1.4*pow(glare,3200.)));
 }
 `;
@@ -1101,11 +1395,20 @@ out vec4 fragColor;
 float shade(vec3 p,vec3 n,float lam){
  vec3 proj=projectSun(p+n*.068)*.5+.5;
  if(any(greaterThan(abs(proj.xy-.5),vec2(.495))))return 1.;
- vec2 s=1./vec2(textureSize(shadowT,0));float v=0.;
- for(int i=0;i<4;i++){vec2 off=vec2(float(i%2),float(i/2))-.5;
- float d=texture(shadowT,proj.xy+off*s).r;
- v+=smoothstep(-.00016,.00008,d-proj.z+.00036+.00022*(1.-lam));}
- return v*.25;
+ vec2 res=vec2(textureSize(shadowT,0));
+ vec2 uv=proj.xy*res-.5,base=floor(uv),q=fract(uv);
+ float v=0.,total=0.;
+ // Smoothly varying weights avoid stepping at the edge of a cast shadow.
+ for(int i=0;i<9;i++){
+  vec2 off=vec2(float(i%3),float(i/3))-1.+step(vec2(.5),q);
+  vec2 weights=max(vec2(0.),1.5-abs(q-off));
+  weights*=weights;
+  float w=weights.x*weights.y;
+  float delta=texture(shadowT,(base+.5+off)/res).r-proj.z+.00034+.00031*(1.-lam);
+  v+=w*smoothstep(-.00024,.00013,delta);total+=w;
+ }
+ return v/total;
+
 }
 void main(){
  if((walking<.5||pass==2)&&P.y<.012)discard;
@@ -1115,6 +1418,8 @@ void main(){
  if(dot(n,view)<0.)n=-n;
  float ndv=max(.001,dot(n,view)),dist=distance(eye,P),occ=1.,warm=col.a,lit=0.;
  vec3 al=col.rgb;
+ float lacquer=0.;
+ if(m==57)al=mix(al,skyColor(-view),smoothstep(42.,340.,dist)*.81);
  if(m>0&&m<48){
  vec2 uv=(vec2(m%8,m/8)+.008+fract(tc)*.984)/8.;
  vec2 w=tc/8.;
@@ -1123,15 +1428,63 @@ void main(){
  al*=t.rgb;
  if((m==9||m==10||m==11||m==27)&&t.b>t.r+.036){al=mix(al,vec3(1.,.67,.279),night*.79);lit=night*.7;}
  if(m==13||m==27)lit+=.24;
+ if((m==9||m==10||m==11||m==27)&&t.b>t.r+.036){
+  vec3 ray=reflect(-view,n);
+  float reflection=smoothstep(-.25,.25,ray.y);
+  vec3 ambientSky=mix(vec3(.141,.259,.303),skyColor(ray),reflection);
+  float reflectionLevel=mix(.5,.142,night);
+  al=mix(al,ambientSky,reflectionLevel*(.54+.46*ndv));
+  al+=warm*(1.-night)*.157;lacquer=.97;
+ }
  }
  float rough=hash2(P.xz*36.+P.y*vec2(67.,18.));
  if(m==53){vec2 pos=vec2(atan(n.z,n.x)*5.1,P.y*.716);
  al*=.975+.043*noise(pos);al*=.951+.049*smoothstep(0.,.04,fract(pos.y));}
  if(m==54){float t=P.y*1.04;al*=.943+.057*smoothstep(.02,.12,fract(t));
  al+=vec3(.013,.025,.033)*smoothstep(8.,.14+8.1,min(P.y,8.2));}
- if(m==1||m==2||m==15||m==50)al*=.95+.086*rough;
+ if(m==1||m==2||m==15||m==50)al*=.933+.106*rough;
+ if(m==60){
+  al*=.939+.062*rough;
+  if(abs(n.y)<.8){
+   al*=.915+.071*noise(vec2((P.x+P.z)*27.1,P.y*1.52))+.054*sin(62.*(P.x+P.z));
+  }
+ }
+ if(m==58)al*=.84+.091*rough+.089*sin(dot(P,vec3(155.,45.,98.)));
+ if(m==59)al*=.87+.081*rough+.123*noise(P.xz*vec2(4.6,2.4));
+ if(m==1){
+  float plank=floor(P.z/.13583);
+  float tone=noise(vec2(P.x*.16,plank*4.25));
+  float seam=fract(P.z/.13583);
+  float grain=noise(vec2(P.x*.88,P.z*137.+tone*3.1));
+  float fine=noise(vec2(P.x*5.,P.z*458.+tone));
+  float fade=1.-smoothstep(5.,33.,dist);
+  al*=vec3(.952,.977,1.035)*(.93+.126*tone+(.127*grain+.083*fine-.11)*fade);
+  float ridge=exp(-min(seam,1.-seam)*56.);
+  n=normalize(n+vec3(.011*(tone-.5),0.,(.049*(grain-.5)+.028*(fine-.5)+.137*ridge*sign(seam-.5))*fade));
+  al*=1.-.33*ridge*fade;
+ }
+ if(m==2||m==6||m==7||m==22||m==56){
+  vec2 wood=vec2(dot(P,vec3(3.1,1.11,4.9)),dot(P,vec3(54.62,.11,38.23)));
+  if(m==56)wood=vec2((P.x+P.z)*1.48,P.y*163.);
+  float swirl=noise(wood*.103);
+  float bands=noise(wood+vec2(0.,2.2*swirl));
+  al*=vec3(1.,.98,.978)*(.875+.142*bands+.113*swirl);
+  lacquer=m==56?.87:.42;
+ }
+ if(m==54||m==53||m==15){
+  float p=P.y*1.04;float col=floor(p);
+  float joint=fract((P.x+.56*col)*.202);
+  float border=1.-smoothstep(.0,.014,min(joint,1.-joint));
+  float line=1.-smoothstep(.0,.032,fract(p));
+  float patina=noise(vec2(P.x+P.z,P.y*.49));
+  al*=.94+.093*patina-.069*max(line,border);
+  if(m==54){
+    al+=vec3(.014,.028,.034)*noise(P.xy*vec2(.8,.216));
+    al*=.81+.19*smoothstep(.35,2.18,P.y);
+  }
+ }
  float lam=max(0.,dot(n,sun));float sh=1.;
- if(P.y>8.66&&warm<.95&&lam>.01)sh=shade(P,n,lam);
+ if(P.y>8.66&&warm<.95&&lam>.01&&pass!=2)sh=shade(P,n,lam);
  vec3 tint=mix(vec3(1.,.919,.8),vec3(1.,.644,.39),night);
  vec3 fill=mix(vec3(.542,.621,.717),vec3(.325,.356,.493),night)*(.81+.206*n.y);
  vec3 sunLit=fill+lam*sh*tint*(.85-night*.25);
@@ -1141,36 +1494,64 @@ void main(){
  if(m==48){al=mix(al,skyColor(rev),.32+.59*fres);sunLit=vec3(.842);}
  if(m==51){al=mix(vec3(.992,.929,.759),vec3(.642,.851,.945),rough*.46+ndv*.55);lit=.61;}
  if(m==52){
- vec2 t=P.xz*5.1;float wave=.5*noise(t+time*.49)+.5*noise(t*.75-time*.56);
- al=mix(vec3(.084,.427,.505),vec3(.46,.79,.78),wave)+vec3(.204,.29,.26)*pow(abs(cos(wave*5.2)),17.)+vec3(.45,.44,.34)*pow(1.-ndv,4.);lit=.21;
+ vec2 t=P.xz*vec2(4.4,6.);
+ float wave=.429*noise(t+time*.42)+.427*noise(t*.75-time*.56)+.144*noise(t*2.961+time*.706);
+ vec2 grid=fract(P.xz*3.93+wave*.47);
+ float tile=mix(.74,1.,smoothstep(.0,.075,min(grid.x,grid.y)));
+ al=mix(vec3(.056,.332,.355),vec3(.269,.558,.529),wave)*tile;
+ al+=vec3(.136,.214,.187)*pow(abs(cos(wave*5.82)),14.);
+ al+=vec3(.518,.54,.477)*pow(1.-ndv,3.)*smoothstep(.27,.695,wave);lit=.26;
  }
- if(walking>.5){
- float fg=texture(aoTex,(vec2(28.,112.+224.*deck)+P.xz*7.)/2048.).r;
+ vec3 field=texture(aoTex,(vec2(28.,112.+224.*deck)+P.xz*7.)/2048.).rgb;
  float sy=P.x<66.?3.21*pow(max(0.,(66.-P.x)/66.),2.):1.38*pow(max(0.,(P.x-199.)/70.),2.);
- float h=P.y-sy;
  const float level[9]=float[9](17.6784,14.7828,12.0396,9.2964,6.096,3.3528,.762,-1.6764,-8.8);
- float y=h-level[int(deck+.1)];
- occ=1.-(1.-fg)*(.155+.794*(1.-smoothstep(.0,.82,abs(y))))*(.54+.46*abs(n.y));
- if(deck>7.5)occ*=.89;
- }
- float nd=clamp(.615+.2*n.y+.142*n.x+.054*n.z,.32,1.);
- vec3 indirect=vec3(.94,.897,.824)*nd;
- float lamp=.5+.5*cos(P.x*1.63)*cos(P.z*1.42);
- indirect+=vec3(1.,.786,.512)*(.125+.242*lamp);
- indirect+=vec3(.132,.176,.208)*smoothstep(5.,12.8,abs(P.z));
- if(deck>7.5)indirect*=vec3(.817,.717,.621);
- vec3 colr=al*mix(sunLit,indirect,warm)*occ;
+ float y=P.y-sy-level[int(deck+.1)];
+ float fadeY=1.-smoothstep(.0,.6,abs(y));
+ occ=1.-(1.-field.r)*(.087+.79*fadeY)*(.55+.45*abs(n.y));
+ if(deck>7.5)occ*=.92;
+ float lamp=field.g;
+ float daylight=field.b*(1.-night*.78);
+ vec3 indirect=mix(vec3(.388,.404,.434),vec3(.642,.654,.656),n.y*.5+.5);
+ indirect*=.927+.13*n.x+.097*n.z;
+ float glow=.054+.209*sqrt(lamp)+.284*lamp*lamp;
+ indirect+=vec3(1.,.781,.512)*glow*(.894+.159*abs(n.y));
+ indirect+=vec3(.259,.328,.405)*daylight;
+ if(deck>7.5)indirect*=vec3(.867,.807,.711);
+ if(deck>=4.&&deck<=7.)warm=max(warm,.96);
+ vec3 lightColor=mix(sunLit,indirect,warm);
+ if(m==1&&deck<2.1)lightColor+=vec3(.065,.053,.041)*sh;
+ vec3 colr=al*lightColor*occ;
+ float reflectWin=pow(max(0.,abs(rev.z)),6.)*daylight;
+ float pol=pow(clamp(rev.y,0.,1.),5.)*lamp;
+ if(m==3||m==23||m==24)lacquer=.97;
+ float reflections=reflectWin*.21+pol*.134+fres*(.18+.1*daylight);
+ colr+=vec3(1.,.911,.809)*reflections*lacquer*occ;
+ if(m==52)colr+=vec3(.274,.341,.374)*reflectWin;
+
  if(m==50){
  float flare=pow(max(0.,dot(rev,normalize(vec3(-.69,.314,.675)))),8.);
  colr*=.67+.34*smoothstep(-.4,.51,rev.y);
  colr+=mix(vec3(.04,.035,.02),vec3(.694,.521,.18),.45+.32*cos(rev.y*23.)+.134*cos(rev.x*19.))*(.23+fres)+vec3(1.,.823,.41)*flare*.61;}
  if(m==1||m==2||m==3||m==23||m==24||m==6||m==7)colr+=vec3(.865,.786,.65)*fres*.144*occ;
  colr+=tint*spec*(m==50?.85:(m==48?.47:.057))*(1.-warm*.58);
- if(m==49){colr=al*1.22+vec3(.12,.055,.017);}
+ if(m==49){
+  colr=al*vec3(1.37,1.15,.975)*(.869+.216*ndv);
+ }
+ if(m==62){
+  float gloss=.147+.204*cos(14.24*rev.y+5.*rev.x)+.079*sin(37.*rev.z);
+  colr=colr*(.58+gloss)+vec3(.147,.161,.167)*smoothstep(-.3,.281,rev.y)+vec3(.43,.412,.402)*fres;
+ }
+ if(m==56)colr+=.161*skyColor(rev)*fres;
+ if(m==54)colr+=skyColor(rev)*.039*(1.+fres);
  else colr=mix(colr,al*1.16,clamp(lit,0.,1.));
  if(pass==2)colr*=.854;
- float fog=walking>.5?min(.42,.000087*dist*dist):min(.27,.0000012*dist*dist);
+ float fog=walking>.5?min(.36,.000057*dist*dist):min(.22,.00000088*dist*dist);
  colr=mix(colr,mix(fogColor(),vec3(.611,.491,.38),warm),fog);
+ // Compress highlights before writing the 8-bit scene target.
+ if(m!=49){
+  vec3 shoulder=max(colr-.701,vec3(0.));
+  colr=min(colr,vec3(.701))+.311*(1.-exp(-3.11*shoulder));
+ }
  fragColor=vec4(colr,1.);
 }`;
 const vSky=`
@@ -1182,50 +1563,156 @@ void main(){
 const fSky=`
 in vec2 pos;
 out vec4 fragColor;
-float fbm(vec2 x){return .51*noise(x)+.27*noise(x*2.169)+.144*noise(x*4.29)+.075*noise(x*8.46);}
+const mat2 spin=mat2(.7986,.6018,-.6018,.7986);
+float fbm(vec2 x){
+ float n=.515*noise(x);
+ x=spin*x*2.08;n+=.265*noise(x);
+ x=spin*x*2.05;n+=.144*noise(x);
+ return n+.076*noise(spin*x*2.11);
+}
+vec3 skyView(vec3 d){
+ vec3 c=skyColor(d);
+ // Two levels of broken cloud. Curved horizon tames the perspective there.
+ vec2 q=(d.xz+.000124*eye.xz)/(d.y+.084);
+ vec2 p=q*vec2(1.46,2.1)-vec2(time*.006,0.);
+ float veil=fbm(p*.67+vec2(2.17,0.));
+ float grain=fbm(p*5.2);
+ float cl=fbm(p+vec2(.412*grain,.62*veil));
+ float density=cl+.344*(grain-.47)+.52*(veil-.56);
+ float mask=smoothstep(.441,.647,density)*smoothstep(.001,.117,d.y);
+ vec3 light=mix(vec3(1.,.992,.957),vec3(1.,.725,.534),night);
+ vec3 shade=mix(vec3(.527,.607,.706),vec3(.39,.331,.384),night);
+ float rim=clamp(.414+3.3*(noise(p+sun.xz*.19)-noise(p))+.652*(.623-cl),0.,1.);
+ vec3 cloud=mix(shade,light,rim*.693+.307*smoothstep(.38,.57,grain));
+ c=mix(c,light,.186*smoothstep(.42,.73,veil));
+ c=mix(c,cloud,mask*.948);
+ float flare=pow(max(0.,dot(d,sun)),83.);
+ c+=vec3(.46,.305,.123)*flare;
+ return c;
+}
+// View ray to a wind-blown exhaust plume, starting at each working funnel.
+float exhaust(vec3 d,vec3 start){
+ vec3 wind=normalize(vec3(1.,.327,-.084)),v=eye-start;
+ float cosA=dot(d,wind);
+ float t=clamp((dot(v,wind)-dot(v,d)*cosA)/max(.001,1.-cosA*cosA),0.,93.);
+ float ray=dot(wind*t-v,d);
+ vec3 e=v+ray*d-t*wind;
+ float r=2.86+t*.123;
+ if(ray<0.||length(e)>r*1.52||ray*d.y+eye.y<start.y-.3)return 0.;
+ vec2 p=vec2(t+e.z*.451-time*3.35,e.y-.42*e.z);
+ float f=fbm(p*.175);
+ float dist=length(e+vec3(0.,(f-.5)*r*.69,0.))/r;
+ float a=(1.-smoothstep(.105,1.14,dist+.314*(f-.5)))*(.19+.451*f);
+ a*=1.-smoothstep(4.,88.,t);
+ return a*smoothstep(-.36,.448,ray*d.y+eye.y-start.y);
+}
+vec3 ocean(vec3 d,vec2 screenPos){
+ float dist=max(.09,eye.y)/max(-d.y,.0001);
+ if(dist>1800.)return fogColor();
+ vec2 p=eye.xz+d.xz*dist;
+ float t=time*.523;
+ float fade=1.-.86*smoothstep(120.,900.,dist);
+ vec2 uv=spin*(p*vec2(.092,.188));
+ float h1=fbm(uv+vec2(-.331*t,t*.447));
+ float h2=fbm(spin*uv*1.89+vec2(t*.66,t*.34));
+ float ripple=fbm(p*vec2(.59,1.734)+vec2(-t*1.21,.812*t)+h1*2.24);
+ float cap=fbm(p*vec2(1.83,4.4)+vec2(t*1.04,-.36*t)+h2);
+ float bias=(ripple-.51)*.275+(cap-.5)*.212;
+ vec2 slope=vec2(.335*(h1-.5)+bias*.495,.425*(h2-.5)+bias*.831)*fade;
+ vec3 n=normalize(vec3(slope.x,1.,slope.y));
+ vec3 rev=reflect(d,n);
+ float edge=clamp(dot(n,-d),0.,1.);
+ float f=.044+.658*pow(1.-edge,4.2);
+ vec3 sea=mix(vec3(.015,.102,.164),vec3(.048,.321,.358),h1*h1+.093)*mix(vec3(1.),vec3(.563,.433,.53),night);
+ vec3 r=skyColor(rev)*vec3(.601,.758,.863);
+ r*=.87+.13*smoothstep(.08,.47,rev.y);
+ if(walking<.5){
+  vec2 uv=screenPos*.5+.5+vec2(slope.x*.104,slope.y*.206);
+  vec4 ship=texture(refTex,uv);
+  r=mix(r,ship.rgb,ship.a*.963);
+ }
+ vec3 c=mix(sea,r,clamp(f+.021,0.,1.));
+ float spec=max(dot(rev,sun),0.);
+ c+=vec3(1.,.839,.56)*(.294*pow(spec,47.)+1.768*pow(spec,768.));
+ // Aerated water along the waterline and widening stern wake.
+ float u=max(0.,p.x-257.);
+ float port=abs(p.y),stern=port-u*.135-2.6*(h1-.5);
+ float wake=(1.-smoothstep(.8,9.8,abs(stern)))*smoothstep(251.,272.,p.x)*(1.-smoothstep(270.,415.,p.x));
+ float bowEdge=min(14.03,p.x*(.282-.00063*p.x));
+ bowEdge=mix(bowEdge,max(0.,(269.-p.x)*.248),smoothstep(213.,250.,p.x));
+ float off=port-bowEdge-(h2-.46)*2.1;
+ float spray=1.-smoothstep(.17,2.91,abs(off));
+ wake+=spray*(1.-smoothstep(9.,146.,p.x)*.62)*step(-1.,p.x)*(1.-smoothstep(253.,271.,p.x));
+ wake+=.73*(1.-smoothstep(.091,2.3,abs(port-p.x*.313-.69+h1)))*(1.-smoothstep(11.,79.,p.x))*step(-.46,p.x);
+ float foam=smoothstep(.279,.73,.51*h1+.66*ripple+.281*cap-.193)*wake;
+ c=mix(c,vec3(.812,.923,.943)*mix(vec3(1.),vec3(.91,.703,.595),night),min(.922,foam));
+ return mix(c,fogColor(),smoothstep(310.,1680.,dist));
+}
 void main(){
  vec3 d=normalize(front+pos.x*rightV/lens.x+pos.y*upV/lens.y);
- vec3 c=skyColor(d);
- if(d.y>0.){
- vec2 x=d.xz/(d.y+.035)*vec2(.98,1.68);
- float mask=smoothstep(.42,.754,fbm(x+vec2(time*.0041,0.)))*smoothstep(.009,.186,d.y);
- vec3 clouds=mix(vec3(.988,.99,1.),vec3(.996,.684,.524),night);
- c=mix(c,clouds,mask*.73);
- }else{
- float dist=max(.09,eye.y)/max(-d.y,.0001);
- vec2 p=eye.xz+d.xz*dist;
- float t=time*.52;
- float slope=1.-smoothstep(80.,660.,dist)*.94;
- vec2 w=p*vec2(.237,.493);
- float a=fbm(w+vec2(t,-t*.47)),b=fbm(w*.57+vec2(-t,.45*t));
- float finer=fbm(3.1*w+vec2(-t*1.1,t));
- a=mix(a,finer,.31*slope);
- vec3 n=normalize(vec3((a-.51)*.47*slope,1.42,(b-.5)*.51*slope));
- vec3 rev=reflect(d,n);
- float edge=clamp(.05-d.y*.85-(a-.5)*.32*slope,.0,1.);
- float f=.078+.58*pow(1.-edge,4.);
- vec3 sea=mix(vec3(.019,.151,.208),vec3(.032,.341,.402),a)*mix(vec3(1.),vec3(.563,.433,.53),night);
- vec3 r=skyColor(rev)*vec3(.614,.827,.96);
- if(walking<.5){
- vec2 uv=pos*.5+.5+vec2((a-.5)*.019,(b-.5)*.058);
- vec4 ship=texture(refTex,uv);
- r=mix(r,ship.rgb,ship.a*.998);
- }
- c=mix(sea,r,clamp(f+.028,0.,1.));
- vec3 sun2=normalize(mix(sun,vec3(-.72,.067,.473),night));
- c+=vec3(1.,.784,.445)*pow(max(dot(rev,sun2),0.),200.)*1.24;
- float stern=clamp(p.x-257.,0.,950.);
- float dist2=abs(p.y)-stern*.111;
- float wake=(1.-smoothstep(2.,11.,abs(dist2)))*smoothstep(241.,275.,p.x)*(1.-smoothstep(272.,394.,p.x));
- float bow=abs(abs(p.y)-clamp(p.x*.256,0.,14.1));
- wake+=.73*(1.-smoothstep(.2,2.7,bow))*(1.-smoothstep(0.,148.,p.x))*step(-.8,p.x);
- c=mix(c,vec3(.84,.93,.9),min(.86,wake*smoothstep(.37,.697,a)));
- c=mix(c,fogColor(),smoothstep(235.,1340.,dist));
+ vec3 c;
+ if(d.y>0.)c=skyView(d);else c=ocean(d,pos);
+ if(d.y>.006||eye.y>38.){
+  float smoke=exhaust(d,vec3(76.168,39.088,0.))+exhaust(d,vec3(111.74,39.538,0.))+exhaust(d,vec3(147.24,39.538,0.));
+  c=mix(c,vec3(.184,.177,.169),min(.674,smoke));
  }
  fragColor=vec4(c,1.);
 }`;
 
-
+// A depth-aware contact pass. Opposing samples cancel the slope of a flat floor.
+const fFinish=`
+in vec2 pos;
+out vec4 fragColor;
+float depthAt(vec2 uv){
+ float d=texture(shadowT,uv).r;
+ return nearZ/(1.-d*(1.-nearZ*.001));
+}
+float lum(vec3 c){return dot(c,vec3(.274,.643,.083));}
+vec3 bright(vec3 c){return c*smoothstep(.842,1.,lum(c));}
+void main(){
+ vec2 uv=pos*.5+.5,px=1./vec2(textureSize(tex,0));
+ vec3 c=texture(tex,uv).rgb;
+ vec3 N=texture(tex,uv+vec2(0.,px.y)).rgb,S=texture(tex,uv-vec2(0.,px.y)).rgb;
+ vec3 W=texture(tex,uv-vec2(px.x,0.)).rgb,E=texture(tex,uv+vec2(px.x,0.)).rgb;
+ float V=abs(lum(N)-lum(S)),H=abs(lum(W)-lum(E));
+ vec3 lo=min(min(N,S),min(E,W)),hi=max(max(N,S),max(E,W));
+ float edge=smoothstep(.052,.37,lum(max(c,hi)-min(c,lo)));
+ // Smooth high-contrast contours and wires without blurring the wood grain.
+ vec2 dir=vec2(lum(N)-lum(S),lum(W)-lum(E));
+ dir=dir/(max(H,V)+.052);
+ vec3 smoothEdge=.5*(texture(tex,uv+.61*px*dir).rgb+texture(tex,uv-.61*px*dir).rgb);
+ c=mix(c,.58*smoothEdge+.105*(N+S+W+E),edge*.735);
+ float z=depthAt(uv),occ=0.;
+ if(z<49.){
+  float R=clamp(.092*lens.y/(px.y*z),2.6,19.);
+  vec2 stepV=vec2(.831,.556);
+  for(int i=0;i<5;i++){
+   float rad=1.+R*(.13+.202*float(i));
+   vec2 v=stepV*px*rad;
+   float a=z-depthAt(uv+v),b=z-depthAt(uv-v);
+   float scale=.012+rad*px.y*z*2./lens.y;
+   float weight=1.-smoothstep(.085,.412,max(abs(a),abs(b)));
+   occ+=weight*clamp((a+b-.008-scale*.092)/scale,0.,1.);
+   stepV=mat2(-.246,.969,-.969,-.246)*stepV;
+  }
+  c*=1.-.094*occ*(1.-smoothstep(27.,49.,z));
+ }
+ // Light scattered around lamps and the brightest highlights.
+ vec3 glow=bright(hi)*.28;
+ vec2 stepV=vec2(.887,.462);
+ for(int i=0;i<6;i++){
+  vec2 v=stepV*px*(2.2+float(i)*2.12);
+  glow+=.12*bright(texture(tex,uv+v).rgb);
+  stepV=mat2(-.737,.676,-.676,-.737)*stepV;
+ }
+ c+=glow*vec3(.129,.106,.064);
+ c=clamp(c,0.,1.);
+ c+=.152*(c*c*(3.-2.*c)-c);
+ c=mix(vec3(lum(c)),c,.922);
+ c+=vec3(.001,.006,.014)*(1.-c);
+ c*=1.-.067*smoothstep(.22,1.92,dot(pos,pos));
+ fragColor=vec4(c,1.);
+}`;
 function program(vert,frag){
  let g=gl,p=g.createProgram(),uniforms={};
  for(let [type,src] of [[g.VERTEX_SHADER,vert],[g.FRAGMENT_SHADER,frag]]){
@@ -1246,20 +1733,28 @@ function texture(el,repeat=false,mip=false){
  let ext=g.getExtension('EXT_texture_filter_anisotropic');if(ext)g.texParameterf(t,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}
  return x
 }
-function buffer(w,h,depthOnly=false){
+function buffer(w,h,depthOnly=false,readDepth=false){
  let g=gl,t=g.TEXTURE_2D,f=g.createFramebuffer(),color=g.createTexture();
  g.bindFramebuffer(g.FRAMEBUFFER,f);g.bindTexture(t,color);
  g.texImage2D(t,0,depthOnly?g.DEPTH_COMPONENT24:g.RGBA,w,h,0,depthOnly?g.DEPTH_COMPONENT:g.RGBA,depthOnly?g.UNSIGNED_INT:g.UNSIGNED_BYTE,null);
  for(let v of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(t,v,g.CLAMP_TO_EDGE);
  for(let v of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(t,v,depthOnly?g.NEAREST:g.LINEAR);
  g.framebufferTexture2D(g.FRAMEBUFFER,depthOnly?g.DEPTH_ATTACHMENT:g.COLOR_ATTACHMENT0,t,color,0);
+ let depth;
  if(depthOnly){g.drawBuffers([g.NONE]);g.readBuffer(g.NONE)}
+ else if(readDepth){
+  depth=g.createTexture();g.bindTexture(t,depth);
+  g.texImage2D(t,0,g.DEPTH_COMPONENT24,w,h,0,g.DEPTH_COMPONENT,g.UNSIGNED_INT,null);
+  for(let v of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(t,v,g.CLAMP_TO_EDGE);
+  for(let v of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(t,v,g.NEAREST);
+  g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,t,depth,0)
+ }
  else{let z=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,z);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w,h);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,z)}
  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('WebGL framebuffer');
- g.bindFramebuffer(g.FRAMEBUFFER,null);return {w,h,f,color}
+ g.bindFramebuffer(g.FRAMEBUFFER,null);return {w,h,f,color,depth}
 }
-async function initGL(){ 
- let g=gl;scene=program(vModel,helpers+fModel);sky=program(vSky,helpers+fSky);
+async function initGL(){
+ let g=gl;scene=program(vModel,helpers+fModel);sky=program(vSky,helpers+fSky);finish=program(vSky,fFinish);
  await phase('Pintamateriaalit');atlas=texture(paint(),false,true);
  await phase('Materiaalien viimeistely');randMap=texture(makeNoise(),true);
  await phase('Sisätilojen varjostus');ambient=texture(ambientMap(),false,false);
@@ -1271,11 +1766,11 @@ async function initGL(){
 }
 function use(program,pass,t){
  const g=gl,{p,u}=program;g.useProgram(p);
- for(let [k,d] of [['eye',cam.eye],['front',cam.f],['rightV',cam.R],['upV',cam.U],['sun',sundir]])if(u[k])g.uniform3fv(u[k],d);
+ for(let [k,d] of [['eye',cam.eye],['front',cam.f],['rightV',cam.R],['upV',cam.U],['sun',dusk?unit([-.72,.142,.473]):sundir]])if(u[k])g.uniform3fv(u[k],d);
  if(u.lens)g.uniform2fv(u.lens,cam.lens);
  for(let [k,f] of [['night',dusk?1:0],['time',t],['nearZ',cam.clip],['walking',walking?1:0]])if(u[k])g.uniform1f(u[k],f);
  if(u.pass)g.uniform1i(u.pass,pass);
- let maps=[['tex',atlas],['noiseT',randMap],['aoTex',ambient],['refTex',pass===2?atlas:mirror.color],['shadowT',pass===1?atlas:shadow.color]];
+ let maps=pass===3?[['tex',beauty.color],['shadowT',beauty.depth]]:[['tex',atlas],['noiseT',randMap],['aoTex',ambient],['refTex',pass===2?atlas:mirror.color],['shadowT',pass===1?atlas:shadow.color]];
  maps.forEach(([k,x],i)=>{if(u[k]){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);g.uniform1i(u[k],i)}})
 }
 function visible(b,pass){
@@ -1291,7 +1786,7 @@ function visible(b,pass){
  return Math.abs(dot(v,cam.R))*cam.lens[0]<z+r*Math.hypot(1,cam.lens[0])&&Math.abs(dot(v,cam.U))*cam.lens[1]<z+r*Math.hypot(1,cam.lens[1])
 }
 function drawPass(pass,t){
- let g=gl,b=pass===1?shadow:pass===2?mirror:null;
+ let g=gl,b=pass===1?shadow:pass===2?mirror:beauty;
  g.bindFramebuffer(g.FRAMEBUFFER,b?b.f:null);g.viewport(0,0,b?b.w:g.drawingBufferWidth,b?b.h:g.drawingBufferHeight);
  g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
  use(scene,pass,t);g.bindVertexArray(model);
@@ -1308,17 +1803,27 @@ function drawPass(pass,t){
  g.drawArrays(g.TRIANGLES,0,v.count)
  }
  g.bindVertexArray(null);
- if(!pass){use(sky,0,t);g.drawArrays(g.TRIANGLES,0,3)}
+ if(!pass){
+  use(sky,0,t);g.drawArrays(g.TRIANGLES,0,3);
+  g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.DEPTH_TEST);
+  use(finish,3,t);g.drawArrays(g.TRIANGLES,0,3);
+  g.enable(g.DEPTH_TEST)
+ }
 }
 function size(){
  const view=V(),w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;
  let p=Math.min(devicePixelRatio||1,2.4,Math.sqrt((economy?822000:1500000)/(w*h)))*res;
- let W=Math.round(w*p),H=Math.round(h*p);
+ let W=Math.max(2,Math.round(w*p)),H=Math.max(2,Math.round(h*p));
  if(view.width!==W||view.height!==H){view.width=W;view.height=H;dirty=1}
  return w/h
 }
 function render(t){
  let f=size();cam=camera(f);
+ let w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+ if(!beauty||beauty.w!==w||beauty.h!==h){
+  if(beauty){gl.deleteFramebuffer(beauty.f);gl.deleteTexture(beauty.color);gl.deleteTexture(beauty.depth)}
+  beauty=buffer(w,h,false,true);
+ }
  if(dirty&&!walking)drawPass(2,t);
  drawPass(0,t);dirty=0
 }
@@ -1368,6 +1873,11 @@ function mapDeck(d){
  for(let s of signs)for(let i=0;i<=150;i++){let x=mix(l,r,s<0?i/150:1-i/150);ctx.lineTo(X(x),Z(widthAt(d,x)*s))}
  ctx.closePath();ctx.fillStyle='#386174';ctx.fill();ctx.strokeStyle='#9bbaca';ctx.stroke();
  ctx.save();ctx.clip();for(let [x,u,z,v,w] of coll[d]){ctx.fillStyle=w?'#e7e0ca91':'#092a3c77';ctx.fillRect(X(x),Z(v),Math.max(.7,(u-x)*sx),Math.max(.74,(v-z)*sy))}
+ ctx.beginPath();
+ for(let r of guards)if(r.deck===d){
+  ctx.moveTo(X(r.x),Z(r.z));ctx.lineTo(X(r.X),Z(r.Z))
+ }
+ ctx.strokeStyle='#efcf8fc7';ctx.lineWidth=.92;ctx.stroke();
  ctx.restore();planPoints=[];ctx.textBaseline='middle';ctx.textAlign='center';
  for(let i=0;i<ps.length;i++){
  let v=ps[i],x=X(v.x),z=Z(v.z),y=z;
@@ -1406,7 +1916,7 @@ function controls(){
  document.querySelectorAll('[data-close]').forEach(e=>e.onclick=()=>e.closest('dialog').close());
  document.querySelectorAll('.guide a').forEach(e=>{e.target='_blank';e.rel='noopener noreferrer'});
  for(let d of [guide,atlasDialog]){d.onclose=()=>{dirty=1;resetInput()};d.onclick=e=>{if(e.target===d&&e.clientX<d.getBoundingClientRect().left)d.close()}}
- $('light').onclick=()=>{dusk=!dusk;pressed('light',dusk);dirty=1;notify(dusk?'Iltavalo':'Päivänvalo')};
+ $('light').onclick=()=>{dusk=!dusk;pressed('light',dusk);drawPass(1,0);dirty=1;notify(dusk?'Iltavalo':'Päivänvalo')};
  $('audio').onclick=toggleSound;
  $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){notify('Koko näyttö ei ole käytettävissä')}};
  joy.onpointerdown=e=>{if(grab!==null)return;grab=e.pointerId;joy.setPointerCapture(grab);joystick(e);$('hint').style.opacity=0};
@@ -1488,7 +1998,7 @@ async function boot(){
  controls();mode(false);
  economy=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
  await phase('Käynnistetään 3D-näkymää');
- gl=view.getContext('webgl2',{alpha:false,antialias:!economy,powerPreference:'high-performance',depth:true,preserveDrawingBuffer:false});
+ gl=view.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',depth:true,preserveDrawingBuffer:false});
  if(!gl)throw Error('WebGL 2 ei ole käytettävissä. Avaa tiedosto Chromessa ja tarkista laitteistokiihdytys.');
  await phase('Rakennetaan laivan runkoa');
  for(let s of buildParts())await phase(s);

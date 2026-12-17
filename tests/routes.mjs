@@ -6,6 +6,43 @@ const html=fs.readFileSync('index.html','utf8');
 const code=html.split('<script>').pop().split('</script>')[0];
 const graph=runInNewContext(code+`
 build();
+function verifyGuards(){
+ const close=(a,b)=>Math.abs(a-b)<.016;
+ const check=(v,desc)=>{if(!v)throw Error('Missing or obstructed rail at '+desc)};
+ const rails=(d)=>guards.filter(g=>g.deck===d&&g.b<.1&&g.h>=.99);
+ for(let edge of [fore,b1,b2,poop]){
+  let parts=rails(2).filter(g=>g.solid&&close(g.x,edge)&&close(g.X,edge));
+  let openings=ramps.filter(g=>g.d===2&&g.high===edge);
+  check(openings.length===2,edge);
+  for(let z=-beam(edge)+.06;z<beam(edge)-.06;z+=.025){
+   let gap=openings.some(r=>Math.abs(r.z-z)<r.w-1e-6);
+   let bar=parts.some(g=>z>=g.z-1e-6&&z<=g.Z+1e-6);
+   check(gap!==bar,edge+' / '+z);
+   if(bar)check(blocked(2,edge,z),'collision '+edge+' / '+z);
+  }
+ }
+ for(let r of ramps){
+  if(r.d===2&&(r.low<60||r.low>220))continue;
+  const start=r.d===1?Math.max(BX,r.low):r.low;
+  for(let s of signs){
+   let z=r.z+s*r.w;
+   check(rails(r.d).some(g=>g.solid&&close(g.x,start)&&close(g.X,r.high)&&close(g.z,z)&&close(g.Z,z)),r.d+' / '+start+' / '+z);
+  }
+  if(r.skip===2)for(let x of [r.low,r.high]){
+   check(rails(r.d+1).some(g=>g.solid&&close(g.x,x)&&close(g.X,x)&&close(g.z,r.z-r.w)&&close(g.Z,r.z+r.w)),'intermediate deck '+x);
+  }
+ }
+ // Test both sides of the hull and each exposed length independently.
+ for(let [d,a,b] of [[0,BX,EX],[1,BX+58.52,EX],[2,0,fore],[2,poop,L],[2,b1,BX],[2,EX,b2],[3,fore,b1],[3,b2,poop]]){
+  const sections=rails(d);
+  for(let s of signs)for(let x=a+.014;x<b;x+=.089){
+   check(sections.some(g=>g.x<=x&&g.X>=x&&g.X>g.x&&Math.abs(mix(g.z,g.Z,(x-g.x)/(g.X-g.x))-s*widthAt(d,x))<.26),d+' / '+x+' / '+s);
+  }
+ }
+ for(let g of guards)check([g.x,g.z,g.X,g.Z,g.b,g.h].every(Number.isFinite),'invalid dimensions');
+ for(let p of packs)if(!p.data.every(Number.isFinite))throw Error('Invalid mesh coordinates on deck '+p.d);
+}
+verifyGuards();
 let graph=[];
 for(let d=0;d<9;d++){
  const n=4,W=270*n,H=30*n,grid=new Int32Array(W*H),q=new Int32Array(W*H);
@@ -59,3 +96,4 @@ for(let i=0;i<36;i++)assert(found.has(i),'No continuous route from the boat deck
 for(let i=36;i<39;i++)assert(!found.has(i),'Machinery space is separated by bulkheads');
 console.log('Connected boat deck to all 35 other passenger stops via the stairs.');
 
+console.log('Verified rails at open deck edges and stairwells, B deck gaps, and finite mesh data.');

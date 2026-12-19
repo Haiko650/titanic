@@ -44,3 +44,13 @@ C-kannen kahden hengen hytit pohjautuvat [The Shipbuilderin vuoden 1911 kuvaukse
 [The Shipbuilderin vuoden 1911 artikkeli runkojen rakentamisesta](https://www.encyclopedia-titanica.org/building-of-the-hulls.html) kuvaa levyjen limityksiä ja eri osissa käytettyjä niittirivejä. Peli käyttää toistuvaa pintakuviota. Se havainnollistaa saumojen ja niittien näkymistä valossa. Levyjen tarkka jako, niittien määrä ja sijainti sekä kylki-ikkunoiden kehykset ovat yksinkertaistuksia.
 
 [Titanic: Honor and Gloryn Project 401](https://titanichg.com/project-401) toimi vertailukohtana erityisesti materiaalien erottumiselle lähietäisyydeltä. Tämän version puu- ja teräspinnat, veistosten geometria sekä valon ja varjojen laskenta on tehty kierrosta varten.
+
+## Komentosilta ja lastinosturit versiossa 0.6.1
+
+[Titanic kuvattuna Southamptonissa](https://commons.wikimedia.org/wiki/File:Titanic_at_Southamton.jpg) ja [toinen kuva lähdöstä](https://commons.wikimedia.org/wiki/File:Titanic_coming_out_Southampton.jpg) auttoivat vertaamaan komentosillan leveyttä, siipien ulkonemaa ja alapuolisten kansien aukkoja.
+
+[Nicholas Dewittin kuvaus ja komentosillan yleisjärjestelypiirros](https://www.titanicconnections.com/titanic-tours-the-bridge-a-titanic-connections-feature/) ohjasivat keskiosan yhdeksän ikkunan, siipien, kellon ja erillisen viisi-ikkunaisen ruorihuoneen mallinnusta. Olympicin kuvia käytettiin apuna yksityiskohdissa. Titanicin ruorihuoneen etuseinä oli suora. [Bob Readin tutkimuksen kuva 2](https://titanic-cad-plans.website/wp-content/uploads/2024/11/The-Instruments-and-Equipment-of-Titanics-Navigating-Bridge.pdf) näyttää viiden käskynvälittimen sijoittelun.
+
+[The Shipbuilderin vuoden 1911 sähkölaitekuvaus](https://www.encyclopedia-titanica.org/the-electrical-equipment.html) erittelee kahdeksan lastinosturia. Kaksi suurta oli keulassa, neljä suurta perässä ja kaksi pienempää kävelykannen peräpäässä. Nostureiden ulottuvuutta ja korkeutta on sovitettu kuvauksessa annettuihin jalkamittoihin.
+
+Siipien kaarevuus ja korkeus, hyttien tarkat mitat, vahvikkeet, valaistus, puun sävyt, ikkunoiden asennot, pienten nosturien mitat ja puomien kääntökulmat ovat arvioita. Malli ei kuvaa tiettyä hetkeä Southamptonissa. Kulkuaukot on sovitettu myös pelin kävelyohjaukseen.

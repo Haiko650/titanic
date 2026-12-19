@@ -2,22 +2,38 @@
 
 Kävele Titanicin venekannelta ensimmäisen luokan pääportaikkoon, tutki hyttejä ja kurkista konehuoneeseen. Suomenkielinen 3D-kierros toimii ilman verkkoyhteyttä.
 
-![Titanicin ulkokuva pelissä](kuvat/titanic06.jpg)
+![Titanicin ulkokuva pelissä](kuvat/titanic061.jpg)
 
-## Lataa testiversio 0.6
+## Lataa testiversio 0.6.1
 
 | Laite | Tiedosto |
 | --- | --- |
 | Android | [Titanic-1912.apk](https://github.com/Haiko650/titanic/raw/refs/heads/main/lataus/Titanic-1912.apk) |
 | Selain, myös Chromebook | [Titanic-1912-selain.zip](https://github.com/Haiko650/titanic/raw/refs/heads/main/lataus/Titanic-1912-selain.zip) |
 
-**Android** · Jos asensit aiemman testiversion (0.1–0.5), poista vanha Titanic 1912 ennen asennusta. Tämän version testiallekirjoitus on vaihtunut. Avaa lataamasi APK ja valitse Asenna. Avaa sen jälkeen Titanic 1912. Odota, kunnes latauspalkki on täyttynyt ja laiva näkyy. Kyseessä on testiversio, jonka tunniste on `fi.haiko650.titanic1912`. Sovellus käyttää laitteen WebView-komponenttia. Se ei pyydä verkkoyhteyttä, sijaintia, tallennustilaa, kameraa eikä mikrofonia. Ohjeen lähdelinkit avautuvat erikseen selaimeen.
+**Android** · Jos puhelimessa on versio 0.6 tai sitä vanhempi testiversio, poista vanha Titanic 1912 ennen asennusta. Tämän version testiallekirjoitus on vaihtunut. Avaa lataamasi APK ja valitse Asenna. Avaa sen jälkeen Titanic 1912. Odota, kunnes latauspalkki on täyttynyt ja laiva näkyy. Kyseessä on testiversio, jonka tunniste on `fi.haiko650.titanic1912`. Sovellus käyttää laitteen WebView-komponenttia. Se ei pyydä verkkoyhteyttä, sijaintia, tallennustilaa, kameraa eikä mikrofonia. Ohjeen lähdelinkit avautuvat erikseen selaimeen.
 
 **Selain** · Pura ZIP ja avaa `Titanic-1912.html` Chromessa. Kaikki pelin tarvitsema sisältö on samassa tiedostossa. Repositorion [index.html](index.html) sisältää saman pelin. Tarvitset ajantasaisen selaimen ja WebGL 2 -tuen. Jos puhelimella näkyy pelkkää lähdekoodia, käytä ladattua tiedostoa tai APK-versiota.
 
 ## Unreal Engine 5.7 · kehitysversio 0.7.0
 
-[Rinnakkainen Unreal-projekti ja esikatselukuvat](Unreal/README.md) sisältävät muunnetun laivamallin, kosketusohjauksen ja Androidin suorituskykyasetukset. Unreal-version käännös ja puhelintestaus ovat vielä tekemättä. Yllä olevat lataukset ovat edelleen version 0.6 julkaisuja.
+[Rinnakkainen Unreal-projekti ja esikatselukuvat](Unreal/README.md) sisältävät muunnetun laivamallin, kosketusohjauksen ja Androidin suorituskykyasetukset. Unreal-version käännös ja puhelintestaus ovat vielä tekemättä. Yllä olevat lataukset sisältävät WebGL-version 0.6.1.
+
+## Komentosilta ennen ja nyt
+
+Valitse **Kansikartta → V → Komentosilta ulkoa**. Vedä näkymää sivulle nähdäksesi, kuinka komentosillan siivet ulottuvat laivan laitojen yli. **Ulkokuva** palauttaa koko laivan näkyviin.
+
+| 0.6 | 0.6.1 samasta kuvakulmasta |
+| --- | --- |
+| ![Vanhan mallin yhtenäinen ikkunarivi](kuvat/silta-ennen.jpg) | ![Uusi yhdeksän ikkunan keskiosa, avoimet siivet ja tähystyshytit](kuvat/silta061.jpg) |
+| **Komentosilta** | **Ruorihuone** |
+| ![Ruori ja käskynvälittimet](kuvat/komentosilta061.jpg) | ![Näkymä ruorihuoneesta eteenpäin](kuvat/ruorihuone061.jpg) |
+
+**Kansikartta → V → Komentosilta** vie suoraan ruorin viereen. Kulje jommallekummalle siivelle ja katso tähystyshytistä pitkin laivan kylkeä. Palaa keskiosaa kohti. Perän puolella sivuovista pääsee ruorihuoneeseen, jossa on toinen ruori.
+
+![Paapuurin tähystyshytti ja punainen kulkuvalo](kuvat/siltasiipi061.jpg)
+
+Versiossa 0.6.1 komentosillan keskellä on yhdeksän etuikkunaa, kello ja viisi käskynvälitintä. Ruorihuoneen suorassa etuseinässä on viisi ikkunaa. Myös alempien kansien etuseiniä, lasitusta, lastinostureita ja perän telakointisiltaa muutettiin. Kahdeksasta lastinosturista kaksi on keulassa ja kuusi perässä. [Tutustu valokuviin, piirustuksiin ja arvioituihin yksityiskohtiin](LAHTEET.md#komentosilta-ja-lastinosturit-versiossa-061).
 
 ## Uutta versiossa 0.6
 
@@ -88,7 +104,7 @@ Yläreunan aurinkopainike vaihtaa valaistusta. Äänet saa käyttöön kaiutinpa
 
 ## Peli Androidilla
 
-Nämä kolme kuvakaappausta ovat ladattavan version 0.6 Android 14 -emulaattoritestistä. Emulaattorin näyttö oli 480 × 960 pikseliä. Kuvat sisältävät kosketuspainikkeet. Fyysisen puhelimen suorituskykyä ei mitattu.
+[Versio 0.6.1 testattiin Android 14 -emulaattorissa](https://github.com/Haiko650/titanic/actions/runs/50460835945). Alla olevat kolme kuvaa ovat aiemman version 0.6 emulaattoritestistä. Emulaattorin näyttö oli 480 × 960 pikseliä. Kuvat sisältävät kosketuspainikkeet. Fyysisen puhelimen suorituskykyä ei mitattu.
 
 | Ulkokuva | Venekansi | Pääportaikko |
 | --- | --- | --- |
@@ -124,7 +140,7 @@ Kuvat on piirretty pelin omalla 3D-mallilla ja varjostimilla ilman käyttöliitt
 
 ## Mallin rajat
 
-Kierroksella on 39 karttakohdetta. Venekannelta pääsee jalan A–G-kansien kohteisiin. Koneistot ovat erillisiä kävelyalueita. Kartta esittää mallia. Sen perusteella ei voi päätellä esimerkiksi kaikkia alkuperäisiä hyttinumeroita, laipioita tai luokkarajoja.
+Kierroksella on 39 kävelykohdetta ja erillinen komentosillan ulkonäkymä. Venekannelta pääsee jalan A–G-kansien kohteisiin. Koneistot ovat erillisiä kävelyalueita. Kartta esittää mallia. Sen perusteella ei voi päätellä esimerkiksi kaikkia alkuperäisiä hyttinumeroita, laipioita tai luokkarajoja.
 
 Aikakauden piirustukset, vuoden 1912 tutkintakertomus ja sisarlaiva Olympicin valokuvat auttoivat tilojen sijoittelussa ja ilmeen suunnittelussa. Sisustukset ja kalustus ovat tulkintoja. Kaikkia huoneita, koneita ja rakenteita ei ole jäljennetty. [Lue lähteet ja mallinnuksen rajaukset](LAHTEET.md).
 
@@ -134,21 +150,21 @@ Aikakauden piirustukset, vuoden 1912 tutkintakertomus ja sisarlaiva Olympicin va
 
 Peli rakentaa 3D-geometrian, pintakuviot ja äänet ohjelmallisesti. Piirto käyttää WebGL 2 -rajapintaa. Android-sovellus sisältää saman HTML-tiedoston paikallisena resurssina. Pelissä ei ole ulkoisia kirjastoja, ladattavia mallipaketteja, seurantaa tai kirjautumista.
 
-Mallissa on 1 121 467 kolmiota. Varjot lasketaan erillisellä kevyemmällä ohjelmalla. Käynnistyksessä peli odottaa kunkin varjokartan ja peilikuvan valmistumista ennen seuraavan näkymän piirtämistä. Jos ensimmäisen heijastuksen laskenta kestää kevyessä grafiikkatilassa yli 1,4 sekuntia, peli pienentää aloituskuvan piirtoresoluutiota. Portaikon varjokartta lasketaan käynnistyksessä. Sen tarkkuus on laitteesta riippuen 512 × 512 tai 1 024 × 1 024. Rungon pintakuvio tuotetaan ohjelmallisesti, joten niittejä ei tarvitse piirtää yksittäisinä kappaleina. Yhden kärkipisteen tiedot vievät 20 tavua entisen 28 tavun sijaan. Piirtovaiheessa kalusteet ja rakenteet käsitellään erikseen, jolloin näkökentän ulkopuolisia yksityiskohtia voidaan jättää pois.
+Mallissa on 1 135 879 kolmiota. Varjot lasketaan erillisellä kevyemmällä ohjelmalla. Käynnistyksessä peli odottaa kunkin varjokartan ja peilikuvan valmistumista ennen seuraavan näkymän piirtämistä. Jos ensimmäisen heijastuksen laskenta kestää kevyessä grafiikkatilassa yli 1,4 sekuntia, peli pienentää aloituskuvan piirtoresoluutiota. Portaikon varjokartta lasketaan käynnistyksessä. Sen tarkkuus on laitteesta riippuen 512 × 512 tai 1 024 × 1 024. Rungon pintakuvio tuotetaan ohjelmallisesti, joten niittejä ei tarvitse piirtää yksittäisinä kappaleina. Yhden kärkipisteen tiedot vievät 20 tavua entisen 28 tavun sijaan. Piirtovaiheessa kalusteet ja rakenteet käsitellään erikseen, jolloin näkökentän ulkopuolisia yksityiskohtia voidaan jättää pois.
 
 Pääkuvan piirtämiseen käytetään seuraavat määrät kolmioita keskimäärin 40 näkymässä.
 
-| Kuvasuhde | Versio 0.3 | Versio 0.4 | Versio 0.5 | Versio 0.6 |
-| --- | ---: | ---: | ---: | ---: |
-| Vaaka (1,95) | 193 253 | 132 982 | 134 245 | 138 891 |
-| Pysty (393 × 852) | 182 372 | 122 141 | 122 986 | 126 733 |
+| Kuvasuhde | Versio 0.3 | Versio 0.4 | Versio 0.5 | Versio 0.6 | Versio 0.6.1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vaaka (1,95) | 193 253 | 132 982 | 134 245 | 138 891 | 143 737 |
+| Pysty (393 × 852) | 182 372 | 122 141 | 122 986 | 126 733 | 132 214 |
 
 Otos sisältää ulkokuvan ja kunkin version omat 39 karttakohdetta. Myös kameran kuvakulma muuttui. Luvut kuvaavat pelkän pääkuvan geometriaa. Hytin peilin piirtäminen on erillinen työvaihe. Peli käyttää siihen samaa muistialuetta kuin laivan heijastukseen ulkokuvassa. Pelkkä katseen kääntäminen ei edellytä uutta peilikuvaa. Kolmiomääristä ei voi päätellä puhelimen ruudunpäivitysnopeutta tai akun kulutusta.
 
-- [Chrome-testi](https://github.com/Haiko650/titanic/actions/runs/50157222768) tarkistaa 39 aloituspistettä, 68 kulkua portaissa, kosketusohjauksen sekä painikkeiden ja kartan sijoittelun etukameran ympärille. Testi tarkistaa myös, että peilikuva päivittyy paikan vaihtuessa ja että lähikuvan kohde pysyy kahden sormen välissä zoomauksen ja siirron aikana. Se ottaa kuvakaappaukset koossa 393 × 852 ja 852 × 393. Aja paikallisesti komennolla `node tests/mobile.mjs`. Testi tarvitsee Node.js:n ja Chromen.
+- [Chrome-testi](https://github.com/Haiko650/titanic/actions/runs/50460835940) tarkistaa 39 aloituspistettä, 68 kulkua portaissa, kosketusohjauksen sekä painikkeiden ja kartan sijoittelun etukameran ympärille. Testi tarkistaa myös, että peilikuva päivittyy paikan vaihtuessa ja että lähikuvan kohde pysyy kahden sormen välissä zoomauksen ja siirron aikana. Se ottaa kuvakaappaukset koossa 393 × 852 ja 852 × 393. Aja paikallisesti komennolla `node tests/mobile.mjs`. Testi tarvitsee Node.js:n ja Chromen.
 - Komento `node tests/routes.mjs` tarkistaa matkustajareittien jatkuvuuden 25 cm:n ruudukolla. Tarkistus käy läpi kulkualueet, seinät, esteet ja portaiden molemmat päät. Se tutkii erikseen avokansien kaiteita, porrasaukkojen sivuja, B-kannen kulkuaukkoja ja mallin koordinaatteja. Testi tarkistaa tekstuurikoordinaatit sekä kävelyn kahviloiden käytävillä ja kahden hengen hyteissä. Se varmistaa myös kulun A-kannen keskikaiteen kummaltakin puolelta. Uuden kaiteen, valaisinpylvään, pesupöytien ja ikkunapöydän kohdalla pelaajan on pysähdyttävä.
-- [Android-testi](https://github.com/Haiko650/titanic/actions/runs/50157222962) kokoaa sovelluksen ja tarkistaa APK:n allekirjoituksen sekä HTML-tiedoston vastaavuuden. Versio 0.6 asennettiin Android 14 -emulaattoriin. Testi tarkistaa aktiivisen sovelluksen, yläreunan kuvan ja valitun näkymän korostuksen kuvakaappauksista. Se siirtyy ulkokuvasta venekannelle, avaa kansikartan, vaihtaa A-kannelle ja avaa pääportaikon. Fyysistä puhelinta ei käytetty. Käännöskomento on `bash android/build.sh`. Se vaatii Linuxin tai vastaavan ympäristön, Android SDK:n, JDK:n, OpenSSL:n ja zip-työkalut. Aseta `ANDROID_HOME` SDK-hakemistoon.
-- Latauskansion versio 0.6 käyttää kertakäyttöistä testiallekirjoitusta. Uudelleenkäännös saa eri allekirjoituksen, joten aiempi testiversio voi olla tarpeen poistaa ennen seuraavan asentamista. Älä käytä testiallekirjoitusta kauppajulkaisuun.
+- [Android-testi](https://github.com/Haiko650/titanic/actions/runs/50460835945) kokoaa sovelluksen ja tarkistaa APK:n allekirjoituksen sekä HTML-tiedoston vastaavuuden. Versio 0.6.1 asennettiin Android 14 -emulaattoriin. Testi tarkistaa aktiivisen sovelluksen, yläreunan kuvan ja valitun näkymän korostuksen kuvakaappauksista. Se siirtyy ulkokuvasta venekannelle, avaa kartalta komentosillan ulko- ja sisänäkymät ja siirtyy A-kannen pääportaikkoon. Fyysistä puhelinta ei käytetty. Käännöskomento on `bash android/build.sh`. Se vaatii Linuxin tai vastaavan ympäristön, Android SDK:n, JDK:n, OpenSSL:n ja zip-työkalut. Aseta `ANDROID_HOME` SDK-hakemistoon.
+- Latauskansion versio 0.6.1 käyttää kertakäyttöistä testiallekirjoitusta. Uudelleenkäännös saa eri allekirjoituksen, joten aiempi testiversio voi olla tarpeen poistaa ennen seuraavan asentamista. Älä käytä testiallekirjoitusta kauppajulkaisuun.
 - [Ladattavien tiedostojen SHA-256-tarkisteet](lataus/SHA256SUMS.txt)
 
-Pelin ja Android-koontityökalujen lähdekoodi on [tallennettu GitHubiin](https://github.com/Haiko650/titanic/tree/ca6974950945d6ff3ca487480edd9a2522cba29c). Latauskansion paketit ovat tämän testiversion kopiot. Uudet käännökset löytyvät [Actions-sivulta](https://github.com/Haiko650/titanic/actions).
+Pelin ja Android-koontityökalujen lähdekoodi on [tallennettu GitHubiin](https://github.com/Haiko650/titanic/tree/a92146574cb9e84bdadbd9f81b04e7971b575a20). Latauskansion paketit ovat tämän testiversion kopiot. Uudet käännökset löytyvät [Actions-sivulta](https://github.com/Haiko650/titanic/actions).

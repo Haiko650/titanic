@@ -10,8 +10,8 @@ float edge=pow(1.-saturate(abs(dot(n,v))),4.);
 float2 dx=ddx(uv);
 float2 dy=ddy(uv);
 float opacity=1.;
-if((k>0.5 && k<47.5 && k!=2.) || (k>=66.&&k<=69.)){
-    float cell=k>=66.?k-18.:k;
+if((k>0.5 && k<47.5 && k!=2.) || (k>=66.&&k<=69.)||(k>=81.&&k<=85.)){
+    float cell=k>=81.?k-29.:k>=66.?k-18.:k;
     float2 tile=float2(fmod(cell,8.),floor(cell/8.));
     float2 q=(tile+.009+.982*frac(uv))*.125;
     float4 stamp=Texture2DSampleGrad(Atlas,AtlasSampler,q,dx*.12275,dy*.12275);
@@ -47,6 +47,10 @@ if(k==79.){
     float rad=length(frac(uv)*2.-1.);
     float3 glass=lerp(float3(.036,.103,.15),float3(.37,.48,.56),saturate(r.z+.33));
     ink=lerp(lerp(glass,float3(.84,.6,.35),Dusk*.68),ink+.29*shine,smoothstep(.72,.79,rad));
+}
+if(k>=81.&&k<=85.){
+    float gleam=smoothstep(.904,.974,dot(r,normalize(float3(.79,-.45,.43))));
+    ink+=float3(.132,.157,.181)*(.19+edge*.68+gleam*.65);
 }
 if(k==50.||k==75.||k==62.||k==64.){
     float3 tint=k==62.||k==64.?float3(.91,.93,.97):float3(1.,.76,.36);

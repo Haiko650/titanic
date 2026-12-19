@@ -24,7 +24,7 @@ def prepared():
     count = int((DATA / "Count.txt").read_text())
     if count != len(report["chunks"]) or count < 1:
         raise ValueError("Part count mismatch")
-    if len(report["stops"]) != 39 or not (DATA / "ShipPlan.inl").is_file():
+    if len(report["stops"]) != 41 or not (DATA / "ShipPlan.inl").is_file():
         raise ValueError("Missing or incomplete ShipPlan")
     for number, chunk in enumerate(report["chunks"]):
         for level, faces in enumerate(chunk[9:11]):

@@ -35,16 +35,18 @@ dialog{inset:var(--nt) var(--nr) var(--nb) var(--nl);max-width:calc((100vw - var
 <dialog id="atlas"><div class="heading"><div><small>RMS TITANIC</small><h2>Kansikartta</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div id="tabs"></div><canvas id="plan" aria-label="Mallinnetut tilat ja kohteet valitulla kannella"></canvas><div id="list" class="scroll"></div></dialog>
 <dialog id="guide"><div class="heading"><div><small>RMS TITANIC</small><h2>Matka laivalla</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
 <div class="scroll guide">
-<p id="local"></p><p>Versio 0.6.1 · Huhtikuu 1912</p><h3>Ohjaus</h3>
+<p id="local"></p><p>Versio 0.6.2 · Huhtikuu 1912</p><h3>Ohjaus</h3>
 <p>Pyöritä ulkokuvaa yhdellä sormella. Lähennä levittämällä kahta sormea ja siirrä suurennettua näkymää vetämällä kahdella sormella. Kaksoisnapautus lähentää kohdetta tai palauttaa koko laivan. <b>Kävele</b> vie venekannelle tai viimeiseen kävelypaikkaan. Liiku vasemman alakulman ohjaimella ja käännä katsetta vetämällä muualta. Kahdella napautuksella kävelet suoraan eteenpäin muutaman askeleen.</p>
 <p>Avoimista ovista voi kulkea. A-kannella nouse pääportaita valaisinpatsaan kummalta tahansa puolelta välitasanteelle. Käänny siellä ja jatka reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä. Ulkokuvassa hiiren rulla lähentää ja Shift-näppäin pohjassa voit siirtää suurennettua näkymää hiirellä.</p>
 <h3>Komentosilta</h3>
-<p>Näet sillan keulan suunnasta valitsemalla kansikartasta <b>V → Komentosilta ulkoa</b>. Pääset sisälle valitsemalla <b>V → Komentosilta</b>. Etuseinän yhdeksän ikkunan takana on viisi konekäskynvälitintä. Sivuilla pääset kävelemään avointa siltasiipeä tähystyshyttiin. Erilliseen ruorihuoneeseen kuljet käytävien kautta sivuovista.</p>
+<p>Valitse <b>Kansikartta → V → Komentosilta ulkoa</b> nähdäksesi sillan keulan suunnasta. Valitse <b>Komentosilta</b> päästäksesi ruorin viereen. Yhdeksän ikkunan takana on viisi käskynvälitintä. Kompassin takana näet suuntakortin ja peräsinkulman osoittimen. Mittarilukemat ovat esimerkkejä.</p>
+<p>Valitse saman kannen luettelon lopusta <b>Ruorihuone</b> tai <b>Siltasiipi · paapuuri</b>. Ruorihuoneen sivuovilta pääsee komentosillalle. Siltasiivellä suuntimalaite on keulan puolella. Kävele pelastusrenkaan ohi tähystyshyttiin ja katso perään päin.</p>
 <h3>Mallin tarkkuus</h3>
 <p>Laiva on mallinnettu metrimittakaavassa huhtikuun 1912 asussa. Pituus on 269,0 m ja suurin leveys 28,2 m. Kansivälit, päätilojen järjestys, veneryhmät ja monet huonemitat perustuvat aikakauden lähteisiin.</p>
 <p>Tämä on tulkinta. Rungon kaaret, aukotus, ovet, osa kulkureiteistä, hyttijako, laitteet, veistokset, tekstiilit ja värisävyt ovat likimääräisiä. Kaikki hytit, huoltotilat ja alimmat kannet eivät ole mukana. Luokkarajoituksia ei ole. Kartta esittää kierroksen tiloja.</p>
 <p>Olympic-sisarlaivan kuvat täydentävät puuttuvia sisäkuvia. Laivojen sisustuksissa oli eroja. Piirustusten julkaisemisen jälkeen tehtiin muutoksia myös Titanicille. Valaistus ja äänet havainnollistavat tunnelmaa.</p>
 <h3>Piirustukset ja lähteet</h3>
+<a href="https://titanic-cad-plans.website/wp-content/uploads/2024/11/The-Instruments-and-Equipment-of-Titanics-Navigating-Bridge.pdf">Bob Read, komentosillan laitteet (PDF)</a>
 <a href="https://www.titanicconnections.com/titanic-tours-the-bridge-a-titanic-connections-feature/">Komentosillan pohjapiirros ja valokuvia sisarlaivasta</a>
 <a href="https://commons.wikimedia.org/wiki/File:Titanic_at_Southamton.jpg">Titanic Southamptonissa huhtikuussa 1912</a>
 <a href="https://www.encyclopedia-titanica.org/the-electrical-equipment.html">The Shipbuilder, sähköiset lastinosturit</a>
@@ -500,7 +502,71 @@ function paint(){
   circle(x+16,y+16,4,'#ceb995');circle(x+16,y+16,2,'#fff6de')
  }
  grain(0,1555);
- next(52);seed=textileSeed;return out.canvas
+ // The remaining atlas cells store the small brass instruments at full
+ // resolution in both detail levels. The markings illustrate a voyage.
+ const ink='#1c2530',gold='#e2bc73',cream='#fff0c8',red='#94251e';
+ function bezel(){
+  circle(128,128,127,'#442e16');circle(128,128,124,grad(0,0,131,255,'#fff0ad','#ae7125','#e7c56e','#70401c'));
+  circle(128,128,120,'#492d18',2);circle(128,128,114,'#302719');
+  for(let i=0;i<8;i++){
+   let t=(i+.5)*pi/4,x=128+118*S(t),y=128-118*C(t);
+   circle(x,y,3,'#765026');line(x-1,y-2,x+1,y+2,cream,1.3);
+  }
+ }
+ next(52);bezel();
+ // Keep north 112.5 degrees to starboard of the illustrative WSW heading.
+ a.save();a.translate(128,128);a.rotate(5*pi/8);a.translate(-128,-128);
+ circle(128,128,111,cream);circle(128,128,96,ink,1.4);circle(128,128,65,ink,1);
+ for(let i=0;i<180;i++){
+  a.save();a.translate(128,128);a.rotate(i*T/180);
+  line(0,-110,0,i%5?-105:-98,ink,i%5?.81:1.75);a.restore()
+ }
+ for(let i=0;i<32;i++){
+  a.save();a.translate(128,128);a.rotate(i*T/32);
+  let length=i%2?34:i%4?46:i%8?59:69;
+  for(let s of signs){
+   a.beginPath();a.moveTo(0,0);a.lineTo(s*5,12-length);a.lineTo(0,-length);a.closePath();
+   a.fillStyle=s<0?'#ab9362':i===0?red:ink;a.fill()
+  }
+  if(!(i%4))label(['N','NE','E','SE','S','SW','W','NW'][i/4],0,-81,i%8?13:19,i===0?red:ink);
+  a.restore()
+ }
+ circle(128,128,12,ink);circle(128,128,7,gold);circle(128,128,3,ink);
+ a.restore();line(128,16,128,54,red,2.4);
+ next(53);bezel();
+ circle(128,128,112,ink);circle(128,128,109,cream,2);
+ for(let n=-35;n<=35;n++){
+  a.save();a.translate(128,145);a.rotate(n*pi/86);
+  const c=n<0?'#ff9b80':n>0?'#b0e2c0':cream;
+  line(0,-115,0,n%5?-108:-101,c,n%5?1:2.6);
+  if(n%5===0)label(String(Math.abs(n)),0,-88,13,c);a.restore()
+ }
+ label('PORT',63,153,13,'#ffb3a5');label('STBD',193,153,13,'#b4e5cf');
+ label('HELM',128,180,15,cream);label('INDICATOR',128,198,12,gold);
+ line(128,145,128,38,cream,4);circle(128,145,10,gold);circle(128,145,5,'#4c3522');
+ next(54,'#885728');frame(0,0,256,256,9,'#ebc982','#60411a');
+ rect(13,17,230,222,ink);label('COURSE',128,49,26,gold);
+ for(let j=0;j<3;j++){
+  const x=23+j*72;rect(x,82,66,136,cream);frame(x,82,66,136,3,'#b49a69','#fffde8');
+  label(['W','S','W'][j],x+33,151,52,ink)
+ }
+ next(55,'#1c201f');frame(0,0,256,256,7,'#e1c383','#563615');
+ label('WATERTIGHT',128,32,19,cream);label('DOORS',128,56,17,cream);
+ for(let i=0;i<12;i++){
+  const x=32+38*(i%6),y=i<6?105:186;
+  circle(x,y,16,'#a97a3d');circle(x,y,13,'#070d0e');circle(x,y,9,'#604633');
+  circle(x-3,y-4,2.8,'#e6c696');label(String(i+1),x,y+27,15,cream)
+ }
+ next(56);bezel();circle(128,128,109,'#f3edce');
+ for(let i=0;i<120;i++){
+  a.save();a.translate(128,128);a.rotate(i*T/120);
+  line(0,-109,0,i%5?-100:-94,ink,i%5?1:2);
+  if(!(i%10))label(String(i*3),0,-82,15,ink);
+  a.restore()
+ }
+ circle(128,128,68,ink,2);star(128,128,58,8,ink);star(128,128,47,8,gold);
+ next(57);seed=textileSeed;return out.canvas
+
 
 }
 
@@ -1660,6 +1726,71 @@ function bridgeBell(){
  ball(x,2.339,0,.041,walnut,0,.054,.041,7);
  tube([x,2.326,0],[x+.028,2.172,0],.009,0xc3ac80,5)
 }
+// Bearing instrument, canvas life ring and small fittings along each
+// exposed wing. Keep the centre of the passage and both aft exits free.
+function wingFittings(s){
+ const b=helm,k=(b.cab-b.face)/(b.inboard-b.half);
+ const sweep=z=>b.face+k*(z-b.half);
+ const v=5.16,x=sweep(v)+.52,z=s*v;
+ for(let [y,r,h,u,c] of [[0,.202,.064,.186,brass],[.064,.154,.203,.096,white],[.267,.097,.822,.081,ivory],[1.089,.091,.092,.183,brass],[1.181,.194,.054,.203,brass]]){
+  cyl(x,y,z,r,h,c,14,u,c===brass?50:0)
+ }
+ q([x+.202,1.238,z+.202],[x+.202,1.238,z-.202],[x-.202,1.238,z-.202],[x-.202,1.238,z+.202],white,85,1,1,[0,1,0]);
+ tube([x-.192,1.257,z-.042],[x+.192,1.257,z+.042],.013,iron,6);
+ for(let j of signs){
+  const u=x+.179*j,p=z+.04*j;
+  box(u,1.253,p,.018,.104,.057,brass,50);
+  box(u+.011,1.294,p,.006,.056,.015,iron)
+ }
+ stop(x,z,.408,.408);
+ const R=.323,h=.596,centre=7.94;
+ const p=(t,r,d=0)=>[sweep(centre+r*C(t))+.201+d,h+r*S(t),s*(centre+r*C(t))];
+ for(let i=0;i<32;i++){
+  const t=i*T/32,u=(i+1)*T/32;
+  tube(p(t,R),p(u,R),.077,i%8===4?0xb49b77:0xf7edd7,7,.077);
+  const line=t=>p(t,.386+.052*Math.abs(Math.sin(2*t-pi/2)),.039);
+  tube(line(t),line(u),.012,0xc0a074,4)
+ }
+ for(let j of signs){
+  const w=(centre+.229*j)*s;
+  box(sweep(Math.abs(w))+.13,.53,w,.07,.45,.055,iron);
+  tube([sweep(Math.abs(w))+.19,.35,w],[sweep(Math.abs(w))+.29,.35,w],.026,brass,5)
+ }
+ stop(sweep(centre)+.204,centre*s,.208,.817);
+ const a=10.14,c=sweep(a)+.123;
+ tube([c,.722,s*a],[c+.122,.722,s*a],.029,brass,6);
+ tube([c+.115,.722,s*(a-.169)],[c+.115,.722,s*(a+.169)],.024,brass,6,.019,50,2);
+ const m=(b.inboard-.47)*s;
+ box(b.cab+.374,.779,m,.044,.127,.076,brass,50);
+ box(b.cab+.397,.824,m,.019,.02,.036,iron);
+ box(b.cab+.192,1.059,m,.281,.173,.492,0x855536,2);
+ box(b.cab+.193,1.232,m,.308,.027,.519,walnut,2);
+ box(b.cab+.344,1.161,m,.021,.088,.054,brass,50);
+ stop(b.cab+.184,m,.374,.746)
+}
+function helmInstruments(X){
+ const z=-.456,stem=X+.176;
+ box(X+.129,1.04,z,.117,1.196,.175,0x714021,2);
+ // Electric rudder repeater, course cards and an interpretation of the
+ // watertight door indicator and switch. No moving machinery is simulated.
+ tube([stem,2.036,z],[stem+.142,2.036,z],.168,brass,20,.172,50,2);
+ panel(stem+.145,z+.168,stem+.145,z-.168,1.868,.336,white,82);
+ box(stem+.06,1.621,z,.095,.244,.326,walnut,2);
+ panel(stem+.111,z+.157,stem+.111,z-.157,1.629,.229,white,83);
+ box(stem+.062,1.238,z,.119,.306,.474,brass,50);
+ panel(stem+.124,z+.235,stem+.124,z-.235,1.242,.297,white,84);
+ box(stem+.054,.957,z,.098,.238,.149,iron);
+ tube([stem+.1,1.119,z],[stem+.196,1.05,z],.027,brass,8,.021,50);
+ tube([stem+.196,1.05,z-.072],[stem+.196,1.05,z+.072],.028,walnut,8,.028,2,2);
+ for(let s of signs){
+  const u=1.371*s;
+  box(X+.118,1.172,u,.073,.279,.139,walnut,2);
+  tube([X+.16,1.316,u],[X+.241,1.316,u],.068,brass,12,.061,50,1);
+  tube([X+.245,1.316,u],[X+.269,1.316,u],.046,iron,10,.041,0,1);
+  tube([X+.272,1.316,u],[X+.279,1.316,u],.027,0xe9d5a5,10,.027,0,1)
+ }
+}
+
 function bridgeWing(s){
  const b=helm,F=b.cab,A=b.aft,I=b.inboard,O=b.outboard;
  const m=(F+A)/2,z=(I+O)*.5*s,top=2.57;
@@ -1762,8 +1893,15 @@ function binnacle(x,y=0){
   cyl(x,y+h,0,r,H,c,16,R,c===brass?50:2)
  }
  ball(x,y+1.18,0,.246,brass,50,.199,.246,14);
- tube([x+.178,y+1.187,0],[x+.235,y+1.234,0],.161,iron,18,.166,0,1);
- tube([x+.236,y+1.235,0],[x+.241,y+1.24,0],.136,0xe6d6a5,18,.136,0,1);
+ tube([x+.164,y+1.185,0],[x+.254,y+1.260,0],.161,iron,18,.166,0,1);
+ tube([x+.254,y+1.260,0],[x+.266,y+1.270,0],.153,brass,18,.153,50,1);
+ // Place the card parallel to the bezel, 4 mm forward of its end cap.
+ q([x+.361,y+1.162,.144],[x+.361,y+1.162,-.144],[x+.177,y+1.383,-.144],[x+.177,y+1.383,.144],white,81,1,1,[.768,.640,0]);
+ for(let j of signs){
+  tube([x+.044,y+.985,j*.181],[x+.065,y+1.211,j*.243],.019,brass,5,.018,50);
+  cyl(x+.071,y+1.17,j*.259,.051,.172,brass,10,.05,50);
+  cyl(x+.071,y+1.342,j*.259,.059,.03,iron,10,.021)
+ }
  for(let k of signs){
   tube([x,1.008+y,0],[x,1.059+y,.461*k],.036,brass,7,.032,50);
   ball(x,y+1.092,.418*k,.098,k>0?0xa33027:0x234f4c,0,.1,.098,10)
@@ -1781,7 +1919,7 @@ function bridge(){
  bridgeBell();
  room(BX,A,-W,W,'Komentosilta');
  for(let s of signs){
-  bridgeWing(s);
+  bridgeWing(s);wingFittings(s);
   // A return window, then an open side leading onto the wing.
   box(X+.644,0,s*W,1.285,1.09,.135,ivory);stop(X+.644,s*W,1.285,.135,true);
   box(X+.644,1.068,s*W,1.319,.075,.195,oak,2);
@@ -1822,16 +1960,7 @@ function bridge(){
  group(0,1);
  for(let z of b.orders)orderTelegraph(X+.804,z);
  wheel(59.936,1.109,0,.5715);binnacle(58.867);
- // Instrument block and two pressure-gauge faces at the forward starboard mullion.
- box(X+.129,1.04,-.456,.117,1.117,.171,0x714021,2);
- for(let [y,r] of [[1.479,.091],[1.745,.106],[2.028,.138]]){
-  tube([X+.154,y,-.456],[X+.241,y,-.456],r,brass,14,r,50,2);
-  tube([X+.242,y,-.456],[X+.254,y,-.456],r*.842,0xffedc4,14,r*.842,0,1);
-  tube([X+.259,y,-.456],[X+.259,y+r*.54,-.456+r*.413],.009,iron,5)
- }
- box(X+.194,1.126,-.456,.133,.195,.382,brass,50);
- box(X+.263,1.143,-.456,.024,.158,.352,iron);
- for(let n=0;n<12;n++)box(X+.277,1.183,-.612+.028*n,.012,.089,.009,ivory);
+ helmInstruments(X);
  for(let s of signs){
   box(X+.693,.941,s*3.93,.621,.014,.235,0xf5dfb9);
   for(let u of [.578,.681,.749])box(X+u,.955,s*3.907,.004,.002,.121,steel)
@@ -2726,7 +2855,7 @@ function pin(d,x,z,ang,up,name,note){
  pins.push({d,x,z,ang,up,name,note})
 }
 pin(0,100.95,10.48,2,7,'Venekansi','Kävelyreitti veneiden vierellä')
-pin(0,60.89,1.31,211,-7,'Komentosilta','Ruori, avoimet siivet ja tähystyshytit')
+pin(0,60.89,1.31,211,-7,'Komentosilta','Ruori, kompassi ja käskynvälittimet')
 pin(0,80.14,1.94,-36,-8,'Radiohuone','Langaton lennätin')
 pin(0,97.98,2.01,197,10,'Portaikon ylätasanne','Takorauta, messinki ja lasikupoli')
 pin(0,101.27,-6.84,0,-5,'Voimistelusali','Kuntopyörät ja soutulaitteet')
@@ -2764,6 +2893,9 @@ pin(7,56.78,-6.12,180,-9,'Matkatavarahuone','Arkkuja ja matkalaukkuja')
 pin(8,60.09,0,0,13,'Kattilahuone 6','Keulanpuoleinen kattilahuone')
 pin(8,146.83,-7.76,51,13,'Kattilahuone 1','Konehuoneen edessä')
 pin(8,157.83,0,19,17,'Höyrykonehuone','Kaksi nelisylinteristä höyrykonetta')
+// Append to preserve all earlier stop IDs, including the three engine rooms.
+pin(0,64.98,1.18,203.1,-9.2,'Ruorihuone','Toinen ruori ja näkymä komentosillalle')
+pin(0,60.16,4.52,86,-7,'Siltasiipi · paapuuri','Suuntimalaite ja tähystyshytti')
 function blocked(d,x,z){
  if(!bounds(d,x)||Math.abs(z)>safeBeam(d,x)-.305)return true;
  if(d===3&&(x<fore+.19||x>259.68))return true;
@@ -3076,8 +3208,8 @@ void main(){
  vec3 al=col.rgb;
  float lacquer=0.;
  if(m==57)al=mix(al,skyColor(-view),smoothstep(42.,340.,dist)*.81);
- if((m>0&&m<48)||(m>=66&&m<=69)){
- int cell=m>=66?m-18:m;
+ if((m>0&&m<48)||(m>=66&&m<=69)||(m>=81&&m<=85)){
+ int cell=m>=81?m-29:m>=66?m-18:m;
  vec2 uv=(vec2(cell%8,cell/8)+.008+fract(tc)*.984)/8.;
  vec2 w=tc/8.;
  vec4 t=textureGrad(tex,uv,dFdx(w),dFdy(w));
@@ -3281,6 +3413,10 @@ void main(){
  if(landing&&(m==2||m==6||m==38||m==3||m==50||m==76)){
   float glass=glazedReflection(rev);
   colr+=glass*vec3(.94,.922,.858)*(.072+.257*fres)*(1.-.89*night);
+ }
+ if(m>=81&&m<=85){
+  float gleam=smoothstep(.904,.974,dot(rev,normalize(vec3(.79,.43,-.45))));
+  colr+=vec3(.132,.157,.181)*(.19+fres*.68+gleam*.65);
  }
  if(m==50||m==62)colr+=vec3(1.,.8,.508)*lobe*.78;
  colr+=vec3(1.,.911,.809)*reflections*lacquer*occ;

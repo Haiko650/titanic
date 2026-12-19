@@ -91,6 +91,8 @@ const tableEdge=moveBy(startAt({x:167.475,z:-9.75,d:2}),0,-2.36);
 if(tableEdge.z< -11.02)throw Error('Walked into a window table');
 // From the bridge to both lookouts, wheelhouse side doors and the boat deck.
 for(const s of signs){
+ if(!blocked(0,58.72,5.16*s))throw Error('Missing pelorus stand');
+ if(!blocked(0,59.7,10.97*s))throw Error('Walked into the binocular box');
  const cabin=walkLine(0,[[60.89,1.31],[60.628,1.31],[60.628,12.58*s]]);
  if(moveBy(cabin,0,3*s).z*s>helm.outboard-.304||moveBy(cabin,-3,0).x<helm.cab+.2||
     moveBy(cabin,3,0).x>helm.aft-.2)throw Error('Escaped a wing cab');
@@ -208,8 +210,9 @@ while(found.size>last){
  for(let g of graph)if(g.some(x=>found.has(x)))for(let x of g)found.add(x)
 }
 for(let i=0;i<36;i++)assert(found.has(i),'No continuous route from the boat deck to point '+i);
+for(let i of [39,40])assert(found.has(i),'No continuous route from the boat deck to bridge point '+i);
 for(let i=36;i<39;i++)assert(!found.has(i),'Machinery space is separated by bulkheads');
-console.log('Connected boat deck to all 35 other passenger stops via the stairs.');
+console.log('Connected boat deck to all 37 other passenger stops via the stairs.');
 
 console.log('Verified rails at open deck edges and stairwells, B deck gaps, and finite mesh data.');
 for(const v of views)console.log('Main pass at aspect',v.aspect.toFixed(3),'mean triangles',v.mean,'peak',v.peak);

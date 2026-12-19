@@ -67,7 +67,7 @@ const noise=a.makeNoise(); texture(noise,'Noise');
 texture(a.timberTexture(),'Wood'); texture(a.steelTexture(),'Steel');
 const ambient=pixels(a.ambientMap()), lights=pixels(a.bakeLights());
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
-const cutout=new Set([9,20,26,29,30,34,36,68]);
+const cutout=new Set([9,20,26,29,30,34,36,68,81,82,85]);
 const chunks=[];
 let dropped=0, full=0, lite=0;
 

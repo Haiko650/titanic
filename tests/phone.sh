@@ -71,7 +71,7 @@ if [[ "${1:-}" == --native-core ]]; then
   phone_adb push Unreal/BuildData/test-x86_64 Unreal/BuildData/Motion.txt "$native_dir/"
   phone_adb shell chmod 755 "$native_dir/test-x86_64"
   phone_adb shell "$native_dir/test-x86_64" "$native_dir/Motion.txt" | tee /tmp/titanic-android-core.log
-  grep -F 'matching movements, 39 stops' /tmp/titanic-android-core.log
+  grep -F 'matching movements, 41 stops' /tmp/titanic-android-core.log
   grep -F 'bridge outside lean=1 zoom=22' /tmp/titanic-android-core.log
   exit 0
 fi

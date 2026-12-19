@@ -20,7 +20,7 @@ int main(int argc,char** argv){
             std::cerr<<"route mismatch at "<<count<<" x = "<<p.x<<" z = "<<p.z<<" deck = "<<p.deck<<"\n";return 1;
         }
     }
-    assert(input.eof()&&count>=3359&&PlaceCount==39&&RoomCount>=270&&PartCount>500);
+    assert(input.eof()&&count>=3521&&PlaceCount==41&&RoomCount>=270&&PartCount>500);
     std::cout<<count<<" matching movements, "<<PlaceCount<<" stops, "<<RoomCount<<" rooms\n";
     for(double side:{-1.,1.}){
         const Position wing=Walk({0,60.628,0,Heights[0],0},0,12.58*side);

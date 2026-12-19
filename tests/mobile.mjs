@@ -103,6 +103,11 @@ try{
  await js("$('map').click();$('list').children[1].click();render(1.25)");
  assert.deepEqual(await js('[walking,bridgeView,visit,label(player)]'),[true,false,1,'Komentosilta']);
  await capture('bridge-interior');
+ for(const [id,title] of [[39,'Ruorihuone'],[40,'Siltasiipi · paapuuri']]){
+   await js(`$('map').click();[...$('list').children].find(b=>b.textContent.includes('${title}')).click()`);
+   assert.deepEqual(await js('[walking,bridgeView,visit,label(player),gl.getError()]'),[true,false,id,title,0]);
+ }
+ assert.equal(await js('pins.length'),41);
  await js("$('map').click();mapDeck(1)");await capture('map');
  await js("$('list').querySelector('button').click()");await wait(250);
  assert.equal(await js("player.d"),1);
@@ -170,7 +175,7 @@ try{
  await js("mode(false);$('light').click()");await capture('evening');
  assert.equal(await js('gl.getError()'),0);assert.ok(moved>x+.01,'Joystick moved the visitor');
  assert.deepEqual(result,[]);assert.deepEqual(errors,[]);
- console.log('Mobile WebGL, 39 locations, 40 straight and 28 split stair paths passed');
+ console.log('Mobile WebGL, 41 locations, 40 straight and 28 split stair paths passed');
 }finally{
  clearTimeout(timeout);chrome.kill();
  setTimeout(()=>fs.rmSync(dir,{recursive:true,force:true,maxRetries:3}),700)

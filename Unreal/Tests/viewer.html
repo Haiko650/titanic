@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081923">
-<title>RMS Titanic · Laivamallin 360° esikatselu</title>
+<title>RMS Titanic · Komentosilta ja sisätilat 360°</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--ink:#071c28;--gold:#ffda94;--edge:clamp(14px,3vw,34px);--left:max(var(--edge),env(safe-area-inset-left));--right:max(var(--edge),env(safe-area-inset-right));--top:max(16px,env(safe-area-inset-top));--bottom:max(15px,env(safe-area-inset-bottom))}
@@ -50,8 +50,8 @@ p{font-size:13px;color:#c3d4d7;line-height:1.5;margin:5px 0 18px}
 <div class="shade"></div>
 <header><div aria-live="polite">
 <strong>RMS TITANIC · 1912</strong>
-<h1 id="room">Pääportaikko</h1>
-<span id="deck">A-kansi · 360° esikatselu</span></div>
+<h1 id="room">Komentosilta ulkoa</h1>
+<span id="deck">Venekansi · 360° esikatselu</span></div>
 <button id="lighting" aria-label="Vaihda iltaan">
 <svg viewBox="0 0 24 24"><path id="symbol" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg><span>Ilta</span></button>
 <button id="full" aria-label="Koko näyttö"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
@@ -59,7 +59,7 @@ p{font-size:13px;color:#c3d4d7;line-height:1.5;margin:5px 0 18px}
 <div id="hint" role="status">Katsele vetämällä · Lähennä nipistämällä</div>
 <nav aria-label="Vaihda tilaa">
 <button id="prev" aria-label="Edellinen tila"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-<button id="rooms"><svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg>Tilat <span id="num">1 / 6</span></button>
+<button id="rooms"><svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg>Tilat <span id="num"></span></button>
 <button id="next" aria-label="Seuraava tila"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
 </nav>
 </main>
@@ -67,7 +67,7 @@ p{font-size:13px;color:#c3d4d7;line-height:1.5;margin:5px 0 18px}
 <button id="close" aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
 <strong>RMS TITANIC · 1912</strong><h2 id="heading">Valitse tila</h2>
 <div id="tiles"></div>
-<p>Nämä panoraamat on piirretty Unreal-projektia varten muunnetusta laivamallista erillisellä testiohjelmalla. Voit katsella ympärillesi kuudessa paikassa. Varsinainen kävely ja puhelimen suorituskykymittaus vaativat pelisovelluksen.</p>
+<p>Ensimmäiset neljä näkymää esittelevät komentosillan. Vedä kuvaa kääntyäksesi ja napauta kuuta nähdäksesi iltavalaistuksen. Panoraamat on piirretty Unreal-projektia varten muunnetusta laivamallista erillisellä testiohjelmalla. Pelisovelluksessa voit myös kävellä.</p>
 </section></div>
 <script id="data" type="application/json">__SHIP_VIEWS__</script>
 <script>
@@ -122,7 +122,10 @@ function paint(){
     if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
     gl.viewport(0,0,W,H);
     const x=Math.cos(yaw),y=Math.sin(yaw),z=Math.cos(pitch),v=Math.sin(pitch);
-    const ty=clamp(.65*Math.pow(H/W,.35),.59,1.05)/zoom,tx=ty*W/H;
+    // Keep both wings visible when the device rotates. The other views
+    // use a wider lens, suitable for the rooms and narrow passageways.
+    const lens=locations[index].bridge?Math.max(.32,.517*H/W):clamp(.65*Math.pow(H/W,.35),.59,1.05);
+    const ty=lens/zoom,tx=ty*W/H;
     gl.uniformMatrix3fv(uniform,false,[-y*tx,x*tx,0,-x*v*ty,-y*v*ty,z*ty,x*z,y*z,v]);
     gl.drawArrays(gl.TRIANGLES,0,3);
   });
@@ -184,7 +187,7 @@ canvas.onpointermove=e=>{
   const last=pointers.get(e.pointerId);if(!last)return;
   const point=[e.clientX,e.clientY];
   if(pointers.size===1){
-    const speed=1.35/Math.min(canvas.clientWidth,canvas.clientHeight)/zoom;
+    const speed=(locations[index].bridge ? .92 : 1.35)/Math.min(canvas.clientWidth,canvas.clientHeight)/zoom;
     yaw-=(point[0]-last[0])*speed;pitch=clamp(pitch+(point[1]-last[1])*speed,-1.56,1.56);
   }else if(pointers.size===2){
     const second=[...pointers].find(([key])=>key!==e.pointerId)[1];

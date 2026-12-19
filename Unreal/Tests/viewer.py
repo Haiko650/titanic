@@ -2,6 +2,7 @@
 import base64
 import json
 from pathlib import Path
+from bridge_views import marks, order
 
 root = Path(__file__).resolve().parents[1]
 src = root / "BuildData"
@@ -15,16 +16,16 @@ def data(label, face):
 
 
 views = []
-for number in [6, 0, 15, 20, 25, 31]:
-    p = stops[number]
+for number in order:
+    p = marks[number] if number<0 else stops[number]
     title = p["name"].replace("Ensimmäisen luokan ", "").capitalize() if number in (20, 25) else p["name"]
     deck = "Venekansi" if not p["d"] else "VABCDEFGK"[p["d"]] + "-kansi"
     if number in (20, 25):
         deck += " · 1. luokka"
-    views.append(dict(title=title, deck=deck, yaw=p["ang"], pitch=p["up"], face=round(p["ang"]/90) % 4,
+    views.append(dict(title=title, deck=deck, yaw=p["ang"], pitch=p["up"], bridge=number==-2, face=round(p["ang"]/90) % 4,
                       faces=[[data(f"{phase}{number}", j) for j in range(6)] for phase in ("", "e")]))
 template = Path(__file__).with_name("viewer.html").read_text(encoding="utf-8")
 payload = json.dumps(views, ensure_ascii=False).replace("<", "\\u003c")
-output = src / "Titanic-1912-360.html"
+output = src / "Titanic-1912-silta-360.html"
 output.write_text(template.replace("__SHIP_VIEWS__", payload), encoding="utf-8")
 print(output, output.stat().st_size, "bytes")

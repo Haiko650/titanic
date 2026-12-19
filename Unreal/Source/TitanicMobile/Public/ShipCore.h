@@ -40,6 +40,9 @@ struct Quality {
     void Sample(double dt);
 };
 enum class Level { None, Full, Light };
-Level Select(const Chunk& c,const Position& eye,bool outside,bool lean,double zoom,bool retain=false);
+constexpr double DetailZoom(bool lean,bool bridgeView){
+    return bridgeView?(lean?2.4:1.55):(lean?6.:3.4);
+}
+Level Select(const Chunk& c,const Position& eye,bool outside,bool lean,double zoom,bool retain=false,bool bridgeView=false);
 double Priority(const Chunk& c,const Position& eye,bool outside);
 }

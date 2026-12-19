@@ -5,7 +5,9 @@ export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/c
 export ANDROID_USER_HOME="$HOME/.android"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p screenshots "$ANDROID_AVD_HOME"
-javac -d /tmp tests/TourFrame.java
+if [[ "${1:-}" != --native-core ]]; then
+  javac -d /tmp tests/TourFrame.java
+fi
 if [[ -c /dev/kvm && ! -w /dev/kvm && "${GITHUB_ACTIONS:-}" == "true" ]]; then
   sudo setfacl -m "u:$(id -un):rw" /dev/kvm
 fi
@@ -60,6 +62,19 @@ for i in {1..120}; do
   if [[ "$(phone_adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then break; fi
   sleep 2
 done
+if [[ "${1:-}" == --native-core ]]; then
+  # On this fresh emulator run only the engine-independent C++ suite.
+  # The ARM64 build is checked separately. Neither binary needs a Java host.
+  native_dir=/data/local/tmp/titanic-core
+  phone_adb shell getprop ro.product.cpu.abi | tr -d '\r' | grep -Fx x86_64
+  phone_adb shell mkdir -p "$native_dir"
+  phone_adb push Unreal/BuildData/test-x86_64 Unreal/BuildData/Motion.txt "$native_dir/"
+  phone_adb shell chmod 755 "$native_dir/test-x86_64"
+  phone_adb shell "$native_dir/test-x86_64" "$native_dir/Motion.txt" | tee /tmp/titanic-android-core.log
+  grep -F 'matching movements, 39 stops' /tmp/titanic-android-core.log
+  grep -F 'bridge outside lean=1 zoom=22' /tmp/titanic-android-core.log
+  exit 0
+fi
 phone_adb shell wm size 480x960
 phone_adb shell wm density 200
 phone_adb shell input keyevent 82

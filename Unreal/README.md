@@ -16,7 +16,11 @@ Kuvissa näkyy muunnettu geometria, jonka erillinen testiohjelma piirsi pelin HL
 
 ![Ulkokuva vesirajasta ylöspäin](Preview/laiva.jpg)
 
-![Komentosilta ja siivelle johtava käytävä](Preview/komentosilta.jpg)
+| Komentosilta keulasta päin | Ruorin vieressä |
+| --- | --- |
+| ![Siivet ja keskimmäiset ikkunat](Preview/silta-ulkoa.jpg) | ![Komentosilta ja käskynvälittimet](Preview/komentosilta.jpg) |
+| **Paapuurin siltasiipi** | **Ruorihuone** |
+| ![Avoin siipi ja tähystyshytti](Preview/siltasiipi.jpg) | ![Näkymä toisen ruorin takaa](Preview/ruorihuone.jpg) |
 
 Muunnin käyttää version 0.6.1 omaa laivamallia, huoneita, materiaaleja ja kulkureittejä. Myös [historialliset lähteet ja mallin rajaukset](../LAHTEET.md) ovat samat. Kolmeen koneistotilaan siirrytään kansikartasta. Kaikkia alkuperäisen laivan tiloja ei ole mallinnettu.
 
@@ -48,9 +52,13 @@ Kun keskimääräinen ruutuaika ylittää 39 ms kahdella peräkkäisellä kahden
 
 Luvut koskevat ulkokuvaa ja 39 siirtymäkohdetta ennen kameran näkökentän ulkopuolisten osien karsintaa. Ne kuvaavat geometriaa. Todelliset piirtokutsut, akun kulutus, lämpeneminen, muistin käyttö ja kuvataajuus selviävät laitetestissä.
 
+Komentosillan erillinen ulkokamera säilyttää lähialueen yksityiskohdat tarkkoina. Kaukaiset rakenteet pysyvät kevyinä myös lähennettäessä. Alkutilassa valinta sisältää normaalitilassa 134 384 ja kevyessä tilassa 131 844 kolmiota. Suurimmalla lähennyksellä valinta pieneni kummassakin tilassa 212 581 kolmiosta 142 214 kolmioon.
+
 ## Valmistelu GitHubissa
 
 [Prepare the Unreal Android project](https://github.com/Haiko650/titanic/actions/workflows/unreal.yml) tarkistaa reitit ja kaiteet, muuntaa mallin, varmistaa tiedostot ja suorittaa C++-testit Linuxissa. Se kääntää erillisen liikkumis- ja näkyvyystestin Androidin ARM64-arkkitehtuurille sekä tarkistaa kummankin HLSL-lausekkeen erikseen. Nämä tarkistukset eivät vielä kata Unreal-moduuleja tai Unrealin Android-varjostimia.
+
+Kun työnkulun käynnistää käsin tai muutoksen viestissä on `[core-test]`, se suorittaa erillisen C++-testin myös Android 14 -emulaattorissa x86_64-arkkitehtuurilla. Testi käyttää samaa liikkumis- ja näkyvyyskoodia kuin Unreal-projekti. Se tarkistaa myös komentosillan molemmat siivet, ruorihuoneen ja lähikuvan geometriamäärät.
 
 Työn tuotos **Titanic-UE57-prepared** sisältää projektin sekä valmiit syöttötiedostot editorille. GitHub säilyttää sen 30 päivää. Uuden voi tuottaa samalla työnkululla. Se ei sisällä Unreal Engineä, asennettavaa sovellusta tai allekirjoitusavaimia.
 
@@ -88,10 +96,12 @@ C++-testi vertaa 3 359 liikkumisaskelta alkuperäisen pelin tuloksiin. Reitit ka
 Valinnainen esikatselu vaatii lisäksi Linuxin EGL-tuen, SPIRV-Crossin ja Python-paketit moderngl, Pillow ja numpy. Ensimmäinen komento tuottaa yksittäiset testikuvat. Seuraavat kaksi tuottavat erillisen 360 asteen HTML-katselimen, joka toimii ilman verkkoyhteyttä.
 
 ```sh
-bash Tests/preview.sh -1 0 6 e6 15 25
+bash Tests/preview.sh -1 -2 1 -3 -4 0 6 e6 15 25
 bash Tests/preview.sh --cube
 python3 Tests/viewer.py
 ```
+
+Tiedostossa `BuildData/Titanic-1912-silta-360.html` on kymmenen näkymää sekä päivä- ja iltavalaistus. Ensimmäiset neljä näyttävät komentosillan ulkoa, ruorin vierestä, siiveltä ja ruorihuoneesta. Esikatselukuvat käyttävät neljän näytteen reunojen pehmennystä, jos piirtoympäristö tukee sitä. Puhelin näyttää vain valmiit kuvat. Katselinta ei pakata pelisovellukseen.
 
 ## Ennen jakelua puhelimelle
 

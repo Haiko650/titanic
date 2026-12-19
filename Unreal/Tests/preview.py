@@ -6,6 +6,7 @@ import math, json, struct, os, subprocess, sys
 import moderngl as gl
 import numpy as np
 from PIL import Image
+from bridge_views import marks, order
 
 root=Path(__file__).resolve().parents[1]
 src=root/'BuildData'
@@ -22,7 +23,11 @@ if cube:
         raise ValueError("use a power-of-two face")
 info=json.loads((src/'Report.json').read_text())
 ctx=gl.create_standalone_context(backend='egl')
-fbo=ctx.simple_framebuffer((W,H),components=4)
+# Apply multisampling offline, where it adds no cost to the phone's viewer.
+# Keep the same centre of projection on adjacent faces of the cube.
+samples=4 if ctx.max_samples>=4 else 0
+resolved=ctx.simple_framebuffer((W,H),components=4)
+fbo=ctx.simple_framebuffer((W,H),components=4,samples=samples) if samples else resolved
 fbo.use()
 ctx.enable(gl.DEPTH_TEST)
 tex=[]
@@ -69,19 +74,21 @@ void main(){
 
 surface=compile_shader('Surface')
 ocean=compile_shader('Ocean')
-selection=np.loadtxt(subprocess.check_output([str(src/'selection')],text=True).splitlines(),dtype=int)
+extra=''.join(f"{n} {p['d']} {p['x']} {p['z']}\n" for n,p in marks.items())
+selection=np.loadtxt(subprocess.check_output([str(src/'selection')],input=extra,text=True).splitlines(),dtype=int)
 elevations=[17.6784,14.7828,12.0396,9.2964,6.096,3.3528,.762,-1.6764,-8.8]
 def render(label, face=None):
     evening='e' in label
     lean='l' in label
     i=int(label.replace('l','').replace('e',''))
-    if i<0:
+    if i==-1:
+        if face is not None:raise ValueError("use a stationary camera for cube capture")
         azi,pitch=-55,-5
     else:
-        p=info['stops'][i]
+        p=marks[i] if i<0 else info['stops'][i]
         x=p['x'];y=p['z']
         z=elevations[p['d']]+1.623+3.21*(max(0.,66-x)/66)**2+1.38*(max(0.,x-199)/70)**2
-        eye=np.array([x,y,z])
+        eye=np.array([x,y,p.get('height',z)])
         azi,pitch=p['ang'],p['up']
     if face is not None:
         azi,pitch=[(0,0),(90,0),(180,0),(270,0),(0,90),(0,-90)][face]
@@ -91,7 +98,9 @@ def render(label, face=None):
     r=np.array([-math.sin(a),math.cos(a),0])
     u=np.cross(f,r)
     ratio=W/H
-    if i<0:
+    if i==-2:
+        tx=max(.269*ratio,.493)
+    elif i==-1:
         mid=268.986*.5
         for _ in range(10):mid=268.986*.5-mid*(268.986-mid)*f[0]/253.
         eye=np.array([mid,0,15.9])-253*f
@@ -118,13 +127,14 @@ def render(label, face=None):
         layout=[(buf,'3f 3f 2f 2f 2f 2f 2f','position','normal','a','b','c','d','e')]
         va=ctx.vertex_array(prog,layout,skip_errors=True)
         va.render(mode=gl.TRIANGLES);va.release();buf.release()
-    result=Image.frombytes("RGB",(W,H),fbo.read(components=3)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    if samples:ctx.copy_framebuffer(resolved,fbo)
+    result=Image.frombytes("RGB",(W,H),resolved.read(components=3)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     if face is None:
         result.save(out/(label+'.jpg'),quality=87)
     else:
         result.save(out/f'{label}_{face}.webp',quality=84,method=4)
 
-for label in sys.argv[1:] or (['6','0','15','20','25','31'] if cube else ['-1','0','6','11','15','20','e6']):
+for label in sys.argv[1:] or (list(map(str,order)) if cube else ['-1','-2','1','-3','-4','0','6','11','15','20','e6']):
     if cube:
         for period in ('','e'):
             for face in range(6):

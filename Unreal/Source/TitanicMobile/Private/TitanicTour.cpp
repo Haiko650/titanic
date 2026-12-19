@@ -130,13 +130,13 @@ void ATitanicPawn::RefreshSet(){
     Queue.Reset();WantCount=0;Triangles=0;
     for(int32 i=0;i<Atlantic::PartCount;i++){
         const auto& c=Atlantic::Parts[i];
-        const auto Level=Atlantic::Select(c,Visitor,Outside,Quality.lean,Zoom);
+        const auto Level=Atlantic::Select(c,Visitor,Outside,Quality.lean,Zoom,false,BridgeView);
         if(Level==Atlantic::Level::None){
             if(auto* Request=Pending.Find(i)){
                 (*Request)->CancelHandle();Pending.Remove(i);
             }
             if(Pieces[i]){
-                if(Atlantic::Select(c,Visitor,Outside,Quality.lean,Zoom,true)==Atlantic::Level::None){
+                if(Atlantic::Select(c,Visitor,Outside,Quality.lean,Zoom,true,BridgeView)==Atlantic::Level::None){
                     Pieces[i]->DestroyComponent();Pieces[i]=nullptr;
                 }else if(Wanted[i]!=Level)Pieces[i]->SetVisibility(false);
             }
@@ -226,7 +226,8 @@ void ATitanicPawn::Magnify(double Ratio,const FVector2D& From,const FVector2D& T
     const double room=1.-1./Zoom;
     Focus.X=FMath::Clamp(Focus.X,-room,room);
     Focus.Y=FMath::Clamp(Focus.Y,-FMath::Min(room,.59),FMath::Min(room,.59));
-    if((prior<(Quality.lean?6.:3.4))!=(Zoom<(Quality.lean?6.:3.4)))UpdateIn=0;
+    const double threshold=Atlantic::DetailZoom(Quality.lean,BridgeView);
+    if((prior<threshold)!=(Zoom<threshold))UpdateIn=0;
 }
 void ATitanicPawn::FrameInput(APlayerController* PC,double Dt){
     int32 sx=0,sy=0;PC->GetViewportSize(sx,sy);

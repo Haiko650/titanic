@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - index.html
+      - tests/phone.sh
       - 'Unreal/**'
       - '.github/workflows/unreal.yml'
   workflow_dispatch:
@@ -27,7 +28,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-fund --no-audit
           npm test
-      - name: Cross-compile the standalone movement and visibility tests for Android ARM64
+      - name: Cross-compile movement and visibility tests for Android ARM64 and x86_64
         working-directory: Unreal
         run: |
           set -euo pipefail
@@ -36,10 +37,16 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'ndk;27.2.12479018'
           fi
           bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          "$bin/aarch64-linux-android26-clang++" -std=c++20 -O2 -Wall -Wextra -Werror -fno-exceptions -fno-rtti \
-            -IBuildData -ISource/TitanicMobile/Public Source/TitanicMobile/Private/ShipCore.cpp Tests/core.cpp \
-            -static-libstdc++ -Wl,-z,max-page-size=16384 -o BuildData/test-arm64
-          "$bin/llvm-readelf" -h BuildData/test-arm64 | grep AArch64
+          for abi in aarch64 x86_64; do
+            "$bin/${abi}-linux-android26-clang++" -std=c++20 -O2 -Wall -Wextra -Werror -fno-exceptions -fno-rtti \
+              -IBuildData -ISource/TitanicMobile/Public Source/TitanicMobile/Private/ShipCore.cpp Tests/core.cpp \
+              -static-libstdc++ -Wl,-z,max-page-size=16384 -o "BuildData/test-$abi"
+          done
+          "$bin/llvm-readelf" -h BuildData/test-aarch64 | grep AArch64
+          "$bin/llvm-readelf" -h BuildData/test-x86_64 | grep -Ei 'x86[-_]64'
+      - name: Run standalone C++ route and bridge tests on Android 14 x86_64
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[core-test]')
+        run: bash tests/phone.sh --native-core
       - name: Compile the standalone HLSL expressions
         run: |
           sudo apt-get update -qq

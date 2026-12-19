@@ -125,13 +125,22 @@ double Priority(const Chunk& c,const Position& p,bool outside) {
     return outside?(c.zone==2?-50.:0.)+c.deck*.5:
         dx+.6*dz+2*std::abs(p.deck-c.deck)+c.trim*3.;
 }
-Level Select(const Chunk& c,const Position& p,bool outside,bool lean,double zoom,bool retain){
+Level Select(const Chunk& c,const Position& p,bool outside,bool lean,double zoom,bool retain,bool bridgeView){
     const auto far=c.low>0?Level::Light:Level::Full;
     if(c.zone==4)return Level::Full;
     if(c.zone==5)return outside||p.deck<4?Level::Full:Level::None;
     if(outside){
         if(c.zone==1)return Level::None;
-        return zoom<(lean?6.:3.4)?far:Level::Full;
+        // This camera orbits the bridge at 34.8 m. Keep its window frames,
+        // wing cabs and lights sharp without promoting the distant stern
+        // and funnels to full geometry on every pinch.
+        if(bridgeView){
+            const double dx=Gap(59.74,c.x0,c.x1);
+            if(c.h1>=16. && dx<=(lean?2.:6.))return Level::Full;
+            if(zoom>=DetailZoom(lean,true)&&dx<=20.&&c.h1>=10.)return Level::Full;
+            return far;
+        }
+        return zoom<DetailZoom(lean,false)?far:Level::Full;
     }
     if(c.zone==2)return Level::None;
     const double pad=retain?3.:0.;

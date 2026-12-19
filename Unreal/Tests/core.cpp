@@ -37,6 +37,27 @@ int main(int argc,char** argv){
     for(int i=0;i<405;i++)governor.Sample(1./30.);
     assert(!governor.lean);
     for(bool lean : {false,true}){
+        int overview=0,all=0;
+        for(double zoom:{1.,2.,6.,22.}){
+            int total=0,details=0;
+            for(int j=0;j<PartCount;j++){
+                const auto& c=Parts[j];
+                const auto level=Select(c,At(1),true,lean,zoom,false,true);
+                const auto other=Select(c,At(1),true,lean,zoom);
+                if(level==Level::None){assert(c.zone==1);continue;}
+                assert(c.zone!=1);
+                if(zoom==1.)overview+=other==Level::Light?c.low:c.high;
+                if(zoom==22.)all+=other==Level::Light?c.low:c.high;
+                if(c.low>0&&c.x0<=60&&c.x1>=59&&c.h1>=17){
+                    assert(level==Level::Full);details++;
+                }
+                if(c.low>0&&c.x0>100)assert(level==Level::Light);
+                total+=level==Level::Light?c.low:c.high;
+            }
+            assert(details>0&&total>overview&&total<overview+18000);
+            if(zoom==22.)assert(total<all);
+            if(zoom==1.||zoom==22.)std::printf("  bridge outside lean=%d zoom=%.0f: %d triangles (general camera: %d)\n",int(lean),zoom,total,zoom==1.?overview:all);
+        }
         int sum=0,peak=0,calls=0;
         for(int i=-1;i<PlaceCount;i++){
             int t=0,b=0;

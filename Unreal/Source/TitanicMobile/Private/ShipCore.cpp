@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <cstring>
 
 namespace Atlantic {
 #include "ShipPlan.inl"
@@ -104,6 +105,41 @@ const char* Location(const Position& p) {
     if(p.deck==3&&p.x<FwdBreak)return "Keulan kaivokansi";
     if(p.deck==3&&p.x>AftBreak)return "Perän kaivokansi";
     return p.deck==8?"Koneistot":"Käytävä";
+}
+bool InWirelessOffice(const Position& p){
+    return p.deck==0 && std::strcmp(Location(p),"Radiohuone")==0;
+}
+int CallFrames(){return KeyPulses[std::size(KeyPulses)-1].end*(SampleRate/10);}
+double CallSample(int frame){
+    const int unit=SampleRate/10;
+    for(const auto& note:KeyPulses){
+        if(frame<note.start*unit)return 0.;
+        if(frame>=note.end*unit)continue;
+        const double edge=std::min(frame-note.start*unit,note.end*unit-frame);
+        return .15*std::min(1.,edge/(.006*SampleRate))*std::sin(6.283185307179586*650.*frame/SampleRate);
+    }
+    return 0.;
+}
+// Map labels occupy three rows. Keep clusters legible without changing
+// where a destination actually places the visitor.
+Pair MapMarker(int index,double width,const Pair* used,int count){
+    const auto& spot=Places[index];
+    const auto range=Limits[spot.deck];
+    const double x=96+(width-192)*(spot.x-range.a)/(range.b-range.a);
+    const double y=148.-spot.z*1.83;
+    double best=1.e12;
+    Pair result{x,y};
+    for(int col=-4;col<=4;col++)for(int row=-1;row<=1;row++){
+        const Pair candidate{x+col*22.,148.+row*22.};
+        if(candidate.a<88.||candidate.a>width-88.)continue;
+        bool blank=true;
+        for(int i=0;i<count;i++){
+            if(std::abs(candidate.a-used[i].a)<20.&&std::abs(candidate.b-used[i].b)<20.){blank=false;break;}
+        }
+        const double cost=std::abs(candidate.a-x)*1.3+std::abs(candidate.b-y);
+        if(blank&&cost<best){result=candidate;best=cost;}
+    }
+    return result;
 }
 void Quality::Sample(double dt) {
     // Require two sustained slow windows. Pauses or a single asset load do

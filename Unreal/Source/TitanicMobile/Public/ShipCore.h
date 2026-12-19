@@ -2,6 +2,12 @@
 // Engine-independent movement and residency policy. All coordinates in metres.
 namespace Atlantic {
 struct Pair { double a,b; };
+// Timing in tenths of a second, exported from the same score as the web tour.
+struct KeyPulse { int start,end,letter; };
+constexpr int SampleRate=24000;
+int CallFrames();
+double CallSample(int frame);
+Pair MapMarker(int index,double width,const Pair* used,int count);
 struct Stop { int deck; double x,z,yaw,pitch; const char *name,*note; };
 struct Rect { double x0,x1,z0,z1; };
 struct Room { int deck; double x0,x1,z0,z1; const char* name; };
@@ -33,6 +39,7 @@ Position At(int i);
 bool Floor(double x,double z,const Position& from,Position& to);
 Position Walk(Position p,double dx,double dz);
 const char* Location(const Position& p);
+bool InWirelessOffice(const Position& p);
 struct Quality {
     double seconds=0;
     int frames=0,bad=0,good=0;

@@ -10,7 +10,7 @@ float edge=pow(1.-saturate(abs(dot(n,v))),4.);
 float2 dx=ddx(uv);
 float2 dy=ddy(uv);
 float opacity=1.;
-if((k>0.5 && k<47.5 && k!=2.) || (k>=66.&&k<=69.)||(k>=81.&&k<=85.)){
+if((k>0.5 && k<47.5 && k!=2.) || (k>=66.&&k<=69.)||(k>=81.&&k<=88.)){
     float cell=k>=81.?k-29.:k>=66.?k-18.:k;
     float2 tile=float2(fmod(cell,8.),floor(cell/8.));
     float2 q=(tile+.009+.982*frac(uv))*.125;

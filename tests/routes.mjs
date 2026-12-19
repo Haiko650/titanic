@@ -103,6 +103,18 @@ for(const s of signs){
 }
 if(!blocked(0,61.35,0))throw Error('Door cut through central wheelhouse window');
 console.log('Bridge checks passed for glazing, wing routes, guard walls, wheelhouse and cranes');
+// Take the port passage all the way from the bridge to the wireless desk.
+const wireless=walkLine(0,[[60.628,5.82],[66,5.82],[66,5.89],[76.1,5.89],[76.1,5.74],
+ [83.22,5.74],[83.22,0],[81.48,0],[80.016,.724]]);
+if(label(wireless)!=='Radiohuone')throw Error('Missing wireless office');
+for(const [id,z,name] of [[41,3.615,'Lähetinhuone'],[42,-2.837,'Sähköttäjien hytti']]){
+ const sideRoom=walkLine(0,[[80.016,.724],[81.48,.724],[81.48,z],[pins[id].x,z]]);
+ if(label(sideRoom)!==name||label(startAt(pins[id]))!==name)throw Error('Incorrect side room '+id);
+ walkLine(0,[[pins[id].x,z],[81.48,z],[81.48,0],[83.22,0]]);
+}
+for(const [x,z] of [[78.24,-.58],[79.045,.187],[77.97,3.54],[78.32,-3.95],[78.24,-2.17]])
+ if(!blocked(0,x,z))throw Error('Missing radio equipment collision '+x+' / '+z);
+console.log('Wireless office, both doorways and port passage are open');
 // Both lanes beside the A-deck bronze must be open. One may cross
 // between lanes on the landing, never through the centre post or handrail.
 const stair=flights.find(r=>r.centreRail);
@@ -210,9 +222,9 @@ while(found.size>last){
  for(let g of graph)if(g.some(x=>found.has(x)))for(let x of g)found.add(x)
 }
 for(let i=0;i<36;i++)assert(found.has(i),'No continuous route from the boat deck to point '+i);
-for(let i of [39,40])assert(found.has(i),'No continuous route from the boat deck to bridge point '+i);
+for(let i of [39,40,41,42])assert(found.has(i),'No continuous route from the boat deck to point '+i);
 for(let i=36;i<39;i++)assert(!found.has(i),'Machinery space is separated by bulkheads');
-console.log('Connected boat deck to all 37 other passenger stops via the stairs.');
+console.log('Connected boat deck to all 39 other stops by walking.');
 
 console.log('Verified rails at open deck edges and stairwells, B deck gaps, and finite mesh data.');
 for(const v of views)console.log('Main pass at aspect',v.aspect.toFixed(3),'mean triangles',v.mean,'peak',v.peak);

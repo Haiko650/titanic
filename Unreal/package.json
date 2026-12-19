@@ -1,6 +1,6 @@
 {
   "name": "titanic-1912-ship-baker",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "description": "Build-time only. The Android app contains no JS runtime.",
   "scripts": {

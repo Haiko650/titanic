@@ -71,7 +71,7 @@ if [[ "${1:-}" == --native-core ]]; then
   phone_adb push Unreal/BuildData/test-x86_64 Unreal/BuildData/Motion.txt "$native_dir/"
   phone_adb shell chmod 755 "$native_dir/test-x86_64"
   phone_adb shell "$native_dir/test-x86_64" "$native_dir/Motion.txt" | tee /tmp/titanic-android-core.log
-  grep -F 'matching movements, 41 stops' /tmp/titanic-android-core.log
+  grep -F 'matching movements, 43 stops' /tmp/titanic-android-core.log
   grep -F 'bridge outside lean=1 zoom=22' /tmp/titanic-android-core.log
   exit 0
 fi
@@ -175,6 +175,12 @@ shot bridge
 phone_adb shell input tap 375 889
 sleep 6
 shot atlas
+phone_adb shell input tap 160 "$(( $(cat /tmp/tour-tab-y) + 455 ))"
+sleep 13
+shot wireless
+phone_adb shell input tap 375 889
+sleep 6
+shot atlas
 # Use the centre of the active tab, excluding similarly coloured map pins.
 phone_adb shell input tap 104 "$(cat /tmp/tour-tab-y)"
 sleep 5
@@ -189,7 +195,7 @@ if grep -qE 'ANR in fi.haiko650.titanic1912|FATAL EXCEPTION' /tmp/phone.log; the
   echo 'The emulator detected an application failure'
   exit 1
 fi
-if cmp -s screenshots/exterior.png screenshots/deck.png || cmp -s screenshots/atlas.png screenshots/deck.png ||
+if cmp -s screenshots/bridge.png screenshots/wireless.png || cmp -s screenshots/exterior.png screenshots/deck.png || cmp -s screenshots/atlas.png screenshots/deck.png ||
    cmp -s screenshots/bridge.png screenshots/deck.png || cmp -s screenshots/bridge-outside.png screenshots/exterior.png; then
   echo 'Android screens did not change'
   exit 1

@@ -134,7 +134,7 @@ def render(label, face=None):
     else:
         result.save(out/f'{label}_{face}.webp',quality=84,method=4)
 
-for label in sys.argv[1:] or (list(map(str,order)) if cube else ['-1','-2','1','40','39','0','6','11','15','20','e6']):
+for label in sys.argv[1:] or (list(map(str,order)) if cube else ['-1','-2','1','40','39','2','41','42','0','6','11','15','20','e6']):
     if cube:
         for period in ('','e'):
             for face in range(6):

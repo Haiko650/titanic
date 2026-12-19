@@ -53,6 +53,9 @@ private:
     TArray<Atlantic::Level> Wanted;
     TArray<int32> Queue;
     double AudioPhase=0,FilteredWave=0;
+    int32 CallFrame=-1;
+    bool AtRadio()const{return !Outside&&Atlantic::InWirelessOffice(Visitor);}
+    void StopCall();
     FRandomStream Noise{1912};
     UPROPERTY(Transient) TObjectPtr<AActor> Ship;
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Pieces;

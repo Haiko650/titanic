@@ -48,7 +48,7 @@ function compile(low) {
     }
     flush();zone=5;
     skyQuad([-R,0,-R],[-R,0,R],[R,0,R],[R,0,-R],90);flush();
-    ;({packs,partCount,coll,rooms,pins,ramps,flights,holes,st,limits,Y,L,decks,guards,helm,cranes,
+    ;({packs,partCount,coll,rooms,pins,ramps,flights,holes,st,limits,Y,L,decks,guards,helm,cranes,callNotes,
        sources,sheer,paint,timberTexture,steelTexture,makeNoise,ambientMap,bakeLights,foot,moveBy,startAt,
        constants:[BX,EX,b1,b2,poop,fore]})
   `, {low, requestAnimationFrame:()=>0, document:{createElement:()=>createCanvas(1,1)}}, {timeout:90000});
@@ -153,6 +153,7 @@ header+='const double Length='+a.L+';\nconst double Heights[]={'+a.Y.join(',')+'
 header+='const double FwdBreak='+a.constants[2]+', AftBreak='+a.constants[3]+', Poop='+a.constants[4]+', Fore='+a.constants[5]+';\n';
 // Keep walking bounds tied to the same visible wing profile on both platforms.
 header+='const double FaceX='+a.helm.face+', FaceZ='+a.helm.half+', CabX='+a.helm.cab+', CabEnd='+a.helm.aft+', CabInner='+a.helm.inboard+', CabOuter='+a.helm.outboard+';\n';
+header+=inline('KeyPulse','KeyPulses',a.callNotes);
 header+=inline('Pair','Limits',a.limits)+inline('Pair','Stations',a.st);
 header+=inline('Stop','Places',a.pins.map(p=>[p.d,p.x,p.z,p.ang,p.up,quote(p.name),quote(p.note)]));
 header+=inline('Room','Rooms',a.rooms.map(([d,x,X,z,Z,n])=>[d,x,X,z,Z,quote(n)]));
@@ -199,6 +200,8 @@ for(const s of [-1,1]){
  for(const dx of [-3,3])route(a.startAt(cab),[[dx,0]]);
  for(let z=4.5;z<=11;z+=.25)route(a.startAt({d:0,x:60.47,z:s*z}),[[-3,0]]);
 }
+route(a.startAt({d:0,x:60.628,z:5.82}),[[5.372,0],[0,.07],[10.1,0],[0,-.15],[7.12,0],[0,-5.74],[-1.74,0]]);
+for(const side of [-1,1])route(a.startAt({d:0,x:81.48,z:0}),[[0,3.16*side],[-.81,0],[.81,0],[0,-3.16*side]]);
 let seed=7281;
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 for(const p of a.pins)route(a.startAt(p),Array.from({length:80},()=>[random()*1.8-.9,random()*1.8-.9]));

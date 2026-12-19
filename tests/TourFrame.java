@@ -41,8 +41,8 @@ class TourFrame {
         }
         System.out.printf("%s selected pixels ship=%d walk=%d V=%d A=%d%n",args[1],ship,walk,deck,a);
         boolean ok=switch(args[1]){
-            case "exterior" -> ship>2460 && walk<800;
-            case "deck","stairs" -> walk>1920 && ship<800;
+            case "exterior","bridge-outside" -> ship>2460 && walk<800;
+            case "deck","bridge","stairs" -> walk>1920 && ship<800;
             case "atlas" -> deck>980 && a<680 && walk<800;
             case "map-a" -> a>980 && deck<680 && walk<800;
             default -> false;

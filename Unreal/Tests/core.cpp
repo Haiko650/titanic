@@ -20,8 +20,17 @@ int main(int argc,char** argv){
             std::cerr<<"route mismatch at "<<count<<" x = "<<p.x<<" z = "<<p.z<<" deck = "<<p.deck<<"\n";return 1;
         }
     }
-    assert(input.eof()&&count>=3289&&PlaceCount==39&&RoomCount>=270&&PartCount>500);
+    assert(input.eof()&&count>=3359&&PlaceCount==39&&RoomCount>=270&&PartCount>500);
     std::cout<<count<<" matching movements, "<<PlaceCount<<" stops, "<<RoomCount<<" rooms\n";
+    for(double side:{-1.,1.}){
+        const Position wing=Walk({0,60.628,0,Heights[0],0},0,12.58*side);
+        assert(std::abs(wing.z-12.58*side)<.001);
+        assert(std::abs(Walk(wing,0,3*side).z)<13.42);
+        assert(Walk(wing,-3,0).x>59.68&&Walk(wing,3,0).x<61.15);
+        const Position door=Walk(Walk(wing,0,-6.76*side),2.792,0);
+        const Position house=Walk(door,0,-4.27*side);
+        assert(std::abs(house.z-1.55*side)<.001&&std::abs(house.x-63.42)<.001);
+    }
     Quality governor;
     for(int i=0;i<113;i++)governor.Sample(.05);
     assert(governor.lean);

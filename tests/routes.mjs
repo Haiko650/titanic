@@ -33,12 +33,28 @@ function verifyGuards(){
   }
  }
  // Test both sides of the hull and each exposed length independently.
- for(let [d,a,b] of [[0,BX,EX],[1,BX+58.52,EX],[2,0,fore],[2,poop,L],[2,b1,BX],[2,EX,b2],[3,fore,b1],[3,b2,poop]]){
+ for(let [d,a,b] of [[0,helm.face,EX],[1,BX+58.52,EX],[2,0,fore],[2,poop,L],[2,b1,BX],[2,EX,b2],[3,fore,b1],[3,b2,poop]]){
   const sections=rails(d);
   for(let s of signs)for(let x=a+.014;x<b;x+=.089){
-   check(sections.some(g=>g.x<=x&&g.X>=x&&g.X>g.x&&Math.abs(mix(g.z,g.Z,(x-g.x)/(g.X-g.x))-s*widthAt(d,x))<.26),d+' / '+x+' / '+s);
+   check(sections.some(g=>g.x<=x&&g.X>=x&&g.X>g.x&&Math.abs(mix(g.z,g.Z,(x-g.x)/(g.X-g.x))-s*safeBeam(d,x))<.26),d+' / '+x+' / '+s);
   }
  }
+ for(const s of signs){
+  const perimeter=rails(0);
+  const closed=(x,z,X,Z)=>perimeter.some(g=>g.solid&&close(x,g.x)&&close(X,g.X)&&close(z,g.z)&&close(Z,g.Z));
+  check(closed(helm.face,helm.half*s,helm.cab,helm.inboard*s),'swept steel wing');
+  check(closed(helm.cab,helm.inboard*s,helm.cab,helm.outboard*s),'wing cab forward');
+  check(closed(helm.aft,helm.inboard*s,helm.aft,helm.outboard*s),'wing cab aft');
+  check(closed(helm.cab,helm.outboard*s,helm.aft,helm.outboard*s),'wing cab outboard');
+  for(let x=helm.face+.019;x<helm.aft;x+=.041){
+   const z=safeBeam(0,x);
+   check(Number.isFinite(z)&&blocked(0,x,(z-.02)*s),'wing edge '+x)
+  }
+  check(helm.outboard-widthAt(1,helm.cab)>.43,'cab must project past A deck');
+ }
+ check(helm.windows===9&&helm.houseWindows===5,'bridge fenestration');
+ check(helm.orders.length===5&&helm.orders.filter(z=>z>0).length===3,'telegraph arrangement');
+ check(cranes.length===4&&cranes.filter(c=>c[1]<134).length===1&&cranes.some(c=>c[0]===1&&c[2]>5&&c[1]>200),'crane pairs');
  for(let g of guards)check([g.x,g.z,g.X,g.Z,g.b,g.h].every(Number.isFinite),'invalid dimensions');
  for(let p of packs){
   if(!p.data.every(Number.isFinite)||![...p.lo,...p.span].every(Number.isFinite)||p.span.some(s=>s<=0))throw Error('Invalid mesh coordinates on deck '+p.d);
@@ -73,6 +89,18 @@ walkLine(2,[[167.56,-7.59],[167.56,-9.6],[185.08,-9.6],[185.08,-7.59]]);
 walkLine(2,[[165.29,-10.43],[166.76,-10.43],[166.76,-9.66],[186.39,-9.66],[186.39,-10.24],[187.44,-10.24]]);
 const tableEdge=moveBy(startAt({x:167.475,z:-9.75,d:2}),0,-2.36);
 if(tableEdge.z< -11.02)throw Error('Walked into a window table');
+// From the bridge to both lookouts, wheelhouse side doors and the boat deck.
+for(const s of signs){
+ const cabin=walkLine(0,[[60.89,1.31],[60.628,1.31],[60.628,12.58*s]]);
+ if(moveBy(cabin,0,3*s).z*s>helm.outboard-.304||moveBy(cabin,-3,0).x<helm.cab+.2||
+    moveBy(cabin,3,0).x>helm.aft-.2)throw Error('Escaped a wing cab');
+ walkLine(0,[[60.628,12.58*s],[60.628,5.82*s],[63.42,5.82*s],[63.42,1.55*s],[64.103,1.55*s],[64.103,0]]);
+ walkLine(0,[[60.628,5.82*s],[60.628,9.34*s],[61.94,9.34*s],[61.94,9.101*s],[75,9.101*s]]);
+ const p=moveBy(startAt({x:60.39,z:s*8,d:0}),-4,0);
+ if(p.x<58.7||!Number.isFinite(p.x))throw Error('Went through a wing bulwark');
+}
+if(!blocked(0,61.35,0))throw Error('Door cut through central wheelhouse window');
+console.log('Bridge checks passed for glazing, wing routes, guard walls, wheelhouse and cranes');
 // Both lanes beside the A-deck bronze must be open. One may cross
 // between lanes on the landing, never through the centre post or handrail.
 const stair=flights.find(r=>r.centreRail);
@@ -105,7 +133,7 @@ for(let d=0;d<9;d++){
  const index=(x,z)=>Math.round(n*x)+(Math.round(n*z)+H/2)*W;
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const x=i/n,z=(j-H/2)/n;
-  if(!bounds(d,x)||Math.abs(z)>widthAt(d,x)-.305||d===3&&(x<fore+.19||x>259.68))grid[i+j*W]=-1;
+  if(!bounds(d,x)||Math.abs(z)>safeBeam(d,x)-.305||d===3&&(x<fore+.19||x>259.68))grid[i+j*W]=-1;
  }
  function bar(a,b,z,Z){
   for(let j=Math.ceil(z*n)+H/2;j<=Z*n+H/2;j++)for(let i=Math.ceil(a*n);i<=b*n;i++)grid[i+j*W]=-1;

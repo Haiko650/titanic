@@ -52,7 +52,12 @@ if(k==50.||k==75.||k==62.||k==64.){
     float3 tint=k==62.||k==64.?float3(.91,.93,.97):float3(1.,.76,.36);
     ink+=tint*(.48*shine+.152*edge+.137*saturate(r.z));
 }
-if(k==48.||k==71.)ink=lerp(ink,float3(.36,.5,.61),.3+.38*edge);
+if(k==48.||k==71.){
+    float3 reflected=lerp(float3(.061,.14,.19),float3(.54,.69,.79),smoothstep(-.075,.228,r.z));
+    ink=lerp(ink,reflected*(1.-Dusk*.57),.38+.57*edge);
+    float2 bevel=min(frac(uv),1.-frac(uv));
+    ink*=.846+.154*smoothstep(0.,.109,min(bevel.x,bevel.y));
+}
 if(k==52.||k==70.||k==65.){
     float2 p=k==70.?float2(v.x+v.y,v.z):uv;
     float w=Texture2DSampleGrad(NoiseTex,NoiseTexSampler,p*.112+float2(0.,Clock*.034),dx*.053,dy*.053).r;

@@ -47,7 +47,7 @@ private:
     double Yaw=2,Pitch=7,Aspect=1.86;
     double LastTap=-5.,AutoTime=0.,UpdateIn=0.,Elapsed=0.,FpsWindow=0.,MeasuredFPS=0.;
     int32 FrameCount=0,SelectedDeck=0,Visited=-1,WantCount=0,ReadyCount=0,Triangles=0;
-    bool Outside=true,MapOpen=false,Dusk=false,Info=false,Muted=true,Preparing=true,Missing=false;
+    bool Outside=true,BridgeView=false,MapOpen=false,Dusk=false,Info=false,Muted=true,Preparing=true,Missing=false;
     FVector2D Focus=FVector2D::ZeroVector, Stick=FVector2D::ZeroVector,StickHome=FVector2D::ZeroVector;
     TMap<int32,TSharedPtr<FStreamableHandle>> Pending;
     TArray<Atlantic::Level> Wanted;

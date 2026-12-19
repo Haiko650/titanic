@@ -23,7 +23,7 @@
 #include "Sound/SoundWaveProcedural.h"
 
 namespace TourUI {
-constexpr int ButtonWalk=1,ButtonExterior=2,ButtonMap=3,ButtonLight=4,ButtonAudio=5,ButtonStats=6,ButtonClose=7,ButtonTab=10,ButtonPlace=100;
+constexpr int ButtonWalk=1,ButtonExterior=2,ButtonMap=3,ButtonLight=4,ButtonAudio=5,ButtonStats=6,ButtonClose=7,ButtonBridge=8,ButtonTab=10,ButtonPlace=100;
 const TCHAR* const Decks[]={TEXT("V"),TEXT("A"),TEXT("B"),TEXT("C"),TEXT("D"),TEXT("E"),TEXT("F"),TEXT("G"),TEXT("K")};
 struct Box {
     double x,y,w,h;
@@ -51,6 +51,7 @@ struct Layout {
                 boxes.Add(Box{36.+(loc%2)*(W-72)*.5,194.+(loc/2)*67,(W-72)*.5-9,59,ButtonPlace+i});
                 loc++;
             }
+            if(deck==0)boxes.Add(Box{36.,194.+((loc+1)/2)*67,(W-72)*.5-9,51,ButtonBridge});
         }
     }
     int32 Hit(FVector2D p)const{for(const auto& b:boxes)if(b.Contains(p))return b.action;return 0;}
@@ -184,13 +185,13 @@ void ATitanicPawn::ResetGestures(){
 }
 void ATitanicPawn::MoveTo(int32 Id){
     if(Id<0||Id>=Atlantic::PlaceCount)return;
-    ResetGestures();Outside=false;MapOpen=false;Visited=Id;
+    ResetGestures();Outside=false;BridgeView=false;MapOpen=false;Visited=Id;
     Visitor=Atlantic::At(Id);SelectedDeck=Visitor.deck;
     Yaw=Atlantic::Places[Id].yaw;Pitch=Atlantic::Places[Id].pitch;
     Preparing=true;UpdateIn=0;
 }
 void ATitanicPawn::Orbit(){
-    ResetGestures();MapOpen=false;Outside=true;
+    ResetGestures();MapOpen=false;Outside=true;BridgeView=false;
     Azimuth=35.;Altitude=5.;Zoom=1.;Focus=FVector2D::ZeroVector;
     Preparing=true;UpdateIn=0;
 }
@@ -201,9 +202,10 @@ void ATitanicPawn::Tap(int32 action){
     switch(action){
     case ButtonWalk:
         if(Visited<0)MoveTo(0);
-        else if(Outside){Outside=false;Preparing=true;UpdateIn=0;ResetGestures();}
+        else if(Outside){Outside=false;BridgeView=false;Preparing=true;UpdateIn=0;ResetGestures();}
         break;
     case ButtonExterior: Orbit();break;
+    case ButtonBridge: Orbit();BridgeView=true;Azimuth=57.984;Altitude=7.735;break;
     case ButtonMap: ResetGestures();MapOpen=true;SelectedDeck=Outside?0:Visitor.deck;break;
     case ButtonClose: MapOpen=false;ResetGestures();break;
     case ButtonStats: Info=!Info;break;
@@ -235,7 +237,7 @@ void ATitanicPawn::FrameInput(APlayerController* PC,double Dt){
     auto pressed=[PC](FKey key){return PC->WasInputKeyJustPressed(key);};
     if(pressed(EKeys::Escape)||pressed(EKeys::Android_Back)){
         if(MapOpen)Tap(TourUI::ButtonClose);
-        else if(!Outside)Orbit();
+        else if(!Outside||BridgeView)Orbit();
         else UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
         return;
     }
@@ -277,7 +279,9 @@ void ATitanicPawn::FrameInput(APlayerController* PC,double Dt){
                     const auto mid=second->prev;
                     Magnify(FMath::Max(4.,(pos-mid).Size())/FMath::Max(4.,(f.prev-mid).Size()),(f.prev+mid)*.5,(pos+mid)*.5,size);
                 }else if(Outside){
-                    Azimuth-=delta.X*.29;Altitude=FMath::Clamp(Altitude+delta.Y*.21,1.5,75.);
+                    Azimuth-=delta.X*.29;
+                    if(BridgeView)Azimuth=FMath::Clamp(Azimuth,4.,176.);
+                    Altitude=FMath::Clamp(Altitude+delta.Y*.21,1.5,75.);
                 }else{
                     Yaw+=delta.X*.235;Pitch=FMath::Clamp(Pitch-delta.Y*.23,-82.,82.);
                 }
@@ -323,6 +327,12 @@ void ATitanicPawn::CalcCamera(float,FMinimalViewInfo& Out){
     // the same two fingers during zoom even when the aspect ratio changes.
     Out.Rotation=FRotator(-Altitude,Azimuth-90.,0);
     const FVector f=Out.Rotation.Vector();
+    if(BridgeView){
+        Out.Location=(FVector(59.74,0,18.65)-34.8*f)*100.;
+        Out.FOV=FMath::RadiansToDegrees(2.*atan(FMath::Max(.269*Aspect,.493)/Zoom));
+        Out.OffCenterProjectionOffset=Focus*Zoom;
+        return;
+    }
     const FVector right=FRotationMatrix(Out.Rotation).GetUnitAxis(EAxis::Y);
     const FVector up=FRotationMatrix(Out.Rotation).GetUnitAxis(EAxis::Z);
     double mid=Atlantic::Length*.5;
@@ -435,7 +445,7 @@ void ATitanicHUD::DrawHUD(){
             const double x=range.a+(range.b-range.a)*i/120.;
             const double end=range.a+(range.b-range.a)*(i+1)/120.;
             for(double side:{-1.,1.}){
-                const auto a=project(x,side*Atlantic::Beam(x)),b=project(end,side*Atlantic::Beam(end));
+                const auto a=project(x,side*Atlantic::WalkingBeam(P->SelectedDeck,x)),b=project(end,side*Atlantic::WalkingBeam(P->SelectedDeck,end));
                 DrawLine(a.X*s,a.Y*s,b.X*s,b.Y*s,muted,1.3f*s);
             }
         }
@@ -451,7 +461,7 @@ void ATitanicHUD::DrawHUD(){
         const FString top=P->Outside?FString(TEXT("WHITE STAR LINE   |   1912")):
             FString::Printf(TEXT("RMS TITANIC   |   %s"),Decks[P->Visitor.deck]);
         label(top,36,33,14,brass);
-        label(P->Outside?FString(TEXT("RMS Titanic")):FString(UTF8_TO_TCHAR(Atlantic::Location(P->Visitor))),36,55,22,pearl,307);
+        label(P->Outside?FString(P->BridgeView?TEXT("Komentosilta ulkoa"):TEXT("RMS Titanic")):FString(UTF8_TO_TCHAR(Atlantic::Location(P->Visitor))),36,55,22,pearl,307);
         if(P->Info){
             panel(W-306,67,288,54,blue);
             label(FString::Printf(TEXT("%.1f FPS    %s"),P->MeasuredFPS,P->Quality.lean?TEXT("Kevyt"):TEXT("Normaali")),W-294,82,17,pearl);
@@ -491,6 +501,7 @@ void ATitanicHUD::DrawHUD(){
         if(a>=ButtonTab){
             title=Decks[a-ButtonTab];selected=P->SelectedDeck==a-ButtonTab;
         }else switch(a){
+          case ButtonBridge:title=TEXT("Komentosilta ulkoa");break;
           case ButtonExterior:title=TEXT("Ulkokuva");break;
           case ButtonWalk:title=TEXT("Kävele");break;
           case ButtonMap:title=TEXT("Kansikartta");break;

@@ -97,6 +97,12 @@ try{
  const pos=await js("(()=>{let r=joy.getBoundingClientRect();return [r.left+r.width*.5,r.top+r.height*.22]})()");
  await touch('touchStart',...pos);await wait(1220);await touch('touchEnd',...pos);await wait(270);
  const moved=await js('player.x');console.log('Touch movement',x,moved);
+ await js("$('map').click();$('bridgeView').click();render(1.25)");
+ assert.deepEqual(await js('[walking,bridgeView,atlasDialog.open,gl.getError()]'),[false,true,false,0]);
+ await capture('bridge-exterior');
+ await js("$('map').click();$('list').children[1].click();render(1.25)");
+ assert.deepEqual(await js('[walking,bridgeView,visit,label(player)]'),[true,false,1,'Komentosilta']);
+ await capture('bridge-interior');
  await js("$('map').click();mapDeck(1)");await capture('map');
  await js("$('list').querySelector('button').click()");await wait(250);
  assert.equal(await js("player.d"),1);
@@ -124,7 +130,11 @@ try{
  await safeArea(0,84,0);
  await size(852,393);await safeArea(66,0,0);await safeArea(0,0,66);
  console.log('Portrait and both landscape camera cutouts passed');
- await js('mode(false)');await capture('ship');
+ await js("$('map').click();mapDeck(0);$('bridgeView').click();render(1.25)");
+ await capture('bridge-landscape');
+ await js("$('orbit').click()");
+ assert.deepEqual(await js('[bridgeView,zoom,panX,panY]'),[false,1,0,0]);
+ await capture('ship');
  assert.equal(await js("domeShadow.ready && gl.getError()===0"),true);
  // Keep the feature under the midpoint of the fingers while zooming and panning.
  await fingers('touchStart',[[245,185],[325,185]]);

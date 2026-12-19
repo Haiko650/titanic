@@ -5,6 +5,7 @@ on:
       - index.html
       - android/**
       - tests/phone.sh
+      - tests/TourFrame.java
       - .github/workflows/android.yml
   workflow_dispatch:
 permissions:
@@ -14,12 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Assemble and verify standalone APK
         run: bash android/build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Titanic-Android
           path: out/Titanic-1912.apk
@@ -31,10 +32,10 @@ jobs:
     needs: package
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           name: Titanic-Android
           path: out
@@ -50,7 +51,7 @@ jobs:
           "$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)" verify out/Titanic-1912.apk
       - name: Start an Android 14 phone and open the tour
         run: bash tests/phone.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Android-phone

@@ -28,6 +28,7 @@ extern const Room Rooms[];
 extern const int PlaceCount,PartCount,RoomCount;
 double Sheer(double x);
 double Beam(double x);
+double WalkingBeam(int d,double x);
 Position At(int i);
 bool Floor(double x,double z,const Position& from,Position& to);
 Position Walk(Position p,double dx,double dz);

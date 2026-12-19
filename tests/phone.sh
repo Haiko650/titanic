@@ -147,6 +147,19 @@ shot deck
 phone_adb shell input tap 375 889
 sleep 9
 shot atlas
+# Select the exterior and interior entries independently on the boat deck.
+tab="$(cat /tmp/tour-tab-y)"
+phone_adb shell input tap 160 "$((tab+372))"
+sleep 13
+shot bridge-outside
+phone_adb shell input tap 375 889
+sleep 6
+phone_adb shell input tap 160 "$((tab+286))"
+sleep 13
+shot bridge
+phone_adb shell input tap 375 889
+sleep 6
+shot atlas
 # Use the centre of the active tab, excluding similarly coloured map pins.
 phone_adb shell input tap 104 "$(cat /tmp/tour-tab-y)"
 sleep 5
@@ -161,7 +174,8 @@ if grep -qE 'ANR in fi.haiko650.titanic1912|FATAL EXCEPTION' /tmp/phone.log; the
   echo 'The emulator detected an application failure'
   exit 1
 fi
-if cmp -s screenshots/exterior.png screenshots/deck.png || cmp -s screenshots/atlas.png screenshots/deck.png; then
+if cmp -s screenshots/exterior.png screenshots/deck.png || cmp -s screenshots/atlas.png screenshots/deck.png ||
+   cmp -s screenshots/bridge.png screenshots/deck.png || cmp -s screenshots/bridge-outside.png screenshots/exterior.png; then
   echo 'Android screens did not change'
   exit 1
 fi

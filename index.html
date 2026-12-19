@@ -35,14 +35,19 @@ dialog{inset:var(--nt) var(--nr) var(--nb) var(--nl);max-width:calc((100vw - var
 <dialog id="atlas"><div class="heading"><div><small>RMS TITANIC</small><h2>Kansikartta</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div id="tabs"></div><canvas id="plan" aria-label="Mallinnetut tilat ja kohteet valitulla kannella"></canvas><div id="list" class="scroll"></div></dialog>
 <dialog id="guide"><div class="heading"><div><small>RMS TITANIC</small><h2>Matka laivalla</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
 <div class="scroll guide">
-<p id="local"></p><p>Versio 0.6 · Huhtikuu 1912</p><h3>Ohjaus</h3>
+<p id="local"></p><p>Versio 0.6.1 · Huhtikuu 1912</p><h3>Ohjaus</h3>
 <p>Pyöritä ulkokuvaa yhdellä sormella. Lähennä levittämällä kahta sormea ja siirrä suurennettua näkymää vetämällä kahdella sormella. Kaksoisnapautus lähentää kohdetta tai palauttaa koko laivan. <b>Kävele</b> vie venekannelle tai viimeiseen kävelypaikkaan. Liiku vasemman alakulman ohjaimella ja käännä katsetta vetämällä muualta. Kahdella napautuksella kävelet suoraan eteenpäin muutaman askeleen.</p>
 <p>Avoimista ovista voi kulkea. A-kannella nouse pääportaita valaisinpatsaan kummalta tahansa puolelta välitasanteelle. Käänny siellä ja jatka reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä. Ulkokuvassa hiiren rulla lähentää ja Shift-näppäin pohjassa voit siirtää suurennettua näkymää hiirellä.</p>
+<h3>Komentosilta</h3>
+<p>Näet sillan keulan suunnasta valitsemalla kansikartasta <b>V → Komentosilta ulkoa</b>. Pääset sisälle valitsemalla <b>V → Komentosilta</b>. Etuseinän yhdeksän ikkunan takana on viisi konekäskynvälitintä. Sivuilla pääset kävelemään avointa siltasiipeä tähystyshyttiin. Erilliseen ruorihuoneeseen kuljet käytävien kautta sivuovista.</p>
 <h3>Mallin tarkkuus</h3>
 <p>Laiva on mallinnettu metrimittakaavassa huhtikuun 1912 asussa. Pituus on 269,0 m ja suurin leveys 28,2 m. Kansivälit, päätilojen järjestys, veneryhmät ja monet huonemitat perustuvat aikakauden lähteisiin.</p>
 <p>Tämä on tulkinta. Rungon kaaret, aukotus, ovet, osa kulkureiteistä, hyttijako, laitteet, veistokset, tekstiilit ja värisävyt ovat likimääräisiä. Kaikki hytit, huoltotilat ja alimmat kannet eivät ole mukana. Luokkarajoituksia ei ole. Kartta esittää kierroksen tiloja.</p>
 <p>Olympic-sisarlaivan kuvat täydentävät puuttuvia sisäkuvia. Laivojen sisustuksissa oli eroja. Piirustusten julkaisemisen jälkeen tehtiin muutoksia myös Titanicille. Valaistus ja äänet havainnollistavat tunnelmaa.</p>
 <h3>Piirustukset ja lähteet</h3>
+<a href="https://www.titanicconnections.com/titanic-tours-the-bridge-a-titanic-connections-feature/">Komentosillan pohjapiirros ja valokuvia sisarlaivasta</a>
+<a href="https://commons.wikimedia.org/wiki/File:Titanic_at_Southamton.jpg">Titanic Southamptonissa huhtikuussa 1912</a>
+<a href="https://www.encyclopedia-titanica.org/the-electrical-equipment.html">The Shipbuilder, sähköiset lastinosturit</a>
 <a href="https://shiphistory.org/first-class-deck-plan-steamship-titanic/">White Star Line, ensimmäisen luokan kansikartta A–E</a>
 <a href="https://commons.wikimedia.org/wiki/File:Titanic_Boat_Deck_plan_with_lifeboats.png">Venekannen piirustus ja veneiden paikat</a>
 <a href="https://titanicinquiry.org/BOTInq/BOTReport/botRepTitanic.php">Vuoden 1912 tutkintaraportti, päämitat</a>
@@ -297,7 +302,20 @@ function paint(){
  next(31,'#efe5d6');frame(0,0,256,256,6,'#a7977b','#fffdf4');frame(12,12,232,232,4,'#fdfaf2','#c6b89f');flower(128,128,33,'#c9b899','#f8f6e8');
  next(32,'#f4e3bf');for(let j=25;j<240;j+=9){line(18,j,230-rnd()*35,j,'#795841',2)}
  next(33);rug('#bb7971','#e6c398','#885846');
- next(34);circle(128,128,127,'#493122');circle(128,128,122,'#d7a348');circle(128,128,114,'#feebc2');for(let i=0;i<16;i++){line(128,128,128+100*S(i*pi/8),128-100*C(i*pi/8),'#615032',2)}circle(128,128,98,'#502f21',4);circle(128,128,30,'#d1a459');label('STOP',128,38,19,'#6f3721');label('AHEAD',60,130,16,'#662613');label('ASTERN',195,130,16,'#662613');
+ next(34);
+ // Enamel telegraph dial. Sector layout is illustrative at this scale.
+ circle(128,128,127,'#4e3318');circle(128,128,124,'#bb8036');
+ circle(128,128,119,'#f3d996');circle(128,128,114,'#1b2025');
+ circle(128,128,109,'#f5e3b2',1.8);
+ for(let i=-5;i<=5;i++){
+  a.save();a.translate(128,128);a.rotate(i*pi/6);
+  let title=['STOP','SLOW','HALF','FULL','STAND','DEAD'][Math.abs(i)];
+  let tint=i<0?'#f68b69':'#fff4cf';
+  label(title,0,-94,13,tint);if(i)label(Math.abs(i)===4?'BY':Math.abs(i)===5?'SLOW':i<0?'ASTERN':'AHEAD',0,-78,10,tint);
+  a.rotate(pi/12);line(0,-110,0,-45,'#d7c7a2',1.3);a.restore()
+ }
+ circle(128,128,48,'#ecdbbc',2);circle(128,128,41,'#99692d');
+ circle(128,128,34,'#ead597');circle(128,128,12,'#8a602d');
  next(35,'#c99a55');for(let x=0;x<256;x+=11)for(let y=0;y<256;y+=9){rect(x,y,7,3,'#f0cb8e');rect(x+2,y+5,7,2,'#936237')}
  next(36);
  // Cast and hammered iron infill with bronze leaves on a transparent ground.
@@ -645,14 +663,17 @@ function hull(){
  panel(0,-.05,0,.05,.01,Y[2],iron);
  panel(L,-.08,L,.08,.01,Y[2],iron);
  group(2);rail(0,-.05,0,.05);rail(L,-.08,L,.08);
- group(0);
- for(let s of signs)rail(BX,s*12.23,BX,s*widthAt(0,BX));
+
 
  group(3);floors(0,L);group(2);floors(0,fore);floors(poop,L);floors(b1,b2);group(1);floors(BX,EX);group(0);floors(BX,EX);
  for(let d of [0,1]){group(d);for(let s of signs){
  for(let [a,b] of [[BX,68],[68,80],[80,176],[176,191],[191,EX]]){
  let z=widthAt(d,a)*s,Z=widthAt(d,b)*s;
- panel(a,z,b,Z,-.18,.27,white);if(!d)rail(a,z,b,Z)}
+ panel(a,z,b,Z,-.18,.27,white);
+ if(!d){
+  let start=Math.max(a,helm.aft);
+  rail(start,s*widthAt(0,start),b,Z)
+ }}
  if(d===0)continue;
  function side(x){return s*(widthAt(1,x)-.06)}
  let end=BX+58.52;
@@ -670,7 +691,11 @@ function hull(){
  }}
  if(d===1){
  for(let x of [BX,EX]){let w=widthAt(d,x);
- if(x===BX){for(let [a,b] of [[-w,-11.39],[-9.89,9.89],[11.39,w]])panel(x,a,x,b,0,1.02,white);panel(x,-w,x,w,2.24,.64,ivory);for(let z=-12;z<=12;z+=1.46)if(Math.abs(Math.abs(z)-10.65)>.8)box(x,1,z,.17,1.26,.19,ivory)}
+ if(x===BX){for(let [a,b] of [[-w,-11.39],[-9.89,9.89],[11.39,w]])panel(x,a,x,b,0,1.02,white);panel(x,-w,x,w,2.24,.64,ivory);for(let [a,c,n] of [[-w,-11.39,1],[-9.89,9.89,14],[11.39,w,1]]){
+  group(1,2);panel(x,a,x,c,1.02,1.22,glass,48);group(1);
+  for(let i=0;i<=n;i++)box(x,1,mix(a,c,i/n),.158,1.26,.113,ivory);
+  box(x,2.034,(a+c)*.5,.117,.048,c-a,ivory)
+ }}
  else rail(x,-w,x,w)}
  }else rail(EX,-widthAt(d,EX),EX,widthAt(d,EX))
  }
@@ -728,9 +753,9 @@ function boat(x,z,n,y=0,fold=false){
  }
  if(!fold){stop(x,z,len-.65,w*1.83);
  for(let j of signs){
- let ax=x+j*(len*.5-.31);box(x+j*len*.26,0,z,.3,.43,1.73,walnut);
- const p=[ax,0,z+s*1.29],k=[ax,2.48,z+s*1.26],v=[ax,3.36,z+s*.54],g=[ax,3.51,z-s*.18];
- tube(p,k,.139,ivory,7,.1);tube(k,v,.107,ivory);tube(v,g,.098,ivory);tube(g,[ax,1.39+y,z],.05,walnut);tube([ax,.21,z+s*.42],k,.075,white);tube(p,v,.056,white)
+ let ax=x+j*(len*.5-.31);box(x+j*len*.26,0,n?z:z-s*.499,.3,.43,n?1.73:.746,walnut);
+ const p=[ax,0,z+s*(n?1.29:-.364)],k=[ax,2.48,z+s*(n?1.26:.339)],v=[ax,3.36,z+s*.54],g=[ax,3.51,z-s*.18];
+ tube(p,k,.139,ivory,7,.1);tube(k,v,.107,ivory);tube(v,g,.098,ivory);tube(g,[ax,1.39+y,z],.05,walnut);tube([ax,.21,z+s*(n?.42:-.663)],k,.075,white);tube(p,v,.056,white)
  }}
 }
 function vent(x,z,r=.44,y=0,s=1){
@@ -829,12 +854,56 @@ function coil(x,z,r){
  }
  tube(last,[x-r*1.59,.05,z-.46],.042,0xb99864,5,.041,58)
 }
+// The Shipbuilder, 1911, Electric Cargo Cranes. Radii and heights
+// (to the sheave) in feet. The azimuth of each stowed jib is estimated.
+const cranes=[
+ [3,46.6,8.85,27,29,-1],
+ [1,209.59,8.13,21,20,1],
+ [3,227.56,9.39,28,27,1],
+ [2,251.49,6.1,29,26,1]
+];
+function cargoCrane(d,x,z,reach,feet,j){
+ group(d);
+ const h=feet*.3048,r=reach*.3048;
+ const small=d===1,t=small?.721:1,baseH=h*.469,frame=0x323834;
+ // Both aft promenade cranes rise through the boat deck at its after edge.
+ const radius=.835*t,s=Math.sign(z);
+ cyl(x,0,z,radius,baseH,ivory,16,.703*t);
+ cyl(x,.01,z,1.036*t,.195,white,16,radius);
+ stop(x,z,1.77*t,1.77*t);
+ if(small){group(0);stop(x,z,1.42,1.6);group(d)}
+ for(let [y,k] of [[.28,.866],[baseH-.16,.802],[baseH+.08,.82]])
+  cyl(x,y,z,k*t,.117,ivory,16,k*t);
+ cyl(x,baseH,z,.775*t,.233,frame,16);
+ const y=baseH+.21;
+ box(x,y,z,1.685*t,1.72*t,1.46*t,white);
+ box(x,y+1.702*t,z,1.818*t,.086,1.61*t,0xb7b6ac);
+ for(let k of signs){
+  const u=x+.79*t*k;
+  panel(u,z+s*.742*t,x,z+s*.742*t,y+.697*t,.849*t,ivory,10);
+  box(x+.848*k*t,y+1.074*t,z,.045,.655*t,1.216*t,0x263645)
+ }
+ const X=x+j*r,ax=x-j*.81*t;
+ for(let k of signs){
+  const top=[ax,h+.37*t,z+k*.537*t],tip=[X,h,z+k*.147*t];
+  tube([x+.532*j*t,y,z+k*.694*t],top,.067*t,frame);
+  tube([ax,y,z+k*.61*t],top,.097*t,frame);
+  tube([x+.634*j*t,y+.095,z+k*.601*t],tip,.133*t,ivory,6,.086*t);
+  tube(top,tip,.037*t,frame,5);
+  tube([ax,h+.254*t,z+k*.53*t],[X,h-.089*t,z+k*.14*t],.021*t,steel,4)
+ }
+ tube([ax,h+.38*t,z-.6*t],[ax,h+.38*t,z+.6*t],.109*t,frame,8);
+ tube([X,h,z-.208*t],[X,h,z+.208*t],.181*t,steel,10,.181*t,0,2);
+ tube([X,h,z],[X,h-1.446*t,z],.024*t,iron,4);
+ ball(X,h-1.48*t,z,.102*t,iron,0,.148*t,.098*t,6)
+}
+
 function fittings(){
  forecastle();
  group(0);
  [72.6,108.1,143.6,179.1].forEach((x,i)=>funnel(x,i));
  for(let s of signs){
- [64.75,75.63,85.86,96.09,172.6,182.74,192.88,203.02].forEach((x,i)=>boat(x,s*(i?12.08:13.33),i));
+ [65.58,75.63,85.86,96.09,172.6,182.74,192.88,203.02].forEach((x,i)=>boat(x,s*(i?12.08:13.13),i));
  boat(65.9,s*10.67,1,0,true);stop(65.9,s*10.67,7.3,1.98);boat(66.8,s*6.92,1,3.18,true);
  for(let x of [104,115,126,139,145,156,163]){
  let z=s*12.98;for(let j=0;j<5;j++)box(x,j<3?.49:.7+(j-3)*.17,z+s*(j<3?j*.174-.25:.19),2.52,.083,.15,oak,2);
@@ -871,14 +940,7 @@ function fittings(){
  cyl(132.9,3.39,0,.32,1,oak,9);ball(132.9,4.44,0,.42,brass,50);
  mast(40.2,true);mast(231.6,false);
  for(let s of signs){
- for(let [d,x,z,j] of [[3,46.6,8.85,-1],[2,56.12,5.8,-1],[2,216.27,9.63,1],[3,227.56,9.39,1]]){
- group(d);z*=s;cyl(x,0,z,1.01,2.65,ivory,14,.77);stop(x,z,1.9,1.9);cyl(x,2.63,z,.88,.18,steel);
- box(x,2.81,z,1.72,1.58,1.62,ivory);panel(x-.74,z+.826*s,x+.74,z+.826*s,3.16,1.04,white,10,2);
- let X=x+10*j;for(let k of signs){
- let top=[x-j,6.52,z+k*.48],tip=[X,5.26,z+k*.14];
- tube([x,3.02,z+.63*k],top,.091,steel);tube([x,3,z+k*.63],tip,.14,ivory,5,.075);
- tube(top,tip,.037,iron,4);tube(top,[x+1.1*j,3.37,z+k*.54],.07,iron,4)}
- tube([X,5.26,z],[X,3.72,z],.035,iron);ball(X,3.6,z,.13,iron)}
+ for(const [d,x,z,r,h,j] of cranes)cargoCrane(d,x,s*z,r,h,j);
  group(2);
  for(let i=0;i<36;i++){let x=7+.36*i,z=s*(1.34+.076*(x-7));hoop([x,.137,z],[.226,0,0],i%2?[0,.108,0]:[0,0,.11],.049,steel,6)}
  for(let x of [21.54,26.86,32.46,241,247.9,258.5]){let z=(x<40?3.5:4.7)*s;
@@ -890,13 +952,24 @@ function fittings(){
  coil(16.16,s*3.23,.56);coil(249.5,s*6.32,.546);coil(255.61,s*4.88,.59);
  for(let x of [242.7,244.8])cyl(x,0,s*7.52,.123,3.25,white)
  }
- group(2);box(243.8,3.1,0,2.74,.22,17.41,ivory);
- for(let x of [242.49,245.12])rail(x,-8.6,x,8.6,3.28);
+ group(2);
+ const span=beam(242.46)+.531;
+ box(243.8,3.1,0,2.74,.22,2*span+.154,ivory);
+ box(243.8,3.317,0,2.666,.036,2*span,0xc49256,2);
+ wheel(244.176,4.4,0,.52,3.35);binnacle(243.192,3.35);
  for(let s of signs){
-  rail(242.49,8.6*s,245.12,8.6*s,3.28);
-  cyl(244.57,3.28,s*7.61,.12,1.04,brass,10,.068,50);
-  tube([244.47,4.36,s*7.61],[244.67,4.36,s*7.61],.25,brass,16,.25,50,2);
-  panel(244.675,s*7.61+.221,244.675,s*7.61-.221,4.138,.444,white,34);
+  orderTelegraph(243.138,s*1.78,3.35);
+  for(let x of [242.69,244.89]){
+   cyl(x,0,s*4.04,.071,3.11,white,7);stop(x,s*4.04,.133,.133);
+   tube([x,1.73,s*7.52],[x,3.122,s*(span-.231)],.059,ivory,6);
+  }
+ }
+ for(let x of [242.49,245.12])rail(x,-span,x,span,3.35);
+ for(let s of signs){
+  rail(242.49,span*s,245.12,span*s,3.35);
+  // Pelorus stands at the outboard ends, telegraphs near the wheel.
+  cyl(244.57,3.35,(span-.684)*s,.114,.951,brass,10,.068,50);
+  cyl(244.57,4.301,(span-.684)*s,.228,.069,brass,14,.264,50);
   tube([242.55,.18,s*7.51],[244.83,3.23,s*7.51],.054,ivory);
   tube([244.83,.18,s*7.51],[242.55,3.23,s*7.51],.054,ivory);
   for(let j of [242.7,244.8])stop(j,s*7.52,.27,.25);
@@ -1524,35 +1597,266 @@ function hall(d,a=86,b=100,w=8.42){
  }
  if(d===3){end(98.67,-3,3,6);desk(97.83,0,2.13,.91)}
 }
-function wheel(x,y,z,r){
- cyl(x,0,z,.18,y,brass,10,.12,50);
- tube([x-.25,y,z],[x+.26,y,z],r*.23,brass,10,r*.23,50,2);
+function wheel(x,y,z,r,raised=0){
+ cyl(x,raised,z,.206,.082,brass,14,.188,50);
+ cyl(x,raised+.082,z,.153,y-raised-.082,brass,14,.115,50);
+ tube([x-.178,y,z],[x+.146,y,z],r*.218,brass,18,r*.218,50,2);
+ for(const j of signs){
+  tube([x+j*.046,y,z],[x+j*.079,y,z],.146,brass,18,.146,50,2);
+  tube([x+j*.136,y,z],[x+j*.161,y,z],.078,walnut,12,.07,2,2)
+ }
  hoop([x,y,z],[0,r,0],[0,0,r],.045,walnut,32);
  hoop([x+.032,y,z],[0,r*.947,0],[0,0,r*.947],.012,brass,32);
- for(let j=0;j<10;j++){let t=T*j/10; tube([x,y,z],[x,y+r*1.24*C(t),z+r*1.24*S(t)],.026,oak,6,.035,2,1)}stop(x,z,.37,1.2*r)
+ for(let j=0;j<10;j++){let t=T*j/10;
+  const P=f=>[x,y+r*f*C(t),z+r*f*S(t)];
+  tube(P(.13),P(.96),.029,oak,7,.021,2);
+  tube(P(.853),P(.903),.035,brass,7,.032,50);
+  tube(P(1.02),P(1.147),.026,walnut,7,.037,2);
+  tube(P(1.147),P(1.238),.037,walnut,7,.023,2,1)}if(!raised)stop(x,z,.37,1.2*r)
+}
+// The steel wings are open to the sky. Distances are local approximations
+// from the bridge plan, with a 27 ft centre screen. Positive Z is port.
+const helm={face:57.99,half:4.115,cab:59.48,aft:61.35,inboard:11.44,outboard:13.72,
+ windows:9,houseWindows:5,orders:[-3.68,-1.62,1.3,2.52,3.68]};
+function safeBeam(d,x){
+ if(d!==0)return widthAt(d,x);
+ const b=helm;
+ if(x<b.cab)return b.half+(b.inboard-b.half)*clamp((x-b.face)/(b.cab-b.face),0,1);
+ return x<=b.aft?b.outboard:widthAt(d,x)
+}
+function guardPlate(x,z,X,Z,h=1.09){
+ guards.push({deck:D,x,z,X,Z,b:0,h,solid:true});
+}
+function screen(x,a,b,count,top,timber=false){
+ const step=(b-a)/count,wood=0x875024;
+ const mid=(a+b)*.5;
+ box(x,0,mid,.142,1.074,b-a,ivory);
+ stop(x,mid,.14,b-a,true);
+ box(x,1.054,mid,.224,.082,b-a+.05,timber?wood:white,timber?2:0);
+ box(x,2.285,mid,.143,top-2.285,b-a,ivory);
+ for(let i=0;i<=count;i++){
+  const z=a+step*i;
+  box(x,1.12,z,.142,1.17,.085,white);
+  if(i===count)continue;
+  const u=z+step*.5;
+  for(let k of [-1,1])box(x-.012,1.144,u+k*(step/2-.055),.098,1.123,.028,wood,2);
+  for(let y of [1.124,2.245])box(x,y,u,.107,.041,step-.088,wood,2);
+  // Glass is an exterior reflection proxy. Walk mode sees the actual bow.
+  group(0,2);panel(x,z+.047,x,z+step-.047,1.14,1.13,0x243b4d,48);group(0);
+  if(timber){
+   box(x+.084,.18,u,.047,.81,step-.072,0x814828,2);
+   box(x+.113,.236,u,.021,.699,step-.148,0x623a21,2);
+   for(let j of [-1,1])box(x+.129,.924,u+.26*j,.028,.05,.106,brass,50)
+  }
+ }
+}
+function bridgeBell(){
+ const x=helm.face-.321;
+ tube([x,2.762,0],[x+.34,2.762,0],.025,brass,8,.025,50);
+ tube([x,2.693,0],[x+.29,2.465,0],.016,brass,6,.016,50);
+ cyl(x,2.594,0,.026,.173,brass,10,.025,50);
+ for(let [y,r,h,k] of [[2.334,.156,.036,.16],[2.37,.157,.066,.103],[2.436,.103,.119,.083],[2.555,.083,.045,.031]])
+  cyl(x,y,0,r,h,0xd39844,18,k,50);
+ ball(x,2.339,0,.041,walnut,0,.054,.041,7);
+ tube([x,2.326,0],[x+.028,2.172,0],.009,0xc3ac80,5)
+}
+function bridgeWing(s){
+ const b=helm,F=b.cab,A=b.aft,I=b.inboard,O=b.outboard;
+ const m=(F+A)/2,z=(I+O)*.5*s,top=2.57;
+ const side=s>0?'paapuuri':'tyyrpuuri';
+ room(b.face,A,Math.min(s*b.half,s*O),Math.max(s*b.half,s*O),'Siltasiipi · '+side);
+ room(F,A,Math.min(s*I,s*O),Math.max(s*I,s*O),'Tähystyshytti · '+side);
+ // The sweep is backed by a line of steel knees, with a bare curved
+ // transition to the shelter. The teak cap ends before that curve.
+ const from=[b.face,b.half*s],to=[F,I*s],point=(t,y)=>[mix(from[0],F,t),y,mix(from[1],I*s,t)];
+ guardPlate(...from,...to);
+ const H=t=>1.115+1.414*(1-Math.sqrt(Math.max(0,1-Math.pow(clamp((t-.815)/.185,0,1),2))));
+ for(let i=0;i<20;i++){
+  const t=i/20,u=(i+1)/20,a=point(t,0),d=point(u,0);
+  q(a,d,point(u,H(u)),point(t,H(t)),ivory,0,1,1,unit([-1,0,s*.203]));
+  tube(point(t,H(t)),point(u,H(u)),.039,i<16?oak:white,6,.039,i<16?56:0);
+  if(i%3===0){
+   const [x,,v]=a;
+   box(x+.043,0,v,.081,H(t),.069,white);
+   tube([x+.051,.667,v],[x+.294,.012,v],.027,ivory,5);
+   box(x-.012,.048,v,.03,H(t)-.132,.033,ivory)
+  }
+ }
+ // The cab floor projects beyond the A deck line, unlike Olympic in 1911.
+ const w1=widthAt(0,F),w2=widthAt(0,A);
+ q([F,0,s*w1],[A,0,s*w2],[A,0,s*O],[F,0,s*O],white,1,.42,.49,[0,1,0]);
+ box(m,-.151,s*(O+w1)*.5,A-F,.146,O-w1+.072,white);
+ // Weatherproof the shelf outside the sloping steel screen above A deck.
+ q([BX,.012,s*b.half],[F,.012,s*I],[F,.012,s*w1],[BX,.012,s*widthAt(0,BX)],0xc9c5b8,0,1,1,[0,1,0]);
+ tube([BX,.027,s*widthAt(0,BX)],[BX,.027,s*b.half],.034,white,6);
+ for(const x of [F+.127,A-.126]){
+  tube([x,-.115,s*(O-.108)],[x,-.695,s*(widthAt(0,x)-.038)],.053,ivory,5)
+ }
+ for(let x of [F,A]){
+  guardPlate(x,s*I,x,s*O);
+  // A single large lookout window on each end face.
+  box(x,.004,z,.127,1.102,O-I,ivory);
+  box(x,2.195,z,.128,top-2.195,O-I,ivory);
+  const c=s*(I+1.175);
+  for(let k of [-1,1]){
+   const edge=k<0?I:O,shoulder=1.175+.512*k+I;
+   box(x,1.089,s*(edge+shoulder)*.5,.127,1.116,Math.abs(shoulder-edge),white);
+   box(x,1.085,c+k*.501,.157,1.125,.056,ivory)
+  }
+  for(let y of [1.078,2.176])box(x,y,c,.207,.066,1.061,white);
+  group(0,2);panel(x,c-.509,x,c+.509,1.104,1.104,glass,48);group(0);
+  stop(x,z,.136,O-I,true);
+ }
+ guardPlate(F,s*O,A,s*O);
+ guardPlate(A,s*O,A,s*w2);
+ box(m,0,s*O,A-F,1.114,.131,white);
+ box(m,2.192,s*O,A-F,top-2.19,.13,white);
+ for(let k of signs)box(m+.741*k,1.095,s*O,.362,1.106,.13,ivory);
+ box(m,1.084,s*O,1.19,.075,.19,ivory);
+ group(0,2);panel(m-.563,s*O,m+.563,s*O,1.12,1.075,glass,48);group(0);
+ box(m,top,z,A-F+.2,.129,O-I+.18,white);box(m,top+.128,z,A-F+.132,.028,O-I+.115,0xafaba2);
+ for(let x of [F+.064,A-.071])box(x,0,s*I,.115,top,.111,ivory);
+ box(m,2.26,s*I,A-F,.315,.115,white);
+ // Recessed red (port) and green (starboard) running lights and their shields.
+ const color=s>0?0xbb2019:0x087644;
+ box(F+.336,.304,(O+.046)*s,.791,.569,.148,iron);
+ box(F-.087,.305,(O-.273)*s,.142,.578,.677,iron);
+ cyl(F-.133,.346,(O+.076)*s,.152,.429,color,16,.152);
+ for(let y of [.342,.491,.638,.778])cyl(F-.133,y,(O+.076)*s,.163,.025,iron,14);
+ // White pedestal, brass-capped Morse lamp, access hatch and signal boxes.
+ for(const [y,r,h,k,c] of [[2.701,.257,.081,.19,white],[2.782,.137,.256,.106,ivory],[3.038,.184,.073,.193,steel],[3.111,.16,.28,.16,light],[3.391,.195,.054,.19,iron],[3.445,.171,.09,.062,brass]])
+  cyl(m,y,z,r,h,c,12,k,c===brass?50:0);
+ for(let k=0;k<6;k++)cyl(m+.16*C(k*T/6),3.11,z+.16*S(k*T/6),.012,.29,iron,4);
+ box(F+.073,.271,z,.04,.649,.702,0xb4afa7);
+ box(F+.099,.303,z,.036,.586,.635,ivory);
+ for(let k of [-1,1])box(F+.117,.527,z+.265*k,.021,.045,.067,brass,50);
+ for(let k of [-1,1]){
+  const v=z+.69;
+  tube([F+.064,1.61+k*.087,v],[F+.156,1.61+k*.087,v],.045,brass,8,.047,50,1)
+ }
+ box(F+.181,.545,(I-.47)*s,.341,.451,.721,oak,2);
+ box(F+.184,.996,(I-.47)*s,.369,.05,.748,walnut,2);
+ // Guard the gap behind the raised wing. Leave a passage to the boats.
+ for(let [a,c] of [[8.46,8.925],[10.124,I]]){
+  box(A,0,s*(a+c)/2,.095,1.08,c-a,white);
+  box(A,1.062,s*(a+c)/2,.137,.069,c-a,oak,2);
+  stop(A,s*(a+c)/2,.095,c-a,true)
+ }
+}
+function orderTelegraph(x,z,y=0){
+ for(const [r,h,k,R] of [[.207,.065,0,.207],[.187,.091,.065,.123],[.107,.822,.156,.085],[.137,.105,.953,.147]]){
+  cyl(x,y+k,z,r,h,brass,12,R,50)
+ }
+ tube([x-.119,y+1.275,z],[x+.119,y+1.275,z],.277,brass,20,.277,50,2);
+ for(let j of signs){
+  const u=x+j*.124;
+  panel(u,z+j*.268,u,z-j*.268,y+1.007,.536,white,34);
+  tube([u+.01*j,y+1.275,z],[u+.013*j,y+1.462,z+.099],.014,iron,5);
+  tube([x+.066*j,y+1.37,z],[x+.066*j,y+1.572,z+.114],.021,brass,6,.016,50);
+  tube([x+.066*j,y+1.556,z+.108],[x+.066*j,y+1.705,z+.179],.032,walnut,7,.037,2,2);
+ }
+ if(!y)stop(x,z,.349,.525)
+}
+function binnacle(x,y=0){
+ for(const [h,r,H,R,c] of [[0,.277,.073,.271,brass],[.073,.241,.88,.224,0x764624],[.95,.256,.048,.253,brass],[1,.259,.188,.243,brass]]){
+  cyl(x,y+h,0,r,H,c,16,R,c===brass?50:2)
+ }
+ ball(x,y+1.18,0,.246,brass,50,.199,.246,14);
+ tube([x+.178,y+1.187,0],[x+.235,y+1.234,0],.161,iron,18,.166,0,1);
+ tube([x+.236,y+1.235,0],[x+.241,y+1.24,0],.136,0xe6d6a5,18,.136,0,1);
+ for(let k of signs){
+  tube([x,1.008+y,0],[x,1.059+y,.461*k],.036,brass,7,.032,50);
+  ball(x,y+1.092,.418*k,.098,k>0?0xa33027:0x234f4c,0,.1,.098,10)
+ }
+ if(!y)stop(x,0,.557,.717)
 }
 function bridge(){
- group(0,3);end(62,-12.1,12.1,11,[-10.19,0,10.19],1.63);
- for(let s of signs){side(s*12.23,BX,62,11,[],1,1.1);rail(62,12.23*s,62,13*s);side(s*8.46,62,86,11,[64,80.6,84.63]);
- for(let x=58.02;x<62;x+=1.34)box(x,1.09,s*12.24,.104,1.98,.119,white)}
- let x=58.22;box(x,.015,0,.225,1.063,24.5,ivory);stop(x,0,.24,24.5,true);
- box(x,1.06,0,.33,.083,24.64,oak,2);box(x,2.442,0,.25,.6,24.59,ivory);
- for(let z=-12.2;z<12.29;z+=1.22){box(x,1.1,z,.124,1.4,.109,oak,2);if(z<12){group(0,2);panel(x,z,x,z+1.22,1.12,1.32,glass,48);group(0,3)}}
- box(60.05,3,0,4.38,.183,24.83,ivory);box(74,3,0,24.03,.168,17.1,ivory);
- group(0,1);room(BX,62,-14,14,'Komentosilta');
- wheel(60.61,1.109,0,.57);wheel(64.13,1.112,0,.54);
- for(let x of [59.33,63.14]){cyl(x,0,0,.255,1.14,oak,10,.235,2);ball(x,1.154,0,.308,brass,50);cyl(x,1.32,0,.225,.029,0xfef1c4);stop(x,0,.59,.56)}
+ const b=helm,X=b.face,W=b.half,A=b.aft;
+ group(0);
+ guardPlate(X,-W,X,W);
+ screen(X,-W,W,b.windows,2.536,true);
+ box((X+A)/2,2.534,0,A-X+.436,.165,2*W+.38,ivory);
+ box((X+A)/2,2.697,0,A-X+.367,.039,2*W+.31,0xb6aea0);
+ box(X-.212,2.632,0,.061,.107,2*W+.412,white);
+ bridgeBell();
+ room(BX,A,-W,W,'Komentosilta');
  for(let s of signs){
- for(let z of [2.77*s,3.62*s,9.24*s]){
- let x=59.16;for(let [r,h,y] of [[.201,.11,0],[.103,.96,.08],[.137,.14,.95]])cyl(x,y,z,r,h,brass,12,r,50);
- tube([x-.111,1.25,z],[x+.111,1.25,z],.287,brass,24,.287,50,2);
- panel(x+.115,z+.244,x+.115,z-.244,1.012,.476,white,34);
- for(let j of signs){tube([x+.156*j,1.25,z],[x+.156*j,1.584,z+.141],.032,brass,6);ball(x+.156*j,1.584,z+.142,.058,walnut)}
- stop(x,z,.28,.51)}
- side(3.2*s,62,67,6,[64]);end(67,s<0?-8.46:3.22,s<0?-3.22:8.46,6,[s*5.89]);lamp(63,s*5.2);
- for(let x of [69.26,73.43]){if(s<0)continue;for(let j of signs){bed(x,-7.42*j);desk(x+.09,-4.65*j);end(x+1.85,j<0?-8.42:3.1,j<0?-3.1:8.42,5,[j*5.89])}}
+  bridgeWing(s);
+  // A return window, then an open side leading onto the wing.
+  box(X+.644,0,s*W,1.285,1.09,.135,ivory);stop(X+.644,s*W,1.285,.135,true);
+  box(X+.644,1.068,s*W,1.319,.075,.195,oak,2);
+  box(X+.644,2.282,s*W,1.306,.256,.139,ivory);
+  group(0,2);panel(X,s*W,X+1.28,s*W,1.115,1.174,glass,48);group(0);
+  for(let x of [X+.033,X+1.245,A-.049])box(x,0,s*W,.102,2.536,.142,white);
+  box(X+1.712,2.297,s*W,3.272,.24,.14,white);
+  // Teak chart table and the wing roof braces.
+  box(X+.715,.892,s*(W-.19),.919,.077,.401,oak,2);
+  tube([X+1.244,1.969,s*W],[X+1.76,2.436,s*W],.041,ivory,6);
+  end(A,s<0?-8.46:2.52,s<0?-2.52:8.46,11,[s*5.82],1.22,2.75);
+  // Door opened back against the bulkhead, clear of the walking line.
+  box(A-.176,.05,s*7.098,.089,2.034,1.134,0x975836,2);
+  panel(A-.229,6.557*s,A-.229,7.636*s,.129,1.896,white,6);
+  panel(A-.235,6.663*s,A-.235,7.526*s,1.107,.826,0x35485a,48);
+  box(A-.253,.912,s*7.503,.065,.044,.141,brass,50);
+  group(0,2);box(A+.12,0,s*5.82,.036,2.21,1.22,0x1e2d38);group(0);
+  side(s*8.46,A,86,11,[64,80.6,84.63]);
  }
- end(67,-3.2,3.2,6);box(72.19,0,0,9.91,3,6.21,white,15);stop(72.19,0,9.91,6.21,true);
+ for(let x=X+.43;x<A;x+=.661)box(x,2.416,0,.076,.13,2*W,ivory);
+ box((A+86)/2,2.751,0,86-A+.128,.215,17.119,ivory);
+ box((A+86)/2,2.955,0,86-A+.04,.221,17.04,0xc3b9a5);
+ // Ventilation trunks, skylight coamings and the first casing break up the
+ // roof silhouette. Keep them clear of the two stowed collapsibles.
+ box(72.68,3.167,0,9.238,.614,7.079,ivory);
+ box(72.68,3.77,0,9.354,.105,7.228,0xb6b0a1);
+ for(let s of signs){
+  vent(68.86,3.858*s,.403,3.178,-1);
+  vent(76.53,4.114*s,.462,3.178,1);
+  box(64.276,3.166,2.18*s,3.162,.237,1.41,ivory);
+  box(64.276,3.4,2.18*s,3.24,.088,1.524,0xac9f87);
+  for(let i=0;i<4;i++)box(63.125+.77*i,3.488,2.18*s,.667,.037,1.301,glass,48)
+ }
+ box(A+.115,2.514,0,.287,.296,2*W+.13,ivory);
+ // The wheelhouse is a separate, flat-fronted enclosure with no centre door.
+ room(A,65.4,-2.52,2.52,'Ruorihuone');
+ screen(A,-2.52,2.52,b.houseWindows,2.758,true);
+ group(0,1);
+ for(let z of b.orders)orderTelegraph(X+.804,z);
+ wheel(59.936,1.109,0,.5715);binnacle(58.867);
+ // Instrument block and two pressure-gauge faces at the forward starboard mullion.
+ box(X+.129,1.04,-.456,.117,1.117,.171,0x714021,2);
+ for(let [y,r] of [[1.479,.091],[1.745,.106],[2.028,.138]]){
+  tube([X+.154,y,-.456],[X+.241,y,-.456],r,brass,14,r,50,2);
+  tube([X+.242,y,-.456],[X+.254,y,-.456],r*.842,0xffedc4,14,r*.842,0,1);
+  tube([X+.259,y,-.456],[X+.259,y+r*.54,-.456+r*.413],.009,iron,5)
+ }
+ box(X+.194,1.126,-.456,.133,.195,.382,brass,50);
+ box(X+.263,1.143,-.456,.024,.158,.352,iron);
+ for(let n=0;n<12;n++)box(X+.277,1.183,-.612+.028*n,.012,.089,.009,ivory);
+ for(let s of signs){
+  box(X+.693,.941,s*3.93,.621,.014,.235,0xf5dfb9);
+  for(let u of [.578,.681,.749])box(X+u,.955,s*3.907,.004,.002,.121,steel)
+ }
+ wheel(63.163,1.112,0,.5334);binnacle(62.23);
+ for(let s of signs){
+  const z=s*2.52;
+  box(A+.662,0,z,1.324,1.12,.124,ivory);stop(A+.662,z,1.324,.124,true);
+  box(A+.662,2.164,z,1.324,.598,.124,ivory);
+  for(let x of [A+.037,A+1.28])box(x,1.08,z,.127,1.12,.139,oak,2);
+  side(z,A+1.32,67,6,[63.427],1.31,2.75);
+  end(67,s<0?-8.46:2.52,s<0?-2.52:8.46,6,[s*5.89]);lamp(63,s*5.2);
+  box(61.68,0,s*1.713,.51,.881,1.342,oak,2);stop(61.68,s*1.713,.51,1.342);
+  for(let j=0;j<=5;j++)box(61.944,.127+j*.139,s*1.713,.021,.022,1.346,walnut,2);
+  for(let j of signs)box(61.944,.413,s*1.713+j*.297,.023,.8,.027,walnut,2);
+  for(let x of [69.26,73.43]){if(s<0)continue;for(let j of signs){bed(x,-7.42*j);desk(x+.09,-4.65*j);end(x+1.85,j<0?-8.42:3.1,j<0?-3.1:8.42,5,[j*5.89])}}
+ }
+ end(65.4,-2.52,2.52,6,[],1,2.76);
+ for(let s of signs){
+  box(65.292,.972,s*1.22,.16,.734,.399,walnut,2);
+  for(let y of [1.19,1.457])tube([65.18,y,s*1.22],[65.219,y,s*1.22],.093,brass,12,.091,50,2);
+  box(65.132,1.132,s*1.404,.06,.37,.056,iron)
+ }
+ box(65.037,.861,0,.677,.081,1.712,oak,2);stop(65.037,0,.677,1.712);
+ end(67,-2.52,2.52,6);box(72.19,0,0,9.91,3,6.21,white,15);stop(72.19,0,9.91,6.21,true);
  end(77.29,-8.4,8.4,5,[-5.74,5.74]);end(84,-8.4,8.4,6,[0]);end(86,-8.4,8.4,6,[0]);
  room(77.29,84,-3.1,3.11,'Radiohuone');for(let s of signs)side(s*3.1,77.29,84,6,[80.61]);
  desk(81.61,.14,3.5,1.21);seat(80.21,-.57,pi,0x7d4526,false);
@@ -2040,7 +2344,31 @@ function suites(){
  }}
 function deckBC(d){
  group(d,1);
- let w=12,first=d===2;end(60,-12,12,5,[-5.12,5.12]);
+ let w=12,first=d===2;
+ // Keep the forward facade when the cabin interiors are culled in orbit.
+ group(d,0);end(60,-12,12,first?11:5,[-5.12,5.12]);
+ if(first){
+  const high=Y[1]-Y[2]-.098;
+  box(58.047,high-.146,0,.235,.159,19.722,white);
+  for(let z of [-8.52,-5.75,-2.88,0,2.88,5.75,8.52]){
+   cyl(58.047,0,z,.071,high,ivory,8);
+   cyl(58.047,.015,z,.122,.153,white,8,.097);
+   cyl(58.047,high-.372,z,.086,.221,white,8,.137);
+   for(let j of signs)tube([58.047,high-.496,z],[58.047,high-.106,z+.451*j],.041,ivory,5);
+   stop(58.047,z,.189,.189)
+  }
+  for(let sign of signs){
+   let z=sign*5.12;
+   group(2,2);
+   box(60.022,0,z,.065,2.159,1.479,0x263336);
+   group(2);
+   for(let x of [54.33,55.98,57.56]){
+     const v=sign*(beam(x)-.096);
+     tube([x,.061,v],[x+.25,.38,v-sign*.051],.04,ivory,6)
+   }
+  }
+ }
+ group(d,1);
  cabins(60,86,w);end(86,-13.5,13.5,6,[-5.25,5.25]);hall(d,86,100,12.9);
  end(100,-13.4,13.4,6,first?[-2.8,2.8]:[-5.27,5.27]);
  if(first){suites();end(118,-13,13,5,[-3.14,3.14,-5.23,5.23]);cabins(118,155,13)}else cabins(100,155,13);
@@ -2398,7 +2726,7 @@ function pin(d,x,z,ang,up,name,note){
  pins.push({d,x,z,ang,up,name,note})
 }
 pin(0,100.95,10.48,2,7,'Venekansi','Kävelyreitti veneiden vierellä')
-pin(0,61.55,1.74,227,-10,'Komentosilta','Ruori ja konekäskynvälittimet')
+pin(0,60.89,1.31,211,-7,'Komentosilta','Ruori, avoimet siivet ja tähystyshytit')
 pin(0,80.14,1.94,-36,-8,'Radiohuone','Langaton lennätin')
 pin(0,97.98,2.01,197,10,'Portaikon ylätasanne','Takorauta, messinki ja lasikupoli')
 pin(0,101.27,-6.84,0,-5,'Voimistelusali','Kuntopyörät ja soutulaitteet')
@@ -2437,7 +2765,7 @@ pin(8,60.09,0,0,13,'Kattilahuone 6','Keulanpuoleinen kattilahuone')
 pin(8,146.83,-7.76,51,13,'Kattilahuone 1','Konehuoneen edessä')
 pin(8,157.83,0,19,17,'Höyrykonehuone','Kaksi nelisylinteristä höyrykonetta')
 function blocked(d,x,z){
- if(!bounds(d,x)||Math.abs(z)>widthAt(d,x)-.305)return true;
+ if(!bounds(d,x)||Math.abs(z)>safeBeam(d,x)-.305)return true;
  if(d===3&&(x<fore+.19||x>259.68))return true;
  if(d===6&&x>44.52&&x<54.3&&Math.abs(z)<3.31)return true;
  const r=.206;
@@ -2485,7 +2813,7 @@ function label(p){
 
 
 
-let panX=0,panY=0;
+let panX=0,panY=0,bridgeView=false;
 let walking=false,player=startAt(pins[0]),yaw=0,pitch=.08,zoom=1,angle=1,elev=.19,dusk=false,selected=0;
 let grainMap,domeShadow,plateMap,depthScene;
 let res=1,dirty=1,lastW=0,lastH=0,scene,sky,finish,beauty,shadow,model,mirror,atlas,randMap,ambient,lightVolume,shadowSize;
@@ -2495,6 +2823,12 @@ function camera(aspect){
  if(walking){
  let {x,y,z}=player;eye=[x,y+1.623+sheer(x),z];f=[C(dir)*C(pitch),S(pitch),S(dir)*C(pitch)];
  F=Math.tan(.5*clamp(1.695-.34*aspect,1.077,1.57));clip=.077
+ }else if(bridgeView){
+  const off=Math.max(0,1-1/zoom);
+  panX=clamp(panX,-off,off);panY=clamp(panY,-off,off);
+  f=[S(dir)*C(elev),-S(elev),-C(dir)*C(elev)];
+  eye=add([59.74,18.65,0],f,-34.8);
+  F=Math.max(.269,.493/aspect)/zoom;clip=.12;
  }else{
  let d=aspect<.84?198:253,m=L/2;
  for(let i=0;i<10;i++)m=L*.5-m*(L-m)*S(dir)*C(elev)/d;
@@ -2861,7 +3195,13 @@ void main(){
  vec3 rev=reflect(-view,n);
  float fres=.042+.958*pow(1.-clamp(ndv,0.,1.),5.);
  float spec=pow(max(0.,dot(sun,rev)),m==50?53.:27.)*sh;
- if(m==48){al=mix(al,skyColor(rev),.32+.59*fres);sunLit=vec3(.842);}
+ if(m==48){
+  float pane=smoothstep(-.075,.228,rev.y);
+  vec3 reflected=mix(vec3(.064,.142,.198),skyColor(rev),.12+.78*pane);
+  al=mix(al,reflected,.38+.57*fres);
+  al*=.846+.154*smoothstep(.0,.109,min(min(tc.x,1.-tc.x),min(tc.y,1.-tc.y)));
+  sunLit=vec3(.842);
+ }
  if(m==51){
   float glow=pow(max(.0,1.-length(P.xz-vec2(92.1,0.))*.241),.8);
   al=mix(vec3(.776,.887,.977),vec3(1.18,1.121,.949),glow+.092*rough+.11*ndv);
@@ -3410,7 +3750,7 @@ function positionText(){
  if($('level').textContent!==d.toUpperCase())$('level').textContent=d.toUpperCase()
 }
 function mode(on){
- walking=on;dirty=1;resetInput();
+ bridgeView=false;walking=on;dirty=1;resetInput();
  pressed('walk',on);pressed('orbit',!on);
  document.body.classList.toggle('walking',on);$('loc').hidden=!on;
  if(!on){let portrait=innerWidth<innerHeight;angle=portrait?1.049:.613;elev=portrait?.153:.081;zoom=1;panX=panY=0}
@@ -3420,6 +3760,11 @@ function go(k){
  let v=pins[k];visit=k;player=startAt(v);yaw=v.ang*pi/180;pitch=v.up*pi/180;selected=v.d;
  if(atlasDialog.open)atlasDialog.close();mode(true)
 }
+function focusBridge(){
+ if(atlasDialog.open)atlasDialog.close();
+ mode(false);bridgeView=true;angle=1.012;elev=.135;dirty=1;
+ hint('Komentosilta · pyöritä vetämällä · Ulkokuva palauttaa laivan')
+}
 function mapDeck(d){
  selected=d;let a=$('tabs'),b=$('list');a.replaceChildren();b.replaceChildren();
  for(let i=0;i<9;i++){
@@ -3428,13 +3773,18 @@ function mapDeck(d){
  let ps=pins.filter(t=>t.d===d);b.scrollTop=0;
  ps.forEach((v,j)=>{
  let el=document.createElement('button');el.innerHTML='<b>'+(j+1)+'</b><span>'+v.name+'<em>'+v.note+'</em></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';el.onclick=()=>go(pins.indexOf(v));b.append(el)});
+ if(d===0){
+  const button=document.createElement('button');button.id='bridgeView';
+  button.innerHTML='<b>↗</b><span>Komentosilta ulkoa<em>Lähikuva keulan suunnasta</em></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+  button.onclick=focusBridge;b.insertBefore(button,b.children[2])
+ }
  let c=$('plan'),ctx=c.getContext('2d'),W=c.clientWidth,H=c.clientHeight;
  c.width=W*2;c.height=H*2;ctx.scale(2,2);
  let [l,r]=limits[d],sx=(W-32)/(r-l),sy=Math.min((H-32)/29,Math.max(1.33,sx)),X=x=>16+(x-l)*sx,Z=z=>H*.564-z*sy;
  ctx.fillStyle='#ffdf9e';ctx.font='bold 11px system-ui';ctx.fillText(decks[d].toUpperCase(),2,13);
  ctx.fillStyle='#adc4ce';ctx.textAlign='right';ctx.fillText('KEULA   ←',W-4,13);
  ctx.beginPath();
- for(let s of signs)for(let i=0;i<=150;i++){let x=mix(l,r,s<0?i/150:1-i/150);ctx.lineTo(X(x),Z(widthAt(d,x)*s))}
+ for(let s of signs)for(let i=0;i<=150;i++){let x=mix(l,r,s<0?i/150:1-i/150);ctx.lineTo(X(x),Z(safeBeam(d,x)*s))}
  ctx.closePath();ctx.fillStyle='#386174';ctx.fill();ctx.strokeStyle='#9bbaca';ctx.stroke();
  ctx.save();ctx.clip();for(let [x,u,z,v,w] of coll[d]){ctx.fillStyle=w?'#e7e0ca91':'#092a3c77';ctx.fillRect(X(x),Z(v),Math.max(.7,(u-x)*sx),Math.max(.74,(v-z)*sy))}
  ctx.beginPath();
@@ -3512,7 +3862,7 @@ function controls(){
  }
  else if(!walking&&zoom>1&&(e.shiftKey||e.buttons===2))changeZoom(1,p.x,p.y,e.clientX,e.clientY)
  else if(walking){yaw+=u*.0053;pitch=clamp(pitch-v*.0051,-1.47,1.47)}
- else{angle-=u*.0059;elev=clamp(elev+v*.004,.021,1.335)}
+ else{angle-=u*.0059;if(bridgeView)angle=clamp(angle,.07,pi-.07);elev=clamp(elev+v*.004,.021,1.335)}
  p.x=e.clientX;p.y=e.clientY};
  view.onlostpointercapture=view.onpointerup=view.onpointercancel=e=>{
  let p=points.get(e.pointerId);points.delete(e.pointerId);

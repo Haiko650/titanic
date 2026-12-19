@@ -112,7 +112,7 @@ public final class Tour extends Activity {
     }
     @Override public void onBackPressed() {
         tour.evaluateJavascript("(()=>{let d=document.querySelector('dialog[open]');"
-          + "if(d){d.close();return true}if(typeof walking!=='undefined'&&walking){mode(false);return true}return false})()",
+          + "if(d){d.close();return true}if(typeof walking!=='undefined'&&(walking||bridgeView)){mode(false);return true}return false})()",
           s -> { if (!"true".equals(s)) finish(); });
     }
     @Override public void onPause() { tour.onPause();super.onPause(); }

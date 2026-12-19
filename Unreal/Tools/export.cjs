@@ -48,7 +48,7 @@ function compile(low) {
     }
     flush();zone=5;
     skyQuad([-R,0,-R],[-R,0,R],[R,0,R],[R,0,-R],90);flush();
-    ;({packs,partCount,coll,rooms,pins,ramps,flights,holes,st,limits,Y,L,decks,guards,
+    ;({packs,partCount,coll,rooms,pins,ramps,flights,holes,st,limits,Y,L,decks,guards,helm,cranes,
        sources,sheer,paint,timberTexture,steelTexture,makeNoise,ambientMap,bakeLights,foot,moveBy,startAt,
        constants:[BX,EX,b1,b2,poop,fore]})
   `, {low, requestAnimationFrame:()=>0, document:{createElement:()=>createCanvas(1,1)}}, {timeout:90000});
@@ -151,6 +151,8 @@ const inline=(t,n,rows)=>'const '+t+' '+n+'[] = {\n'+rows.map(r=>'  {'+r.join(',
 let header='// Generated from the ship, do not edit. All route coordinates are metres.\n';
 header+='const double Length='+a.L+';\nconst double Heights[]={'+a.Y.join(',')+'};\n';
 header+='const double FwdBreak='+a.constants[2]+', AftBreak='+a.constants[3]+', Poop='+a.constants[4]+', Fore='+a.constants[5]+';\n';
+// Keep walking bounds tied to the same visible wing profile on both platforms.
+header+='const double FaceX='+a.helm.face+', FaceZ='+a.helm.half+', CabX='+a.helm.cab+', CabEnd='+a.helm.aft+', CabInner='+a.helm.inboard+', CabOuter='+a.helm.outboard+';\n';
 header+=inline('Pair','Limits',a.limits)+inline('Pair','Stations',a.st);
 header+=inline('Stop','Places',a.pins.map(p=>[p.d,p.x,p.z,p.ang,p.up,quote(p.name),quote(p.note)]));
 header+=inline('Room','Rooms',a.rooms.map(([d,x,X,z,Z,n])=>[d,x,X,z,Z,quote(n)]));
@@ -164,7 +166,7 @@ header+=inline('Chunk','Parts',chunks);
 save('ShipPlan.inl',header);
 save('Count.txt',String(chunks.length));
 save('Report.json',JSON.stringify({full,lite,dropped,lamps:a.sources.length,places:a.pins.length,
-  obstacles:at,guards:a.guards.length,chunks,stops:a.pins},null,1));
+  obstacles:at,guards:a.guards.length,bridge:a.helm,cranes:a.cranes,chunks,stops:a.pins},null,1));
 
 // Golden movement cases including every staircase and the new central newel.
 const paths=[];
@@ -190,6 +192,12 @@ for(const s of [-1,1]) {
  const r=a.flights.find(r=>r.centreRail);
  route(a.startAt({d:1,x:r.x1+.85,z:0}),[[-2,0]]);
  route(a.startAt({d:1,x:r.x1+.85,z:.78*s}),[[-2.36,0],[0,-s*1.56]]);
+}
+for(const s of [-1,1]){
+ const cab={d:0,x:60.63,z:s*12.58};
+ route(a.startAt({d:0,x:60.63,z:0}),[[0,12.58*s],[0,2*s],[0,-7.12*s],[2.79,0],[0,-4*s],[.69,0]]);
+ for(const dx of [-3,3])route(a.startAt(cab),[[dx,0]]);
+ for(let z=4.5;z<=11;z+=.25)route(a.startAt({d:0,x:60.47,z:s*z}),[[-3,0]]);
 }
 let seed=7281;
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);

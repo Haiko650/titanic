@@ -21,13 +21,18 @@ double Beam(double x) {
     }
     return .05;
 }
+double WalkingBeam(int d,double x) {
+    if(d==0&&x<CabX)
+        return FaceZ+(CabInner-FaceZ)*std::clamp((x-FaceX)/(CabX-FaceX),0.,1.);
+    if(d==0&&x<=CabEnd)return CabOuter;
+    return d<=1?std::min(13.92,Beam(x)+.16):Beam(x);
+}
 Position At(int i) {
     const auto& p=Places[std::clamp(i,0,PlaceCount-1)];
     return {p.deck,p.x,p.z,Heights[p.deck],0};
 }
 static bool Blocked(int d,double x,double z) {
-    const double b=Beam(x);
-    if(std::abs(z)>(d<=1?std::min(13.92,b+.16):b)-.305) return true;
+    if(std::abs(z)>WalkingBeam(d,x)-.305)return true;
     if(d==2) {
         if(!((x>1&&x<Fore)||(x>=FwdBreak&&x<=AftBreak)||(x>Poop&&x<Length-.7)))return true;
     } else if(x<=Limits[d].a||x>=Limits[d].b)return true;

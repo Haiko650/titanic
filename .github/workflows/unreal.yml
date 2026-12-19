@@ -1,0 +1,62 @@
+name: Prepare the Unreal Android project
+on:
+  push:
+    paths:
+      - index.html
+      - 'Unreal/**'
+      - '.github/workflows/unreal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate the source ship, rails and routes
+        run: node tests/routes.mjs
+      - name: Export both detail levels and compare the C++ tour with the web game
+        working-directory: Unreal
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm test
+      - name: Cross-compile the standalone movement and visibility tests for Android ARM64
+        working-directory: Unreal
+        run: |
+          set -euo pipefail
+          ndk="$ANDROID_HOME/ndk/27.2.12479018"
+          if ! test -d "$ndk"; then
+            sdkmanager --install 'ndk;27.2.12479018'
+          fi
+          bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$bin/aarch64-linux-android26-clang++" -std=c++20 -O2 -Wall -Wextra -Werror -fno-exceptions -fno-rtti \
+            -IBuildData -ISource/TitanicMobile/Public Source/TitanicMobile/Private/ShipCore.cpp Tests/core.cpp \
+            -static-libstdc++ -Wl,-z,max-page-size=16384 -o BuildData/test-arm64
+          "$bin/llvm-readelf" -h BuildData/test-arm64 | grep AArch64
+      - name: Compile the standalone HLSL expressions
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends glslang-tools
+          bash Unreal/Tests/shaders.sh
+      - name: Assemble UE inputs (no engine binaries or APK)
+        run: |
+          set -euo pipefail
+          mkdir -p prepared/Unreal/BuildData
+          git archive HEAD index.html Unreal | tar -x -C prepared
+          cp Unreal/BuildData/*.{mesh,bgra,inl,txt,json} prepared/Unreal/BuildData/
+          python3 prepared/Unreal/Tools/build.py --check
+          python3 prepared/Unreal/Tools/build.py --plan --prepared --ue /opt/UE_5.7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Titanic-UE57-prepared
+          path: prepared/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 6

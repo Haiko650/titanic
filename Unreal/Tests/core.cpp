@@ -1,0 +1,52 @@
+#include "ShipCore.h"
+#include <cassert>
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <algorithm>
+#include <iostream>
+
+using namespace Atlantic;
+int main(int argc,char** argv){
+    assert(argc==2);
+    std::ifstream input(argv[1]);
+    int start,deck,on,count=0;
+    double x,z,dx,dz,tx,tz,th;
+    Position p;
+    while(input>>start>>x>>z>>dx>>dz>>deck>>tx>>tz>>th>>on){
+        if(start>=0)p={start,x,z,Heights[start],0};
+        p=Walk(p,dx,dz);count++;
+        if(p.deck!=deck||std::hypot(tx-p.x,tz-p.z)>1e-5||std::abs(p.height-th)>1e-5||bool(p.flight)!=bool(on)){
+            std::cerr<<"route mismatch at "<<count<<" x = "<<p.x<<" z = "<<p.z<<" deck = "<<p.deck<<"\n";return 1;
+        }
+    }
+    assert(input.eof()&&count>=3289&&PlaceCount==39&&RoomCount>=270&&PartCount>500);
+    std::cout<<count<<" matching movements, "<<PlaceCount<<" stops, "<<RoomCount<<" rooms\n";
+    Quality governor;
+    for(int i=0;i<113;i++)governor.Sample(.05);
+    assert(governor.lean);
+    for(int i=0;i<405;i++)governor.Sample(1./30.);
+    assert(!governor.lean);
+    for(bool lean : {false,true}){
+        int sum=0,peak=0,calls=0;
+        for(int i=-1;i<PlaceCount;i++){
+            int t=0,b=0;
+            const auto eye=At(i);
+            Position spawn;assert(Floor(eye.x,eye.z,eye,spawn)&&!spawn.flight);
+            for(int j=0;j<PartCount;j++){
+                const auto& c=Parts[j];
+                const auto lod=Select(c,eye,i<0,lean,1.);
+                if(lod==Level::None)continue;
+                assert(!(c.zone==1&&i<0));
+                if(lod==Level::Light)assert(c.low>0&&c.low<c.high);
+                t+=(lod==Level::Light?c.low:c.high);
+                b+=c.opaque+c.masked;
+            }
+            assert(t>=1000);
+            sum+=t;peak=std::max(peak,t);calls=std::max(calls,b);
+            if(i<0||i==0||i==6)std::printf("  stop %d: %d triangles, %d sections\n",i,t,b);
+        }
+        std::printf("lean=%d: before frustum culling mean %d peak %d max sections %d\n",int(lean),sum/(PlaceCount+1),peak,calls);
+        assert(peak<480000&&calls<330);
+    }
+}

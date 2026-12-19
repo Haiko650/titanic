@@ -1,0 +1,14 @@
+{
+  "name": "titanic-1912-ship-baker",
+  "version": "0.7.0",
+  "private": true,
+  "description": "Build-time only. The Android app contains no JS runtime.",
+  "scripts": {
+    "export": "node Tools/export.cjs",
+    "test": "node Tools/export.cjs && node Tests/assets.cjs && bash Tests/check.sh"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

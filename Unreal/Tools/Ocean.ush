@@ -1,0 +1,33 @@
+// Only sky and sea reach this shader. No translucent layer or scene capture.
+float3 ray=-normalize(ToEye);
+float3 horizon=lerp(float3(.82,.89,.92),float3(.98,.57,.34),Dusk);
+float3 sky=lerp(horizon,lerp(float3(.105,.32,.55),float3(.039,.079,.173),Dusk),saturate(ray.z*2.7));
+float3 sun=normalize(lerp(float3(-.72,.47,.52),float3(-.72,.47,.13),Dusk));
+float t=Clock*.016;
+[branch] if(Economy>.5){
+    float3 simple=sky;
+    if(Tex2.y>=89.5){
+        float2 waterUV=Tex0.xy*float2(.21,.60)+float2(.25*t,-t);
+        float wave=Texture2DSample(NoiseTex,NoiseTexSampler,waterUV).r;
+        simple=lerp((float3(.036,.16,.20)+wave*.124)*(1.-Dusk*.5),horizon,
+                    .92*pow(1.-saturate(abs(ray.z)),10.));
+    }
+    return float4(pow(saturate(simple),2.2),1.);
+}
+if(Tex2.y<89.5){
+    float2 c=ray.xy/max(.105,ray.z)*.18;
+    float w=Texture2DSample(NoiseTex,NoiseTexSampler,c*.099+float2(.002*t,0.)).r;
+    w+=.32*Texture2DSample(NoiseTex,NoiseTexSampler,c*.297+float2(.004*t,0.)).r;
+    sky=lerp(sky,lerp(float3(.97,.98,.98),float3(.65,.36,.25),Dusk),.6*smoothstep(.68,1.19,w)*saturate(ray.z*4.));
+    sky+=float3(1.,.81,.53)*pow(saturate(dot(ray,sun)),340.);
+    return float4(pow(saturate(sky),2.2),1.);
+}
+float2 u=Tex0.xy*float2(.164,.47);
+float a=Texture2DSample(NoiseTex,NoiseTexSampler,u+float2(.25*t,-t)).r;
+float b=Texture2DSample(NoiseTex,NoiseTexSampler,u.yx*float2(2.6,4.2)+float2(t,.38*t)).r;
+float3 ref=reflect(ray,normalize(float3(.19*(a-.5),.24*(b-.5),1.)));
+float3 sea=lerp(float3(.032,.118,.165),float3(.115,.354,.414),a*.42+b*.31);
+sea*=1.-Dusk*.58;
+sea+=float3(.98,.74,.38)*pow(saturate(dot(ref,sun)),152.);
+sea=lerp(sea,horizon,pow(1.-saturate(abs(ray.z)),10.)*.92);
+return float4(pow(saturate(sea),2.2),1.);

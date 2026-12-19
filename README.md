@@ -15,6 +15,10 @@ Kävele Titanicin venekannelta ensimmäisen luokan pääportaikkoon, tutki hytte
 
 **Selain** · Pura ZIP ja avaa `Titanic-1912.html` Chromessa. Kaikki pelin tarvitsema sisältö on samassa tiedostossa. Repositorion [index.html](index.html) sisältää saman pelin. Tarvitset ajantasaisen selaimen ja WebGL 2 -tuen. Jos puhelimella näkyy pelkkää lähdekoodia, käytä ladattua tiedostoa tai APK-versiota.
 
+## Unreal Engine 5.7 · kehitysversio 0.7.0
+
+[Rinnakkainen Unreal-projekti ja esikatselukuvat](Unreal/README.md) sisältävät muunnetun laivamallin, kosketusohjauksen ja Androidin suorituskykyasetukset. Unreal-version käännös ja puhelintestaus ovat vielä tekemättä. Yllä olevat lataukset ovat edelleen version 0.6 julkaisuja.
+
 ## Uutta versiossa 0.6
 
 Valitse **Kansikartta → A → Pääportaikko**. Katso portaiden alapäästä kohti kelloa ja vaihda valaistusta aurinkopainikkeella. Nouse sitten kellon luokse. Kun liikut sivulle, näet veistosten syvyyden ja lakatun puun heijastusten liikkeen.
@@ -148,4 +152,3 @@ Otos sisältää ulkokuvan ja kunkin version omat 39 karttakohdetta. Myös kamer
 - [Ladattavien tiedostojen SHA-256-tarkisteet](lataus/SHA256SUMS.txt)
 
 Pelin ja Android-koontityökalujen lähdekoodi on [tallennettu GitHubiin](https://github.com/Haiko650/titanic/tree/ca6974950945d6ff3ca487480edd9a2522cba29c). Latauskansion paketit ovat tämän testiversion kopiot. Uudet käännökset löytyvät [Actions-sivulta](https://github.com/Haiko650/titanic/actions).
-

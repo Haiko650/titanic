@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081923">
+<title>RMS Titanic · Laivamallin 360° esikatselu</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--ink:#071c28;--gold:#ffda94;--edge:clamp(14px,3vw,34px);--left:max(var(--edge),env(safe-area-inset-left));--right:max(var(--edge),env(safe-area-inset-right));--top:max(16px,env(safe-area-inset-top));--bottom:max(15px,env(safe-area-inset-bottom))}
+body{margin:0;color:#fff9ed;background:var(--ink);font:15px system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+main,#view,#still,.shade{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#view{cursor:grab;touch-action:none;outline-offset:-3px}
+#view:active{cursor:grabbing}
+.shade{background:linear-gradient(#031019cf,transparent 30%,transparent 69%,#020e17b5);pointer-events:none}
+header{position:absolute;inset:var(--top) var(--right) auto var(--left);display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+header div{flex:1;min-width:0;text-shadow:0px 1px 5px #000b}
+strong{font-size:clamp(10px,1.3vw,12px);letter-spacing:.18em;color:var(--gold);font-weight:600}
+h1,h2{font:normal clamp(23px,3.8vw,40px)/1.03 Georgia,serif;margin:5px 0}
+#deck{font-size:13px;font-weight:500;letter-spacing:.02em}
+button{color:inherit;pointer-events:auto;font:inherit;cursor:pointer;background:#061b29ea;border:1px solid #ffe2af5e;display:flex;align-items:center;justify-content:center;min-height:46px;min-width:46px;border-radius:26px;padding:0 12px;gap:9px}
+button:active,button:hover{background:#183c51}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#lighting{padding:0 16px}
+nav{display:flex;position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);align-items:center;gap:7px;white-space:nowrap}
+#rooms{padding:0 20px;font-size:15px}
+#num{color:var(--gold);font-variant-numeric:tabular-nums;font-size:12px}
+#hint{position:absolute;bottom:calc(var(--bottom) + 60px);left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;text-align:center;padding:7px 14px;border-radius:15px;background:#021321bc;font-size:13px;pointer-events:none;transition:opacity .4s}
+#sheet{position:fixed;inset:0;background:#061b28f7;z-index:2;overflow:auto;padding:var(--top) var(--right) var(--bottom) var(--left);overscroll-behavior:contain}
+section{max-width:785px;margin:auto}
+#close{float:right}
+#tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:17px 0}
+#tiles button{position:relative;text-align:left;overflow:hidden;display:block;padding:0;height:clamp(104px,17vh,164px);min-height:90px;border-radius:9px;border-color:#487481}
+#tiles button[aria-current=true]{outline:2px solid var(--gold);outline-offset:1px}
+#tiles img{width:100%;height:100%;object-fit:cover}
+#tiles span{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#031825e8 51%);padding:27px 10px 10px;font:18px/1.1 Georgia,serif}
+#tiles small{display:block;color:var(--gold);font:500 11px system-ui,sans-serif;margin:0 0 4px;letter-spacing:.05em}
+p{font-size:13px;color:#c3d4d7;line-height:1.5;margin:5px 0 18px}
+[hidden]{display:none!important}
+@media(min-width:675px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:500px){h1,h2{font-size:23px;margin:2px 0}#tiles{margin:10px 0}#tiles button{height:clamp(90px,25vh,125px)}#deck{font-size:12px}}
+@media(max-width:415px){#lighting span{display:none}#lighting{padding:0}header strong{letter-spacing:.11em}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="view" aria-label="Käännä näkymää vetämällä tai nuolinäppäimillä" tabindex="0"></canvas>
+<img id="still" alt="Laivan näkymä" hidden>
+<div class="shade"></div>
+<header><div aria-live="polite">
+<strong>RMS TITANIC · 1912</strong>
+<h1 id="room">Pääportaikko</h1>
+<span id="deck">A-kansi · 360° esikatselu</span></div>
+<button id="lighting" aria-label="Vaihda iltaan">
+<svg viewBox="0 0 24 24"><path id="symbol" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg><span>Ilta</span></button>
+<button id="full" aria-label="Koko näyttö"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</header>
+<div id="hint" role="status">Katsele vetämällä · Lähennä nipistämällä</div>
+<nav aria-label="Vaihda tilaa">
+<button id="prev" aria-label="Edellinen tila"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<button id="rooms"><svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg>Tilat <span id="num">1 / 6</span></button>
+<button id="next" aria-label="Seuraava tila"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+</main>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="heading"><section>
+<button id="close" aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
+<strong>RMS TITANIC · 1912</strong><h2 id="heading">Valitse tila</h2>
+<div id="tiles"></div>
+<p>Nämä panoraamat on piirretty Unreal-projektia varten muunnetusta laivamallista erillisellä testiohjelmalla. Voit katsella ympärillesi kuudessa paikassa. Varsinainen kävely ja puhelimen suorituskykymittaus vaativat pelisovelluksen.</p>
+</section></div>
+<script id="data" type="application/json">__SHIP_VIEWS__</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s);
+const locations=JSON.parse($('data').textContent);
+$('data').remove();
+const canvas=$('view'), main=document.querySelector('main');
+let index=0,evening=false,yaw=0,pitch=0,zoom=1,req=0,frame=0,gl,program,texture,uniform;
+const pointers=new Map(),rad=Math.PI/180,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const moon=$('symbol').getAttribute('d');
+const sun="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0";
+function init(){
+  gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});
+  if(!gl)return false;
+  program=gl.createProgram();
+  function shader(type,src){
+    const sh=gl.createShader(type);
+    gl.shaderSource(sh,src);gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+    gl.attachShader(program,sh);gl.deleteShader(sh);
+  }
+  shader(gl.VERTEX_SHADER,`attribute vec2 p;
+    uniform mat3 basis;
+    varying highp vec3 ray;
+    void main(){gl_Position=vec4(p,0.,1.);ray=basis*vec3(p,1.);}`);
+  shader(gl.FRAGMENT_SHADER,`precision mediump float;
+    varying highp vec3 ray;
+    uniform samplerCube faces;
+    void main(){gl_FragColor=textureCube(faces,normalize(ray.yzx));}`);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('WebGL');
+  gl.useProgram(program);
+  uniform=gl.getUniformLocation(program,'basis');
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_CUBE_MAP,texture);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_CUBE_MAP,key,gl.CLAMP_TO_EDGE);
+  return true;
+}
+function paint(){
+  if(!gl||frame)return;
+  frame=requestAnimationFrame(()=>{
+    frame=0;if(!gl||gl.isContextLost())return;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    const d=Math.min(devicePixelRatio||1,Math.sqrt(1610000/(w*h)));
+    const W=Math.round(w*d),H=Math.round(h*d);
+    if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+    gl.viewport(0,0,W,H);
+    const x=Math.cos(yaw),y=Math.sin(yaw),z=Math.cos(pitch),v=Math.sin(pitch);
+    const ty=clamp(.65*Math.pow(H/W,.35),.59,1.05)/zoom,tx=ty*W/H;
+    gl.uniformMatrix3fv(uniform,false,[-y*tx,x*tx,0,-x*v*ty,-y*v*ty,z*ty,x*z,y*z,v]);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  });
+}
+function flat(){
+  gl=null;canvas.hidden=true;
+  const place=locations[index];
+  $('still').hidden=false;
+  $('still').src=place.faces[+evening][place.face];
+  $('hint').textContent='360° vaatii WebGL-tuen · Tiloja voi vaihtaa';
+  $('hint').style.opacity=1;
+}
+async function load(id,keep=false){
+  const n=++req;
+  index=(id+locations.length)%locations.length;
+  const place=locations[index];
+  if(!keep){yaw=place.yaw*rad;pitch=place.pitch*rad;zoom=1}
+  $('room').textContent=place.title;
+  $('num').textContent=(index+1)+' / '+locations.length;
+  $('deck').textContent=place.deck+' · 360° esikatselu';
+  $('lighting').querySelector('span').textContent=evening?'Päivä':'Ilta';
+  $('symbol').setAttribute('d',evening?sun:moon);
+  $('lighting').setAttribute('aria-label',evening?'Vaihda päivään':'Vaihda iltaan');
+  if(!gl)return flat();
+  try{
+    const frames=await Promise.all(place.faces[+evening].map(async src=>{
+      const img=new Image();img.src=src;await img.decode();return img;
+    }));
+    if(n!==req||!gl||gl.isContextLost())return;
+    const targets=[gl.TEXTURE_CUBE_MAP_POSITIVE_Z,gl.TEXTURE_CUBE_MAP_POSITIVE_X,
+      gl.TEXTURE_CUBE_MAP_NEGATIVE_Z,gl.TEXTURE_CUBE_MAP_NEGATIVE_X,
+      gl.TEXTURE_CUBE_MAP_POSITIVE_Y,gl.TEXTURE_CUBE_MAP_NEGATIVE_Y];
+    frames.forEach((img,i)=>gl.texImage2D(targets[i],0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img));
+    gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+    if(gl.getError()!==gl.NO_ERROR)throw Error('Cubemap');
+    paint();
+  }catch(e){if(n===req)flat()}
+}
+function toggle(open){
+  $('sheet').hidden=!open;main.inert=open;
+  if(open){
+    pointers.clear();
+    if(!$('tiles').children.length)locations.forEach((p,i)=>{
+      const b=document.createElement('button'),img=new Image(),label=document.createElement('span'),deck=document.createElement('small');
+      img.alt='';img.src=p.faces[0][p.face];
+      deck.textContent=p.deck;label.append(deck,p.title);b.append(img,label);
+      b.onclick=()=>{toggle(false);load(i)};
+      $('tiles').append(b);
+    });
+    [...$('tiles').children].forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
+    $('close').focus();
+  }else $('rooms').focus();
+}
+const dismiss=()=>{if(gl)$('hint').style.opacity=0};
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);dismiss();
+};
+canvas.onpointermove=e=>{
+  const last=pointers.get(e.pointerId);if(!last)return;
+  const point=[e.clientX,e.clientY];
+  if(pointers.size===1){
+    const speed=1.35/Math.min(canvas.clientWidth,canvas.clientHeight)/zoom;
+    yaw-=(point[0]-last[0])*speed;pitch=clamp(pitch+(point[1]-last[1])*speed,-1.56,1.56);
+  }else if(pointers.size===2){
+    const second=[...pointers].find(([key])=>key!==e.pointerId)[1];
+    const dist=p=>Math.max(3,Math.hypot(p[0]-second[0],p[1]-second[1]));
+    zoom=clamp(zoom*dist(point)/dist(last),.85,3.4);
+  }
+  pointers.set(e.pointerId,point);paint();
+};
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>pointers.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.85,3.4);paint()};
+canvas.ondblclick=()=>{zoom=zoom>1.3?1:1.9;paint()};
+$('lighting').onclick=()=>{evening=!evening;load(index,true)};
+$('next').onclick=()=>load(index+1);
+$('prev').onclick=()=>load(index-1);
+$('rooms').onclick=()=>toggle(true);
+$('close').onclick=()=>toggle(false);
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}};
+addEventListener('keydown',e=>{
+  if(!$('sheet').hidden){if(e.key==='Escape')toggle(false);return}
+  switch(e.key){
+    case 'ArrowRight':yaw+=.11/zoom;break;
+    case 'ArrowLeft':yaw-=.11/zoom;break;
+    case 'ArrowUp':pitch=Math.min(1.56,pitch+.11/zoom);break;
+    case 'ArrowDown':pitch=Math.max(-1.56,pitch-.11/zoom);break;
+    case 'PageDown':load(index+1);return;
+    case 'PageUp':load(index-1);return;
+    default:return;
+  }
+  e.preventDefault();paint();
+});
+addEventListener('resize',paint);addEventListener('pageshow',paint);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});
+canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
+canvas.addEventListener('webglcontextrestored',()=>{try{init();load(index,true)}catch{flat()}});
+try{init()}catch{gl=null}
+load(0);setTimeout(dismiss,4400);
+</script>
+</body></html>

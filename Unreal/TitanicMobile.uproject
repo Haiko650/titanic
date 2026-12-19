@@ -1,0 +1,11 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.7",
+    "Category": "Games",
+    "Description": "Titanic 1912 | Native mobile tour",
+    "Modules": [
+        {"Name":"TitanicMobile","Type":"Runtime","LoadingPhase":"Default"},
+        {"Name":"ShipBaker","Type":"Editor","LoadingPhase":"Default"}
+    ],
+    "TargetPlatforms": ["Android","Windows","Linux"]
+}

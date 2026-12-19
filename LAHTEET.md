@@ -54,3 +54,11 @@ C-kannen kahden hengen hytit pohjautuvat [The Shipbuilderin vuoden 1911 kuvaukse
 [The Shipbuilderin vuoden 1911 sähkölaitekuvaus](https://www.encyclopedia-titanica.org/the-electrical-equipment.html) erittelee kahdeksan lastinosturia. Kaksi suurta oli keulassa, neljä suurta perässä ja kaksi pienempää kävelykannen peräpäässä. Nostureiden ulottuvuutta ja korkeutta on sovitettu kuvauksessa annettuihin jalkamittoihin.
 
 Siipien kaarevuus ja korkeus, hyttien tarkat mitat, vahvikkeet, valaistus, puun sävyt, ikkunoiden asennot, pienten nosturien mitat ja puomien kääntökulmat ovat arvioita. Malli ei kuvaa tiettyä hetkeä Southamptonissa. Kulkuaukot on sovitettu myös pelin kävelyohjaukseen.
+
+## Komentosillan laitteet versiossa 0.6.2
+
+[Bob Readin tutkimus Titanicin komentosillan varusteista](https://titanic-cad-plans.website/wp-content/uploads/2024/11/The-Instruments-and-Equipment-of-Titanics-Navigating-Bridge.pdf) kuvaa ruorin ja ohjauskompassin suhdetta kuvissa 3–6. Kuvat 7–13 käsittelevät etuseinän mittareita ja kytkimiä. Kuvat 16–22 auttavat sijoittamaan pelastusrenkaat, suuntimalaitteet ja tähystyshyttien varusteet. Osa vertailukuvista on Olympicilta.
+
+Aiemman mallin kolmen pyöreän mittarin tilalla on nyt peräsinkulman osoitin, suuntakortin pidike sekä tulkinta vesitiiviiden ovien merkkitaulusta ja kytkimestä. Etenkin merkkitaulun tunnistus on lähteessä ehdotus. Myös sen ulkonäkö, merkkien määrä, mittaritaulujen asteikot, köysitykset, laatikoiden mitat ja sijoittelu ovat arvioita. Kompassin ja kortin länsilounainen suunta on havainnollistava. Pelissä laitteita voi tarkastella, mutta ne eivät ohjaa alusta.
+
+Molemmilla siivillä on suuntimalaite, valkoinen pelastusrengas tartuntaköysineen, köysiknaapi ja säilytyslaatikot. Tarkistuksessa käveltiin kummankin siiven reunaan sekä ruorihuoneeseen molemmista sivuovista.

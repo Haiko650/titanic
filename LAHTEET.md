@@ -62,3 +62,11 @@ Siipien kaarevuus ja korkeus, hyttien tarkat mitat, vahvikkeet, valaistus, puun 
 Aiemman mallin kolmen pyöreän mittarin tilalla on nyt peräsinkulman osoitin, suuntakortin pidike sekä tulkinta vesitiiviiden ovien merkkitaulusta ja kytkimestä. Etenkin merkkitaulun tunnistus on lähteessä ehdotus. Myös sen ulkonäkö, merkkien määrä, mittaritaulujen asteikot, köysitykset, laatikoiden mitat ja sijoittelu ovat arvioita. Kompassin ja kortin länsilounainen suunta on havainnollistava. Pelissä laitteita voi tarkastella, mutta ne eivät ohjaa alusta.
 
 Molemmilla siivillä on suuntimalaite, valkoinen pelastusrengas tartuntaköysineen, köysiknaapi ja säilytyslaatikot. Tarkistuksessa käveltiin kummankin siiven reunaan sekä ruorihuoneeseen molemmista sivuovista.
+
+## Radioasema versiossa 0.6.3
+
+- [Eric Wenaasin ja Parks Stephensonin tutkimus, AWA Review 25 (2012), erityisesti kuvat 4 ja 52](https://antiquewireless.org/wp-content/uploads/2012-AWA-Review-Vol-25_compressed.pdf#page=26) kuvaa venekannen kolmen tilan keskinäisen järjestyksen. Sähköttäjien työtila oli keskellä, äänekäs lähetinlaitteisto paapuurissa ja sähköttäjien hytti tyyrpuurissa. Laitteiden tunnistamisessa tutkijat käyttivät aikakauden valokuvaa ja hylyltä saatuja tietoja.
+- [Parks Stephenson, AWA Review 15 (2002)](https://www.antiquewireless.org/wp-content/uploads/2002-AWA-Review-Vol.-15.pdf#page=101) kertoo työtilan kuusiruutuisesta kattoikkunasta sekä lähettimen erottamisesta vastaanottimista. [Encyclopedia Titanican tekninen katsaus](https://www.encyclopedia-titanica.org/the-marconi-wireless-installation-in-rms-titanic.html) täydentää laitteiston kuvausta.
+- [Brad Paynen artikkeli Titanicin kutsutunnuksista](https://www.encyclopedia-titanica.org/titanics-call-letters-muc-mgy.html) selittää MGY-tunnuksen taustan. Kierroksen ohjelmallisesti tuotettu 650 hertsin esimerkki havainnollistaa morsetuksen rytmiä. Sävelkorkeus ja nopeus valittiin kuuntelua varten.
+
+Laivan päämitat rajaavat käytettävissä olevan tilan. Huoneiden tarkat mitat, oviaukot, kalusteet, seinäpinnat, mittarilukemat ja kellonajat ovat mallintajan tulkintoja. Kuuden lasiruudun valaistus on simuloitu. Johdotus ja laitteiden sisäosat on pelkistetty. Malli ja tekstuurit on tehty kierrosta varten ohjelmallisesti.

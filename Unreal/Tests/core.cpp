@@ -2,6 +2,8 @@
 #include <cassert>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <vector>
 #include <fstream>
 #include <algorithm>
 #include <iostream>
@@ -20,7 +22,7 @@ int main(int argc,char** argv){
             std::cerr<<"route mismatch at "<<count<<" x = "<<p.x<<" z = "<<p.z<<" deck = "<<p.deck<<"\n";return 1;
         }
     }
-    assert(input.eof()&&count>=3521&&PlaceCount==41&&RoomCount>=270&&PartCount>500);
+    assert(input.eof()&&count>=3698&&PlaceCount==43&&RoomCount>=270&&PartCount>500);
     std::cout<<count<<" matching movements, "<<PlaceCount<<" stops, "<<RoomCount<<" rooms\n";
     for(double side:{-1.,1.}){
         const Position wing=Walk({0,60.628,0,Heights[0],0},0,12.58*side);
@@ -31,6 +33,39 @@ int main(int argc,char** argv){
         const Position house=Walk(door,0,-4.27*side);
         assert(std::abs(house.z-1.55*side)<.001&&std::abs(house.x-63.42)<.001);
     }
+    assert(InWirelessOffice(At(2))&&!InWirelessOffice(At(1)));
+    const auto entrance=Walk(Walk({0,60.628,5.82,Heights[0],0},22.592,0),0,-5.82);
+    const auto office=Walk(entrance,-1.74,0);
+    assert(InWirelessOffice(office)&&std::abs(office.x-81.48)<.001);
+    for(const int id:{41,42}){
+        const auto dest=At(id);
+        const auto through=Walk(Walk(office,0,dest.z),dest.x-office.x,0);
+        assert(!InWirelessOffice(through)&&std::strcmp(Location(through),Places[id].name)==0);
+        assert(std::hypot(through.x-dest.x,through.z-dest.z)<.001);
+        assert(InWirelessOffice(Walk(Walk(through,office.x-through.x,0),0,-dest.z)));
+    }
+    assert(CallFrames()==84000);
+    int transitions=0,voiced=0;bool old=false;
+    for(int u=0;u<35;u++){
+        double peak=0.;
+        for(int j=0;j<2400;j++)peak=std::max(peak,std::abs(CallSample(2400*u+j)));
+        const bool active=peak>.1;
+        if(active&&!old)++transitions;
+        if(active)++voiced;
+        old=active;assert(peak<=.151);
+    }
+    assert(transitions==9&&voiced==23&&CallSample(84000)==0.);
+    for(const double width:{854.,960.,1190.})for(int d=0;d<9;d++){
+        std::vector<Pair> used;
+        for(int i=0;i<PlaceCount;i++)if(Places[i].deck==d){
+            auto p=MapMarker(i,width,used.data(),static_cast<int>(used.size()));
+            assert(p.a>=88.&&p.a<=width-88.&&p.b>=126.&&p.b<=170.);
+            for(const auto& other:used)
+                assert(std::abs(p.a-other.a)>=20.||std::abs(p.b-other.b)>=20.);
+            used.push_back(p);
+        }
+    }
+    std::cout<<"Wireless suite, 9 MGY pulses and non-overlapping deck markers verified\n";
     Quality governor;
     for(int i=0;i<113;i++)governor.Sample(.05);
     assert(governor.lean);

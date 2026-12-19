@@ -19,12 +19,24 @@ body{--top:max(20px,calc(var(--nt) + 5px));--edge:max(24px,calc(max(var(--nl),va
 dialog{inset:var(--nt) var(--nr) var(--nb) var(--nl);max-width:calc((100vw - var(--nl) - var(--nr)) * .98);max-height:calc((100dvh - var(--nt) - var(--nb)) * .92)}
 @media(max-width:620px){body{--top:max(15px,calc(var(--nt) + 5px));--edge:max(14px,calc(max(var(--nl),var(--nr)) + 5px));--bottom:max(15px,calc(var(--nb) + 5px))}#joy{left:max(18px,var(--edge))}}
 @media(max-height:500px) and (orientation:landscape){body{--top:max(12px,calc(var(--nt) + 3px));--bottom:max(10px,calc(var(--nb) + 4px));--edge:max(16px,calc(max(var(--nl),var(--nr)) + 5px))}dialog{max-height:calc((100dvh - var(--nt) - var(--nb)) * .96)}}
+#mgy{position:absolute;right:var(--edge);bottom:calc(var(--bottom) + 99px);gap:12px;padding:8px 17px;border-radius:26px;background:#0a2435ed;border:1px solid #e8c38799;color:var(--gold);box-shadow:0 3px 14px #0003}
+#mgy b{font-size:.87rem;font-weight:550;color:#fff4db}
+#mgy span{font:bold 1.05rem/1 Georgia,serif;text-align:center;min-width:24px}
+#mgy i{display:block;font:600 .85rem/1 system-ui;margin-top:3px}
+#mgy .keyed{color:#fff;text-shadow:0 0 8px #ffc051,0 0 12px #fb9d22}
+body.wireless #hint{visibility:hidden}
+@media(min-width:621px){#mgy{bottom:calc(var(--bottom) + 78px)}}
+@media(max-height:500px) and (orientation:landscape){#mgy{bottom:calc(var(--bottom) + 57px)}}
+@media(max-width:500px){#mgy{bottom:calc(var(--bottom) + 62px);gap:6px;padding:7px 10px}}
 </style></head>
 <body>
 <canvas id="view" aria-label="Titanicin vuorovaikutteinen kolmiulotteinen malli" tabindex="0"></canvas>
 <div id="shade"></div>
 <header><div class="brand"><svg class="flag" viewBox="0 0 64 48"><path d="M4 8C22 1 37 15 62 6L48 23l14 14C37 46 22 32 4 39Z" fill="#b02e30" stroke="#fddaa0" stroke-width="1.25"/><path fill="#fff5df" d="m26 11 2.5 8.5 9 .5-7 5 2.4 8.4-7.3-5.3-7.1 4.6 3-8-7-5.8 8.8.4Z"/></svg><div><h1>RMS TITANIC</h1><p>HUHTIKUU 1912</p></div></div>
 <div class="tools"><button id="light" title="Vaihda valaistusta" aria-label="Vaihda valaistusta"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4M20 20l-2.4-2.4M4 20l2.4-2.4M20 4l-2.4 2.4"/></svg></button><button id="audio" aria-pressed="false" title="Äänet" aria-label="Äänet"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="sound" d="M16.5 9.5l5 5m0-5-5 5"/></svg></button><button id="expand" title="Koko näyttö" aria-label="Koko näyttö"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg></button><button id="about" aria-label="Ohje ja lähteet" title="Ohje ja lähteet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 16.5v-6h-1.6M10 16.5h4M12 7h.01" stroke-width="2"/></svg></button></div></header>
+<button id="mgy" aria-label="Kuuntele MGY" title="Titanicin kutsutunnus morsena" hidden>
+<b id="callAction">Kuuntele</b><span>M<i>––</i></span><span>G<i>––·</i></span><span>Y<i>–·––</i></span>
+</button>
 <div id="loc"><span id="level"></span><strong id="room"></strong></div>
 <div id="joy"><div></div></div><div id="toast" role="status"></div>
 <footer><div id="hint"><svg viewBox="0 0 24 24"><path d="M9 14V5a1.7 1.7 0 0 1 3.4 0v5l5 1.1q2.2.5 2 3.5L18 21h-8l-5-7q-.5-2.5 2-1.6L9 14ZM6 3a5 5 0 0 0 0 5m9-5a5 5 0 0 1 0 5"/></svg><span></span></div><nav aria-label="Näkymä">
@@ -35,17 +47,20 @@ dialog{inset:var(--nt) var(--nr) var(--nb) var(--nl);max-width:calc((100vw - var
 <dialog id="atlas"><div class="heading"><div><small>RMS TITANIC</small><h2>Kansikartta</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div id="tabs"></div><canvas id="plan" aria-label="Mallinnetut tilat ja kohteet valitulla kannella"></canvas><div id="list" class="scroll"></div></dialog>
 <dialog id="guide"><div class="heading"><div><small>RMS TITANIC</small><h2>Matka laivalla</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
 <div class="scroll guide">
-<p id="local"></p><p>Versio 0.6.2 · Huhtikuu 1912</p><h3>Ohjaus</h3>
+<p id="local"></p><p>Versio 0.6.3 · Huhtikuu 1912</p><h3>Ohjaus</h3>
 <p>Pyöritä ulkokuvaa yhdellä sormella. Lähennä levittämällä kahta sormea ja siirrä suurennettua näkymää vetämällä kahdella sormella. Kaksoisnapautus lähentää kohdetta tai palauttaa koko laivan. <b>Kävele</b> vie venekannelle tai viimeiseen kävelypaikkaan. Liiku vasemman alakulman ohjaimella ja käännä katsetta vetämällä muualta. Kahdella napautuksella kävelet suoraan eteenpäin muutaman askeleen.</p>
 <p>Avoimista ovista voi kulkea. A-kannella nouse pääportaita valaisinpatsaan kummalta tahansa puolelta välitasanteelle. Käänny siellä ja jatka reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä. Ulkokuvassa hiiren rulla lähentää ja Shift-näppäin pohjassa voit siirtää suurennettua näkymää hiirellä.</p>
 <h3>Komentosilta</h3>
 <p>Valitse <b>Kansikartta → V → Komentosilta ulkoa</b> nähdäksesi sillan keulan suunnasta. Valitse <b>Komentosilta</b> päästäksesi ruorin viereen. Yhdeksän ikkunan takana on viisi käskynvälitintä. Kompassin takana näet suuntakortin ja peräsinkulman osoittimen. Mittarilukemat ovat esimerkkejä.</p>
+<p><b>Kansikartta → V → Radiohuone</b> vie sähköttäjän työpöydän luo. Kuuntele-painike kytkee äänet päälle ja soittaa Titanicin MGY-kutsutunnuksen morsena. Esimerkki on luotu ohjelmallisesti. Kun katsot kohti pöytää, lähetinhuone on vasemmalla ja sähköttäjien hytti oikealla. Sivuhuoneiden ovet ovat lähellä sisäänkäyntiä.</p>
 <p>Valitse saman kannen luettelon lopusta <b>Ruorihuone</b> tai <b>Siltasiipi · paapuuri</b>. Ruorihuoneen sivuovilta pääsee komentosillalle. Siltasiivellä suuntimalaite on keulan puolella. Kävele pelastusrenkaan ohi tähystyshyttiin ja katso perään päin.</p>
 <h3>Mallin tarkkuus</h3>
 <p>Laiva on mallinnettu metrimittakaavassa huhtikuun 1912 asussa. Pituus on 269,0 m ja suurin leveys 28,2 m. Kansivälit, päätilojen järjestys, veneryhmät ja monet huonemitat perustuvat aikakauden lähteisiin.</p>
 <p>Tämä on tulkinta. Rungon kaaret, aukotus, ovet, osa kulkureiteistä, hyttijako, laitteet, veistokset, tekstiilit ja värisävyt ovat likimääräisiä. Kaikki hytit, huoltotilat ja alimmat kannet eivät ole mukana. Luokkarajoituksia ei ole. Kartta esittää kierroksen tiloja.</p>
 <p>Olympic-sisarlaivan kuvat täydentävät puuttuvia sisäkuvia. Laivojen sisustuksissa oli eroja. Piirustusten julkaisemisen jälkeen tehtiin muutoksia myös Titanicille. Valaistus ja äänet havainnollistavat tunnelmaa.</p>
 <h3>Piirustukset ja lähteet</h3>
+<a href="https://antiquewireless.org/wp-content/uploads/2012-AWA-Review-Vol-25_compressed.pdf#page=26">Wenaas ja Stephenson, Titanicin radioasema (PDF)</a>
+<a href="https://www.encyclopedia-titanica.org/titanics-call-letters-muc-mgy.html">Titanicin kutsutunnus MGY</a>
 <a href="https://titanic-cad-plans.website/wp-content/uploads/2024/11/The-Instruments-and-Equipment-of-Titanics-Navigating-Bridge.pdf">Bob Read, komentosillan laitteet (PDF)</a>
 <a href="https://www.titanicconnections.com/titanic-tours-the-bridge-a-titanic-connections-feature/">Komentosillan pohjapiirros ja valokuvia sisarlaivasta</a>
 <a href="https://commons.wikimedia.org/wiki/File:Titanic_at_Southamton.jpg">Titanic Southamptonissa huhtikuussa 1912</a>
@@ -565,7 +580,29 @@ function paint(){
   a.restore()
  }
  circle(128,128,68,ink,2);star(128,128,58,8,ink);star(128,128,47,8,gold);
- next(57);seed=textileSeed;return out.canvas
+ // 57–59 are opaque instrument panels. Reuse free space in the original atlas.
+ next(57,'#251d15');bezel();
+ circle(128,128,110,'#f8ebc9');circle(128,128,104,ink,1.3);
+ for(let i=0;i<60;i++){
+  a.save();a.translate(128,128);a.rotate(i*T/60);
+  line(0,-101,0,i%5?-97:-91,ink,i%5?1.5:3.5);a.restore()
+ }
+ for(let i=1;i<=12;i++)label(String(i),128+S(i*pi/6)*73,128-C(i*pi/6)*73,24,ink);
+ line(128,128,87,101,ink,8);line(128,128,189,78,ink,5);circle(128,128,7,ink);
+ next(58,'#141716');bezel();circle(128,128,108,'#e7dcb7');
+ for(let i=-20;i<=20;i++){
+  let t=i*.0475;
+  line(128+S(t)*111,166-C(t)*111,128+S(t)*(i%5?104:96),166-C(t)*(i%5?104:96),ink,2);
+  if(i%5===0)label(String((i+20)/5),128+S(t)*82,166-C(t)*82,15,ink)
+ }
+ label('VOLTS',128,200,19,ink);line(128,166,172,69,red,4);circle(128,166,12,ink);
+ next(59,'#111f23');frame(3,3,250,250,6,'#ebc685','#a77536');
+ frame(14,14,228,228,2,gold,gold);
+ label('R.M.S. TITANIC',128,54,23,cream);line(38,84,218,84,gold,2);
+ label('M G Y',128,135,62,cream);line(38,180,218,180,gold,2);
+ label('MARCONI',128,210,21,gold);
+ next(60);seed=textileSeed;return out.canvas
+
 
 
 }
@@ -1987,16 +2024,225 @@ function bridge(){
  box(65.037,.861,0,.677,.081,1.712,oak,2);stop(65.037,0,.677,1.712);
  end(67,-2.52,2.52,6);box(72.19,0,0,9.91,3,6.21,white,15);stop(72.19,0,9.91,6.21,true);
  end(77.29,-8.4,8.4,5,[-5.74,5.74]);end(84,-8.4,8.4,6,[0]);end(86,-8.4,8.4,6,[0]);
- room(77.29,84,-3.1,3.11,'Radiohuone');for(let s of signs)side(s*3.1,77.29,84,6,[80.61]);
- desk(81.61,.14,3.5,1.21);seat(80.21,-.57,pi,0x7d4526,false);
- for(let i=0;i<3;i++){let p=80.53+i*.93;
- box(p,.83,.03,.758,.39+i*.14,.55,walnut,2);panel(p-.364,.313,p+.37,.313,.849,.358,white,16);
- for(let k of [-.22,0,.22])tube([p+k,.982,.282],[p+k,.982,.352],.061,brass,9,.064,50,1);
- for(let k of [-1,1])cyl(p+k*.137,1.23+i*.14,.01,.084,.307,brass,8,.084,50)}
- lamp(80.16,1.59);panel(83.96,2.4,83.96,-2.4,.7,1.8,white,21,3);
+ wirelessSuite();
 }
 
-
+// Centreline wireless office, silent room to port, operators' berth to
+// starboard. The desk and machinery positions are a visual interpretation.
+function wirelessSuite(){
+ const A=77.29,B=82.56,W=1.76,Z=4.62;
+ group(0,1);
+ room(A,B,-W,W,'Radiohuone');
+ room(A,B,W,Z,'Lähetinhuone');
+ room(A,B,-Z,-W,'Sähköttäjien hytti');
+ end(B,-Z,Z,5,[0],1.22,2.7);
+ for(const s of signs){
+  side(s*Z,A,B,5,[],1,2.7);
+  side(s*W,A,B,5,[81.48],1.18,2.7);
+  // Upper mouldings, exposed deck beams and the door on its stop.
+  for(const z of [W,Z])box((A+B)/2,2.53,z*s,B-A,.126,.184,ivory);
+  box(80.31,0,(W+.098)*s,1.107,2.08,.061,0xb38459,2);
+  panel(79.822,(W+.134)*s,80.8,(W+.134)*s,.079,1.91,white,5);
+  box(79.91,.934,(W+.176)*s,.152,.04,.092,brass,50);
+  for(const x of [78.11,79.48,80.83,82.12])box(x,2.58,(W+Z)*s/2,.112,.166,Z-W,ivory)
+ }
+ box((A+B)/2,2.69,0,B-A,.055,2*Z,ivory);
+ // A six-light skylight, with a matching coaming on the officers' roof.
+ for(let exterior of [false,true]){
+  group(0,exterior?0:1);
+  const y=exterior?3.16:2.527;
+  box(79.87,y,0,1.95,.139,1.47,exterior?ivory:walnut,2);
+  for(let i=-1;i<=1;i++)for(let s of signs)
+   box(79.87+i*.591,y+(exterior?.129:-.017),s*.314,.541,.026,.577,exterior?glass:0xe9f3ff,exterior?48:51);
+  for(let s of signs)box(79.87,y-.041,.722*s,1.976,.095,.077,ivory)
+ }
+ group(0,1);
+ sources.push([0,79.87,0,3.8,.87,2.48]);
+ lamp(81.67,0,2.68);lamp(79.9,3.19,2.68);lamp(79.65,-3.18,2.68);
+ // Inlaid linoleum, with a dark border inside the office.
+ tile(77.37,82.48,-1.69,1.69,.019,0x51352b,0,1);
+ tile(77.49,82.36,-1.57,1.57,.022,0xd1ad84,3,1.73);
+ // Keep the fine brasswork in the near furniture batches.
+ furnishings(wirelessDesk)();furnishings(transmitter)();furnishings(operatorsBerth)()
+}
+function wirelessDesk(){
+ const dark=0x291e1a,copper=0xb36a37,ebony=0x171b1b;
+ const face=(x,y,z,r,m)=>panel(x,z+r,x,z-r,y-r,2*r,white,m);
+ const axle=(x,y,z,r,h,c=brass,m=50)=>tube([x,y,z],[x+h,y,z],r,c,12,r,m,1);
+ // A crimson writing surface, two pedestals, inset drawers and brass pulls.
+ box(77.955,.756,0,1.194,.075,3.25,walnut,2);box(77.98,.83,0,1.056,.012,3.14,0x842421);
+ stop(77.955,0,1.194,3.25);
+ for(const s of signs){
+  let z=s*1.287;
+  box(77.93,.031,z,1.11,.729,.593,walnut,2);
+  for(let i=0;i<4;i++){
+   box(78.49,.072+.164*i,z,.023,.148,.536,oak,2);
+   box(78.522,.126+.164*i,z,.045,.045,.144,brass,50)
+  }
+  for(const y of [1.223,1.849]){
+   box(77.492,y,z*.76,.355,.046,1.34,walnut,2);
+   for(const v of [-.48,.48])tube([77.383,y-.238,z*.76+v],[77.641,y-.021,z*.76+v],.019,brass)
+  }
+ }
+ // The two clock faces are illustrative. Supply lines rise behind the receiver.
+ for(const s of signs){
+  axle(77.35,2.187,s*.513,.201,.145,walnut,2);face(77.497,2.187,s*.513,.19,86);
+  for(let i=0;i<3;i++){
+   let z=s*(.157+i*.058);
+   cyl(77.46,.864,z,.014,1.686,copper,6,.014,50);
+   tube([77.46,2.547,z],[78.78,2.547,z],.014,copper,6,.014,50)
+  }
+ }
+ box(77.51,1.982,0,.074,.389,.483,walnut,2);panel(77.55,.222,77.55,-.222,2.003,.35,white,88);
+ // Magnetic detector with two drive wheels, iron band and horseshoe magnets.
+ box(77.56,1.413,.787,.302,.347,.946,dark,2);
+ box(77.721,1.435,.787,.034,.303,.872,ebony);
+ for(const z of [.504,1.07]){
+  axle(77.739,1.584,z,.117,.037);axle(77.779,1.584,z,.093,.01,0x53432a,0);
+  axle(77.791,1.584,z,.026,.023);
+  for(let i=0;i<6;i++)tube([77.791,1.584,z],[77.791,1.584+.094*C(i*pi/3),z+.094*S(i*pi/3)],.008,gold,5)
+ }
+ for(let y of [1.471,1.697])box(77.783,y,.787,.009,.008,.557,gold,50);
+ for(let z of [.723,.851])box(77.794,1.632,z,.051,.121,.046,red);
+ box(77.784,1.66,.787,.071,.074,.074,copper,50);
+ // Tuner and backup receiver. Each dial stands proud of its wooden case.
+ for(const [z,y,w] of [[.694,.843,.79],[-.852,1.27,.854]]){
+  box(77.679,y,z,.448,.361,w,walnut,2);
+  box(77.913,y+.025,z,.033,.31,w-.052,ebony);
+  for(let s of signs){
+   let v=z+s*w*.214;
+   face(77.937,y+.211,v,.091,87);
+   axle(77.93,y+.078,v,.043,.046);axle(77.977,y+.078,v,.036,.035,ebony,0);
+   cyl(77.708,y+.361,v,.042,.08,brass,8,.042,50)
+  }
+ }
+ // Emergency induction coil, terminal pillars, wires, and two separate keys.
+ box(77.804,.842,-1.028,.511,.05,.972,dark,2);
+ tube([77.79,1.03,-1.428],[77.79,1.03,-.624],.104,ebony,16,.104,0,2);
+ for(let i=0;i<18;i++){
+  let z=-1.409+i*.0438;
+  tube([77.79,1.03,z],[77.79,1.03,z+.021],.116,copper,10,.116,50)
+ }
+ for(const z of [-1.417,-.64]){
+  cyl(77.79,.889,z,.033,.349,brass,8,.033,50);
+  tube([77.79,1.204,z],[77.43,1.841,z],.009,iron)
+ }
+ for(const z of [-.514,-1.151]){
+  box(78.272,.843,z,.373,.046,.183,walnut,2);
+  box(78.273,.888,z,.332,.014,.156,ebony);
+  for(const x of [78.148,78.249,78.364])cyl(x,.902,z,.022,.059,brass,7,.022,50);
+  box(78.282,.955,z,.286,.018,.036,brass,50);cyl(78.402,.97,z,.046,.026,ebony)
+ }
+ // Operator's headset, flexible lead, message pads and pencil.
+ cyl(77.742,.849,.011,.078,.028,brass,10,.078,50);
+ cyl(77.742,.876,.011,.012,.383,brass,6,.012,50);
+ tube([77.699,1.254,.011],[77.777,1.254,.011],.017,brass,6,.017,50,2);
+ for(const r of [.134,.148]){
+  for(let i=0;i<10;i++){
+   const point=j=>[77.743,1.129+r*S(pi*j/10),.011+r*C(pi*j/10)];
+   tube(point(i),point(i+1),.008,iron,5)
+  }
+ }
+ for(const s of signs)tube([77.74,1.12,s*.115],[77.74,1.12,s*.168],.066,ebony,10,.057,0,2);
+ tube([77.74,1.107,.145],[77.9,.881,.241],.007,iron);
+ for(let i=0;i<3;i++)box(78.29,.843+.006*i,.191,.39,.005,.325,0xf5dfaa,0,i*.072);
+ tile(78.116,78.468,.036,.342,.862,white,32,.387,.417);
+ box(78.327,.863,.435,.229,.012,.014,0xd58432,0,-.31);
+ lamp(78.17,1.318,0,.844);
+ seat(79.045,.187,0,0x633321,false);stop(79.045,.187,.546,.472);
+ // Message file on the side wall and a store of stationery below it.
+ box(79.06,.023,-1.441,1.187,.74,.51,walnut,2);stop(79.06,-1.441,1.187,.51);
+ box(79.06,.764,-1.442,1.245,.049,.564,oak,2);
+ for(let i=0;i<4;i++){
+  box(79.077,.829+.104*i,-1.488,.68,.022,.424,walnut,2);
+  box(79.077,.853+.104*i,-1.471,.596,.059,.394,0xd4c3a0)
+ }
+}
+function transmitter(){
+ const copper=0xb16533,black=0x1c2429;
+ // Bolt heads and clamps on the switchboards.
+ for(const z of [3.243,3.686,3.854,4.291])for(const y of [1.168,2.077])
+  tube([77.592,y,z],[77.617,y,z],.017,brass,6,.017,50,1);
+ // Twin switchboards, porcelain insulators and control handles.
+ for(const z of [3.465,4.075]){
+  box(77.467,1.08,z,.167,1.091,.584,walnut,2);
+  box(77.564,1.122,z,.058,1.014,.535,black);
+  panel(77.602,z+.144,77.602,z-.144,1.757,.288,white,87);
+  for(const s of signs){
+   let u=z+s*.157;
+   for(const y of [1.223,1.55])tube([77.591,y,u],[77.705,y,u],.044,ivory,8,.03,0,1);
+   tube([77.711,1.224,u],[77.784,1.553,u],.017,brass,6,.017,50);
+   tube([77.784,1.553,u],[77.834,1.65,u],.026,walnut,6,.029,2,1);
+   cyl(77.499,2.159,u,.013,.412,copper,6,.013,50)
+  }
+ }
+ // The motor and alternator share a shaft on a heavy bedplate.
+ box(77.947,.029,3.349,1.005,.168,2.313,black);stop(77.947,3.349,1.005,2.313);
+ const drum=(z,r,w,c,m=0)=>tube([77.977,.568,z-w/2],[77.977,.568,z+w/2],r,c,16,r,m,2);
+ drum(3.352,.068,2.305,brass,50);
+ for(const z of [3.379,4.064]){
+  drum(z,.329,.528,0x354c4b);
+  for(const s of signs){
+   drum(z+s*.218,.351,.042,black);drum(z+s*.273,.248,.041,copper,50);
+   box(77.973,.169,z+s*.219,.777,.158,.092,steel)
+  }
+  for(let i=0;i<8;i++){
+   let t=-1.05+i*.311;
+   tube([77.977+.332*C(t),.568+.332*S(t),z-.193],[77.977+.332*C(t),.568+.332*S(t),z+.193],.012,black)
+  }
+ }
+ // Rotary discharger, copper spiral, and condenser case.
+ drum(2.684,.297,.12,black);
+ for(let i=0;i<12;i++){
+  const t=i*T/12;
+  tube([77.977+.266*C(t),.568+.266*S(t),2.591],[77.977+.328*C(t),.568+.328*S(t),2.591],.022,brass,5,.022,50,1)
+ }
+ box(77.571,1.124,2.49,.117,.993,1.054,walnut,2);
+ box(77.64,1.147,2.49,.025,.948,1.012,black);
+ const spiral=i=>[77.692,1.621+(.057+i*.00354)*S(i*.34),2.49+(.057+i*.00354)*C(i*.34)];
+ for(let i=0;i<103;i++)tube(spiral(i),spiral(i+1),.012,copper,5,.012,50);
+ box(79.376,.019,2.123,1.261,.811,.51,0x71442b,2);stop(79.376,2.123,1.261,.51);
+ for(let i=0;i<8;i++){
+  const x=78.842+i*.15;
+  cyl(x,.827,2.123,.059,.165,ivory,8,.05);
+  cyl(x,.991,2.123,.026,.057,brass,6,.026,50)
+ }
+ tube([78.836,1.03,2.123],[79.907,1.03,2.123],.012,copper,6,.012,50);
+ for(const z of [2.41,2.56])tube([77.48,2.412,z],[81.548,2.412,z],.019,copper,7,.019,50);
+ for(const x of [78.33,80.92])box(x,2.389,2.49,.062,.27,.273,ivory)
+}
+function operatorsBerth(){
+ bed(78.57,-3.995,true);
+ for(const x of [79.022,79.419])cyl(x,.012,-3.462,.018,1.87,brass,6,.018,50);
+ for(let i=0;i<5;i++)tube([79.022,.278+i*.281,-3.462],[79.419,.278+i*.281,-3.462],.017,brass,6,.017,50);
+ stop(79.22,-3.454,.433,.064);
+ // Brass retaining rails on the upper berth and small reading lights.
+ for(const h of [1.71,1.84]){
+  tube([77.604,h,-3.557],[79.004,h,-3.557],.013,brass,6,.013,50);
+  tube([79.438,h,-3.557],[79.54,h,-3.557],.013,brass,6,.013,50)
+ }
+ for(const h of [1.71,1.84])tube([79.54,h,-4.41],[79.54,h,-3.57],.016,brass,7,.016,50);
+ for(const y of [1.017,2.104]){
+  tube([77.366,y,-3.92],[77.56,y,-3.92],.026,brass,7,.026,50);
+  ball(77.567,y,-3.92,.074,light,49)
+ }
+ // A washstand with a ceramic basin and towel rail, sea chest and locker.
+ box(78.242,.027,-2.14,1.434,.735,.629,oak,2);stop(78.242,-2.14,1.434,.629);
+ box(78.242,.762,-2.14,1.465,.041,.656,ivory);
+ cyl(78.242,.809,-2.14,.137,.138,white,18,.239);
+ hoop([78.242,.948,-2.14],[.239,0,0],[0,0,.239],.015,ivory);
+ cyl(78.242,.945,-2.14,.222,.005,0xa4b4b1,18);
+ box(78.242,1.076,-1.89,.762,.931,.071,walnut,2);
+ panel(78.574,-1.931,77.91,-1.931,1.123,.842,glass,48);
+ tube([78.674,.636,-2.524],[78.968,.636,-2.524],.016,brass,6,.016,50);
+ box(78.833,.271,-2.529,.219,.381,.036,ivory,12);
+ box(81.835,.03,-4.106,1.139,2.096,.734,oak,2);stop(81.835,-4.106,1.139,.734);
+ panel(81.328,-3.728,82.332,-3.728,.085,1.987,white,6);
+ box(82.167,.954,-3.69,.041,.178,.063,brass,50);
+ box(80.525,.032,-4.127,1.132,.521,.78,walnut,2);stop(80.525,-4.127,1.132,.78);
+ for(const s of signs)box(80.525+s*.358,.035,-4.127,.059,.535,.793,0x372c25);
+ panel(80.123,-4.52,80.953,-4.52,1.202,.594,white,18)
+}
 function gym(){
  group(0,3);room(100,113.56,-9.45,-4,'Voimistelusali');
  side(-9.45,100,113.56,11,[101.45]);side(-4,100,113.56,5);end(113.56,-9.45,-4,11);
@@ -2856,7 +3102,7 @@ function pin(d,x,z,ang,up,name,note){
 }
 pin(0,100.95,10.48,2,7,'Venekansi','Kävelyreitti veneiden vierellä')
 pin(0,60.89,1.31,211,-7,'Komentosilta','Ruori, kompassi ja käskynvälittimet')
-pin(0,80.14,1.94,-36,-8,'Radiohuone','Langaton lennätin')
+pin(0,80.016,.724,196,-11,'Radiohuone','Marconin lennätin ja kutsutunnus MGY')
 pin(0,97.98,2.01,197,10,'Portaikon ylätasanne','Takorauta, messinki ja lasikupoli')
 pin(0,101.27,-6.84,0,-5,'Voimistelusali','Kuntopyörät ja soutulaitteet')
 pin(0,165.1,-10.04,164,9,'Perän veneryhmä','Veneet ja taavetit')
@@ -2896,6 +3142,8 @@ pin(8,157.83,0,19,17,'Höyrykonehuone','Kaksi nelisylinteristä höyrykonetta')
 // Append to preserve all earlier stop IDs, including the three engine rooms.
 pin(0,64.98,1.18,203.1,-9.2,'Ruorihuone','Toinen ruori ja näkymä komentosillalle')
 pin(0,60.16,4.52,86,-7,'Siltasiipi · paapuuri','Suuntimalaite ja tähystyshytti')
+pin(0,80.612,3.615,190,-10,'Lähetinhuone','Moottori, generaattori ja kipinäväli')
+pin(0,81.036,-2.837,185,-9,'Sähköttäjien hytti','Kerrossänky ja pesupöytä')
 function blocked(d,x,z){
  if(!bounds(d,x)||Math.abs(z)>safeBeam(d,x)-.305)return true;
  if(d===3&&(x<fore+.19||x>259.68))return true;
@@ -3208,7 +3456,7 @@ void main(){
  vec3 al=col.rgb;
  float lacquer=0.;
  if(m==57)al=mix(al,skyColor(-view),smoothstep(42.,340.,dist)*.81);
- if((m>0&&m<48)||(m>=66&&m<=69)||(m>=81&&m<=85)){
+ if((m>0&&m<48)||(m>=66&&m<=69)||(m>=81&&m<=88)){
  int cell=m>=81?m-29:m>=66?m-18:m;
  vec2 uv=(vec2(cell%8,cell/8)+.008+fract(tc)*.984)/8.;
  vec2 w=tc/8.;
@@ -3880,8 +4128,11 @@ function resetInput(){
  joy.firstElementChild.style.transform='none'
 }
 function positionText(){
+ const s=walking?label(player):'',radio=s==='Radiohuone';
+ if(!radio)stopCall();
+ $('mgy').hidden=!radio;document.body.classList.toggle('wireless',radio);
  if(!walking)return;
- let s=label(player),d=decks[player.d];
+ let d=decks[player.d];
  $('loc').classList.toggle('single',s===d);if($('room').textContent!==s)$('room').textContent=s;
  if($('level').textContent!==d.toUpperCase())$('level').textContent=d.toUpperCase()
 }
@@ -3935,7 +4186,15 @@ function mapDeck(d){
  y=clamp(z+(j%2?1:-1)*Math.ceil((j+1)/2)*21.6,22,H-11);if(j>4)x=clamp(x+5.2,12,W-11)}
  ctx.beginPath();ctx.moveTo(X(v.x),z);ctx.lineTo(x,y);ctx.strokeStyle='#fff4c2';ctx.stroke();ctx.beginPath();ctx.arc(x,y,9.37,0,T);ctx.fillStyle='#ffe2a8';ctx.fill();ctx.fillStyle='#0a2638';ctx.fillText(i+1,x,y+.55);planPoints.push({x,y,v:pins.indexOf(v)})
  }
- if(walking&&d===player.d){ctx.beginPath();ctx.arc(X(player.x),Z(player.z),4.4,0,T);ctx.fillStyle='#9affee';ctx.fill();ctx.strokeStyle='#102e3f';ctx.stroke()}
+ if(walking&&d===player.d){
+  const x=X(player.x),y=Z(player.z),near=planPoints.find(p=>Math.hypot(p.x-x,p.y-y)<12);
+  ctx.beginPath();
+  if(near){
+   ctx.arc(near.x,near.y,10.6,0,T);ctx.lineWidth=2.2;ctx.strokeStyle='#9affee';ctx.stroke()
+  }else{
+   ctx.arc(x,y,4.4,0,T);ctx.fillStyle='#9affee';ctx.fill();ctx.strokeStyle='#102e3f';ctx.stroke()
+  }
+ }
 }
 // Pinch and drag use the old and new contact midpoints so the same rivet
 // stays under the fingers during zoom. Mouse users can Shift-drag to pan.
@@ -3956,7 +4215,54 @@ function joystick(e){
  let v=Math.max(Math.hypot(x,z),r.width*.32);dx=x/v;dz=-z/v;auto=0;
  joy.firstElementChild.style.transform='translate('+dx*r.width*.293+'px,'+-dz*r.width*.293+'px)'
 }
-async function toggleSound(){
+// One dot is 100 ms. Intra-letter gaps last one unit and letters are
+// separated by three units. The same timings are exported to ShipPlan.inl.
+const callLetters=['--','--.','-.--'];
+function makeCall(){
+ let unit=0,notes=[];
+ for(const [letter,code] of callLetters.entries()){
+  for(const key of code){
+   let end=unit+(key==='-'?3:1);
+   notes.push([unit,end,letter]);unit=end+1
+  }
+  unit+=2
+ }
+ return notes
+}
+const callNotes=makeCall();
+let signal=null;
+function stopCall(){
+ if(!signal)return;
+ const node=signal;signal=null;node.onended=null;node.stop();node.disconnect();
+ $('mgy').setAttribute('aria-label','Kuuntele MGY');$('callAction').textContent='Kuuntele';
+ for(const code of $('mgy').querySelectorAll('span'))code.classList.remove('keyed')
+}
+async function playCall(){
+ if(signal){stopCall();return}
+ if(muted)await toggleSound(true);
+ if(muted||signal||$('mgy').hidden||document.hidden||guide.open||atlasDialog.open)return;
+ const c=sound.c,rate=c.sampleRate;
+ const data=c.createBuffer(1,Math.ceil(callNotes[callNotes.length-1][1]*.1*rate),rate),v=data.getChannelData(0);
+ for(const [start,end] of callNotes){
+  for(let i=Math.round(start*.1*rate);i<Math.round(end*.1*rate);i++){
+   const t=i/rate,envelope=clamp(Math.min(t-start*.1,end*.1-t)/.006,0,1);
+   v[i]=.15*envelope*S(T*650*t)
+  }
+ }
+ const node=c.createBufferSource();node.buffer=data;node.connect(c.destination);
+ const start=c.currentTime+.04;signal=node;node.onended=stopCall;node.start(start);
+ $('mgy').setAttribute('aria-label','Pysäytä MGY');$('callAction').textContent='Pysäytä';
+ const letters=$('mgy').querySelectorAll('span');
+ function lightKey(){
+  if(node!==signal)return;
+  const t=(c.currentTime-start)*10, note=callNotes.find(([a,b])=>t>=a&&t<b);
+  letters.forEach((v,i)=>v.classList.toggle('keyed',i===note?.[2]));
+  requestAnimationFrame(lightKey)
+ }
+ lightKey()
+}
+async function toggleSound(quiet=false){
+ if(!muted)stopCall();
  try{
  if(!sound){
  let c=new AudioContext(),a=c.createBuffer(1,c.sampleRate*5,c.sampleRate),v=a.getChannelData(0);
@@ -3967,20 +4273,20 @@ async function toggleSound(){
  motor.type='triangle';motor.frequency.value=48;motor.connect(hum);hum.connect(c.destination);hum.gain.value=.016;wave.start();motor.start();sound={c,filter,gain,hum}
  }
  if(muted)await sound.c.resume();else await sound.c.suspend();
- muted=!muted;pressed('audio',!muted);$('sound').setAttribute('d',muted?'M16.5 9.5l5 5m0-5-5 5':'M16 8q4 4 0 8m2-11q7 7 0 14');notify(muted?'Äänet pois':'Meri ja koneisto')
+ muted=!muted;pressed('audio',!muted);$('sound').setAttribute('d',muted?'M16.5 9.5l5 5m0-5-5 5':'M16 8q4 4 0 8m2-11q7 7 0 14');if(!quiet)notify(muted?'Äänet pois':'Meri ja koneisto')
  }catch(e){notify('Ääni ei ole käytettävissä')}
 }
 function controls(){
  view=V();joy=$('joy');guide=$('guide');atlasDialog=$('atlas');
  $('walk').onclick=()=>visit<0?go(0):mode(true);$('orbit').onclick=()=>mode(false);
- $('map').onclick=()=>{resetInput();atlasDialog.showModal();mapDeck(walking?player.d:selected)};
+ $('map').onclick=()=>{stopCall();resetInput();atlasDialog.showModal();mapDeck(walking?player.d:selected)};
  $('plan').onclick=e=>{let r=$('plan').getBoundingClientRect(),d=k=>Math.hypot(k.x-e.clientX+r.left,k.y-e.clientY+r.top);let a=planPoints.slice().sort((x,y)=>d(x)-d(y))[0];if(a&&d(a)<21)go(a.v)};
- $('about').onclick=()=>{resetInput();$('local').textContent=walking?decks[player.d]+' · '+label(player):'Huhtikuu 1912 · 39 käyntikohdetta. Aloita venekannelta tai valitse tila kansikartasta.';guide.showModal();guide.querySelector('.scroll').scrollTop=0};
+ $('about').onclick=()=>{stopCall();resetInput();$('local').textContent=walking?decks[player.d]+' · '+label(player):'Huhtikuu 1912 · '+pins.length+' käyntikohdetta. Aloita venekannelta tai valitse tila kansikartasta.';guide.showModal();guide.querySelector('.scroll').scrollTop=0};
  document.querySelectorAll('[data-close]').forEach(e=>e.onclick=()=>e.closest('dialog').close());
  document.querySelectorAll('.guide a').forEach(e=>{e.target='_blank';e.rel='noopener noreferrer'});
  for(let d of [guide,atlasDialog]){d.onclose=()=>{dirty=1;resetInput()};d.onclick=e=>{if(e.target===d&&e.clientX<d.getBoundingClientRect().left)d.close()}}
  $('light').onclick=()=>{dusk=!dusk;pressed('light',dusk);drawPass(1,0);dirty=1;notify(dusk?'Iltavalo':'Päivänvalo')};
- $('audio').onclick=toggleSound;
+ $('audio').onclick=()=>toggleSound();$('mgy').onclick=playCall;
  $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){notify('Koko näyttö ei ole käytettävissä')}};
  joy.onpointerdown=e=>{if(grab!==null)return;grab=e.pointerId;joy.setPointerCapture(grab);joystick(e);$('hint').style.opacity=0};
  joy.onpointermove=e=>{if(grab===e.pointerId)joystick(e)};
@@ -4014,7 +4320,7 @@ function controls(){
  addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
  addEventListener('blur',resetInput);
  addEventListener('resize',()=>{dirty=1;if(atlasDialog.open)mapDeck(selected)});
- document.addEventListener('visibilitychange',()=>{resetInput();dirty=1;if(sound&&!muted)document.hidden?sound.c.suspend():sound.c.resume()});
+ document.addEventListener('visibilitychange',()=>{stopCall();resetInput();dirty=1;if(sound&&!muted)document.hidden?sound.c.suspend():sound.c.resume()});
  view.addEventListener('webglcontextlost',e=>{e.preventDefault();$('wait').hidden=false;$('status').textContent='Näytönohjain palautuu…'});
  view.addEventListener('webglcontextrestored',()=>location.reload())
 }

@@ -103,11 +103,26 @@ try{
  await js("$('map').click();$('list').children[1].click();render(1.25)");
  assert.deepEqual(await js('[walking,bridgeView,visit,label(player)]'),[true,false,1,'Komentosilta']);
  await capture('bridge-interior');
- for(const [id,title] of [[39,'Ruorihuone'],[40,'Siltasiipi · paapuuri']]){
+ for(const [id,title] of [[39,'Ruorihuone'],[40,'Siltasiipi · paapuuri'],[41,'Lähetinhuone'],[42,'Sähköttäjien hytti'],[2,'Radiohuone']]){
    await js(`$('map').click();[...$('list').children].find(b=>b.textContent.includes('${title}')).click()`);
    assert.deepEqual(await js('[walking,bridgeView,visit,label(player),gl.getError()]'),[true,false,id,title,0]);
  }
- assert.equal(await js('pins.length'),41);
+ assert.equal(await js('pins.length'),43);
+ assert.deepEqual(await js("[$('mgy').hidden,signal===null,muted,callNotes]"),
+   [false,true,true,[[0,3,0],[4,7,0],[10,13,1],[14,17,1],[18,19,1],[22,25,2],[26,27,2],[28,31,2],[32,35,2]]]);
+ await capture('wireless-office');
+ const listen=await js("(()=>{const r=$('mgy').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
+ await touch('touchStart',...listen);await touch('touchEnd',...listen);
+ for(let i=0;i<20&&!await js('!!signal');i++)await wait(80);
+ assert.deepEqual(await js(`(()=>{
+   if(!signal)return [];
+   const v=signal.buffer.getChannelData(0),rate=signal.buffer.sampleRate;
+   return [signal.buffer.duration,muted,v.some(x=>Math.abs(x)>.1),v.slice(Math.round(.71*rate),Math.round(.98*rate)).every(x=>x===0)]
+ })()`),[3.5,false,true,true],'MGY sound and inter-letter silence');
+ await js("$('map').click()");
+ assert.equal(await js("signal===null"),true);
+ await js("$('atlas').close();$('audio').click();go(41)");
+ assert.equal(await js("$('mgy').hidden"),true);
  await js("$('map').click();mapDeck(1)");await capture('map');
  await js("$('list').querySelector('button').click()");await wait(250);
  assert.equal(await js("player.d"),1);
@@ -157,7 +172,7 @@ try{
  await capture('hull-detail');
  await js('mode(false)');
  assert.deepEqual(await js('[zoom,panX,panY]'),[1,0,0]);
- for(let i of [0,6,1,4,3,7,9,13,17,18,22,23,24,25,11,12,14,15,20,30,31,32,38]){
+ for(let i of [0,6,1,2,41,42,4,3,7,9,13,17,18,22,23,24,25,11,12,14,15,20,30,31,32,38]){
  await js("go("+i+");$('hint').style.opacity=0;render(1.3)");
  await capture('place-'+i)
  }
@@ -175,7 +190,7 @@ try{
  await js("mode(false);$('light').click()");await capture('evening');
  assert.equal(await js('gl.getError()'),0);assert.ok(moved>x+.01,'Joystick moved the visitor');
  assert.deepEqual(result,[]);assert.deepEqual(errors,[]);
- console.log('Mobile WebGL, 41 locations, 40 straight and 28 split stair paths passed');
+ console.log('Mobile WebGL, 43 locations, 40 straight and 28 split stair paths passed');
 }finally{
  clearTimeout(timeout);chrome.kill();
  setTimeout(()=>fs.rmSync(dir,{recursive:true,force:true,maxRetries:3}),700)

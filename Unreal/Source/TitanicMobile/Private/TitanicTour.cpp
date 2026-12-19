@@ -23,7 +23,7 @@
 #include "Sound/SoundWaveProcedural.h"
 
 namespace TourUI {
-constexpr int ButtonWalk=1,ButtonExterior=2,ButtonMap=3,ButtonLight=4,ButtonAudio=5,ButtonStats=6,ButtonClose=7,ButtonBridge=8,ButtonTab=10,ButtonPlace=100;
+constexpr int ButtonWalk=1,ButtonExterior=2,ButtonMap=3,ButtonLight=4,ButtonAudio=5,ButtonStats=6,ButtonClose=7,ButtonBridge=8,ButtonRadio=9,ButtonTab=10,ButtonPlace=100;
 const TCHAR* const Decks[]={TEXT("V"),TEXT("A"),TEXT("B"),TEXT("C"),TEXT("D"),TEXT("E"),TEXT("F"),TEXT("G"),TEXT("K")};
 struct Box {
     double x,y,w,h;
@@ -33,10 +33,11 @@ struct Box {
 struct Layout {
     double unit,W,H;
     TArray<Box,TInlineAllocator<24>> boxes;
-    Layout(int32 sx,int32 sy,bool open,int32 deck){
+    Layout(int32 sx,int32 sy,bool open,int32 deck,bool radio){
         unit=FMath::Max(.01,FMath::Min(sy/540.,sx/854.));W=sx/unit;H=sy/unit;
         if(!open){
             const double mid=W*.5;
+            if(radio)boxes.Add(Box{W-211,H-129,188,47,ButtonRadio});
             boxes.Add(Box{mid-221,H-66,134,49,ButtonExterior});
             boxes.Add(Box{mid-80,H-66,143,49,ButtonWalk});
             boxes.Add(Box{mid+70,H-66,151,49,ButtonMap});
@@ -48,10 +49,10 @@ struct Layout {
             for(int32 i=0;i<9;i++)boxes.Add(Box{36+i*(W-72)/9.,66,(W-72)/9.-5,38,ButtonTab+i});
             int32 loc=0;
             for(int32 i=0;i<Atlantic::PlaceCount;i++)if(Atlantic::Places[i].deck==deck){
-                boxes.Add(Box{36.+(loc%2)*(W-72)*.5,194.+(loc/2)*67,(W-72)*.5-9,59,ButtonPlace+i});
+                boxes.Add(Box{36.+(loc%2)*(W-72)*.5,187.+(loc/2)*56,(W-72)*.5-9,51,ButtonPlace+i});
                 loc++;
             }
-            if(deck==0)boxes.Add(Box{36.,194.+((loc+1)/2)*67,(W-72)*.5-9,51,ButtonBridge});
+            if(deck==0)boxes.Add(Box{36.,187.+((loc+1)/2)*56,(W-72)*.5-9,51,ButtonBridge});
         }
     }
     int32 Hit(FVector2D p)const{for(const auto& b:boxes)if(b.Contains(p))return b.action;return 0;}
@@ -209,7 +210,13 @@ void ATitanicPawn::Tap(int32 action){
     case ButtonMap: ResetGestures();MapOpen=true;SelectedDeck=Outside?0:Visitor.deck;break;
     case ButtonClose: MapOpen=false;ResetGestures();break;
     case ButtonStats: Info=!Info;break;
-    case ButtonAudio: Muted=!Muted;if(IsValid(Speaker))Speaker->SetPaused(Muted);break;
+    case ButtonAudio: Muted=!Muted;if(Muted)StopCall();if(IsValid(Speaker))Speaker->SetPaused(Muted);break;
+    case ButtonRadio:
+        if(!AtRadio())break;
+        if(CallFrame>=0){StopCall();break;}
+        Muted=false;CallFrame=0;
+        if(IsValid(Speaker))Speaker->SetPaused(false);
+        break;
     case ButtonLight:
         Dusk=!Dusk;
         for(auto& M:Surfaces)M->SetScalarParameterValue(TEXT("Dusk"),Dusk?1.f:0.f);
@@ -233,7 +240,7 @@ void ATitanicPawn::FrameInput(APlayerController* PC,double Dt){
     int32 sx=0,sy=0;PC->GetViewportSize(sx,sy);
     if(sx<=0||sy<=0)return;
     Aspect=double(sx)/sy;
-    const TourUI::Layout ui(sx,sy,MapOpen,SelectedDeck);
+    const TourUI::Layout ui(sx,sy,MapOpen,SelectedDeck,AtRadio());
     const FVector2D size(ui.W,ui.H);
     auto pressed=[PC](FKey key){return PC->WasInputKeyJustPressed(key);};
     if(pressed(EKeys::Escape)||pressed(EKeys::Android_Back)){
@@ -352,11 +359,17 @@ void ATitanicPawn::CalcCamera(float,FMinimalViewInfo& Out){
     Out.FOV=FMath::RadiansToDegrees(2.*atan(tanX/Zoom));
     Out.OffCenterProjectionOffset=Focus*Zoom;
 }
+void ATitanicPawn::StopCall(){
+    if(CallFrame<0)return;
+    CallFrame=-1;
+    if(SeaSound)SeaSound->ResetAudio();
+}
 void ATitanicPawn::SoundTick(){
+    if(CallFrame>=0&&(MapOpen||!AtRadio()))StopCall();
     if(Muted)return;
     if(!SeaSound){
         SeaSound=NewObject<USoundWaveProcedural>(this);
-        SeaSound->SetSampleRate(24000);SeaSound->NumChannels=1;
+        SeaSound->SetSampleRate(Atlantic::SampleRate);SeaSound->NumChannels=1;
         SeaSound->Duration=INDEFINITELY_LOOPING_DURATION;
         SeaSound->bLooping=false;
     }
@@ -367,7 +380,12 @@ void ATitanicPawn::SoundTick(){
             FilteredWave=.965*FilteredWave+.035*Noise.FRandRange(-1.f,1.f);
             const double water=.54*FilteredWave/(1.+.8*level);
             const double engines=(.018+.005*level)*(sin(AudioPhase)+.37*sin(2*AudioPhase));
-            sample=static_cast<int16>(FMath::Clamp(water+engines,-1.,1.)*28000.);
+            double key=0.;
+            if(CallFrame>=0){
+                key=Atlantic::CallSample(CallFrame++);
+                if(CallFrame>=Atlantic::CallFrames())CallFrame=-1;
+            }
+            sample=static_cast<int16>(FMath::Clamp(water+engines+key,-1.,1.)*28000.);
             AudioPhase=fmod(AudioPhase+2.*UE_DOUBLE_PI*48./24000.,2.*UE_DOUBLE_PI);
         }
         SeaSound->QueueAudio(reinterpret_cast<const uint8*>(Samples),sizeof(Samples));
@@ -405,7 +423,7 @@ void ATitanicHUD::DrawHUD(){
     const auto* P=Cast<ATitanicPawn>(PlayerOwner->GetPawn());
     if(!P)return;
     using namespace TourUI;
-    const Layout ui(Canvas->SizeX,Canvas->SizeY,P->MapOpen,P->SelectedDeck);
+    const Layout ui(Canvas->SizeX,Canvas->SizeY,P->MapOpen,P->SelectedDeck,P->AtRadio());
     const float s=static_cast<float>(ui.unit);
     const double W=ui.W,H=ui.H;
     const FLinearColor blue(.008f,.025f,.045f,.91f), brass(.92f,.71f,.38f), pearl(.97f,.945f,.865f);
@@ -450,10 +468,15 @@ void ATitanicHUD::DrawHUD(){
                 DrawLine(a.X*s,a.Y*s,b.X*s,b.Y*s,muted,1.3f*s);
             }
         }
+        TArray<Atlantic::Pair,TInlineAllocator<16>> marks;
         int32 n=0;
         for(int i=0;i<Atlantic::PlaceCount;i++){
             const auto& q=Atlantic::Places[i];if(q.deck!=P->SelectedDeck)continue;
-            const auto at=project(q.x,q.z);
+            const auto anchor=project(q.x,q.z);
+            const auto mark=Atlantic::MapMarker(i,W,marks.GetData(),marks.Num());
+            marks.Add(mark);
+            const FVector2D at(mark.a,mark.b);
+            DrawLine(anchor.X*s,anchor.Y*s,at.X*s,at.Y*s,brass,s);
             panel(at.X-9,at.Y-9,18,18,i==P->Visited?pearl:brass);
             label(FString::FromInt(++n),at.X,at.Y,14,blue,17,true);
         }
@@ -493,15 +516,16 @@ void ATitanicHUD::DrawHUD(){
         if(a>=ButtonPlace){
             const auto& spot=Atlantic::Places[a-ButtonPlace];
             panel(b.x,b.y,b.w,b.h,slate);
-            label(FString::FromInt(++number),b.x+23,b.y+29,20,brass,34,true);
-            label(UTF8_TO_TCHAR(spot.name),b.x+47,b.y+18,20,pearl,b.w-57);
-            label(UTF8_TO_TCHAR(spot.note),b.x+47,b.y+41,15,muted,b.w-57);
+            label(FString::FromInt(++number),b.x+23,b.y+25,20,brass,34,true);
+            label(UTF8_TO_TCHAR(spot.name),b.x+47,b.y+15,19,pearl,b.w-57);
+            label(UTF8_TO_TCHAR(spot.note),b.x+47,b.y+36,15,muted,b.w-57);
             continue;
         }
         FString title;
         if(a>=ButtonTab){
             title=Decks[a-ButtonTab];selected=P->SelectedDeck==a-ButtonTab;
         }else switch(a){
+          case ButtonRadio:title=P->CallFrame<0?TEXT("Kuuntele MGY"):TEXT("Pysäytä MGY");break;
           case ButtonBridge:title=TEXT("Komentosilta ulkoa");break;
           case ButtonExterior:title=TEXT("Ulkokuva");break;
           case ButtonWalk:title=TEXT("Kävele");break;

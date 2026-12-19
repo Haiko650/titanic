@@ -6,7 +6,8 @@ from bridge_views import marks, order
 
 root = Path(__file__).resolve().parents[1]
 src = root / "BuildData"
-stops = json.loads((src / "Report.json").read_text(encoding="utf-8"))["stops"]
+report = json.loads((src / "Report.json").read_text(encoding="utf-8"))
+stops = report["stops"]
 
 
 def data(label, face):
@@ -27,5 +28,5 @@ for number in order:
 template = Path(__file__).with_name("viewer.html").read_text(encoding="utf-8")
 payload = json.dumps(views, ensure_ascii=False).replace("<", "\\u003c")
 output = src / "Titanic-1912-silta-360.html"
-output.write_text(template.replace("__SHIP_VIEWS__", payload), encoding="utf-8")
+output.write_text(template.replace("__SHIP_VIEWS__", payload).replace("__KEY_PULSES__", json.dumps(report["callNotes"])), encoding="utf-8")
 print(output, output.stat().st_size, "bytes")

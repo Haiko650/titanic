@@ -25,6 +25,12 @@ jobs:
           sha256sum --check SHA256SUMS.txt
           unzip -t Titanic-1912-selain.zip
           unzip -p Titanic-1912-selain.zip Titanic-1912.html | cmp - <(unzip -p Titanic-1912.apk assets/index.html)
+      - name: Ensure the main downloads contain the current tour
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          unzip -p lataus/Titanic-1912.apk assets/index.html | cmp - index.html
+          unzip -p lataus/Titanic-1912-selain.zip Titanic-1912.html | cmp - index.html
       - name: Check walking routes and render in Chrome
         run: node tests/mobile.mjs
       - name: Save mobile views

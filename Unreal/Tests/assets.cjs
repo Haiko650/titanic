@@ -6,6 +6,7 @@ const read=f=>fs.readFileSync(path.join(root,'BuildData',f));
 const r=JSON.parse(read('Report.json'));
 assert.equal(Number(read('Count.txt')),r.chunks.length);
 assert.equal(r.stops.length,43);
+assert.deepEqual(r.callNotes,[[0,3,0],[4,7,0],[10,13,1],[14,17,1],[18,19,1],[22,25,2],[26,27,2],[28,31,2],[32,35,2]]);
 assert.equal(r.stops[2].name,'Radiohuone');
 assert.equal(r.stops[41].name,'Lähetinhuone');
 assert.equal(r.stops[42].name,'Sähköttäjien hytti');

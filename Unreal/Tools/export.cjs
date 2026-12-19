@@ -167,7 +167,7 @@ header+=inline('Chunk','Parts',chunks);
 save('ShipPlan.inl',header);
 save('Count.txt',String(chunks.length));
 save('Report.json',JSON.stringify({full,lite,dropped,lamps:a.sources.length,places:a.pins.length,
-  obstacles:at,guards:a.guards.length,bridge:a.helm,cranes:a.cranes,chunks,stops:a.pins},null,1));
+  obstacles:at,guards:a.guards.length,bridge:a.helm,cranes:a.cranes,callNotes:a.callNotes,chunks,stops:a.pins},null,1));
 
 // Golden movement cases including every staircase and the new central newel.
 const paths=[];

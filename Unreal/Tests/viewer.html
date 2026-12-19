@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081923">
-<title>RMS Titanic · Komentosilta ja sisätilat 360°</title>
+<title>RMS Titanic · Radioasema ja komentosilta 360°</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--ink:#071c28;--gold:#ffda94;--edge:clamp(14px,3vw,34px);--left:max(var(--edge),env(safe-area-inset-left));--right:max(var(--edge),env(safe-area-inset-right));--top:max(16px,env(safe-area-inset-top));--bottom:max(15px,env(safe-area-inset-bottom))}
@@ -27,6 +27,10 @@ nav{display:flex;position:absolute;bottom:var(--bottom);left:50%;transform:trans
 #rooms{padding:0 20px;font-size:15px}
 #num{color:var(--gold);font-variant-numeric:tabular-nums;font-size:12px}
 #hint{position:absolute;bottom:calc(var(--bottom) + 60px);left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;text-align:center;padding:7px 14px;border-radius:15px;background:#021321bc;font-size:13px;pointer-events:none;transition:opacity .4s}
+#call{position:absolute;bottom:calc(var(--bottom) + 60px);left:50%;transform:translateX(-50%);white-space:nowrap;gap:12px;padding:0 20px;font-size:14px}
+#call span{font:600 16px Georgia,serif;color:var(--gold);letter-spacing:.06em}
+#call[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#call[aria-pressed=true] span{color:inherit}
 #sheet{position:fixed;inset:0;background:#061b28f7;z-index:2;overflow:auto;padding:var(--top) var(--right) var(--bottom) var(--left);overscroll-behavior:contain}
 section{max-width:785px;margin:auto}
 #close{float:right}
@@ -50,13 +54,14 @@ p{font-size:13px;color:#c3d4d7;line-height:1.5;margin:5px 0 18px}
 <div class="shade"></div>
 <header><div aria-live="polite">
 <strong>RMS TITANIC · 1912</strong>
-<h1 id="room">Komentosilta ulkoa</h1>
+<h1 id="room">Radiohuone</h1>
 <span id="deck">Venekansi · 360° esikatselu</span></div>
 <button id="lighting" aria-label="Vaihda iltaan">
 <svg viewBox="0 0 24 24"><path id="symbol" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg><span>Ilta</span></button>
 <button id="full" aria-label="Koko näyttö"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
 </header>
 <div id="hint" role="status">Katsele vetämällä · Lähennä nipistämällä</div>
+<button id="call" aria-pressed="false" aria-label="Kuuntele MGY" hidden><b>Kuuntele</b><span>MGY</span></button>
 <nav aria-label="Vaihda tilaa">
 <button id="prev" aria-label="Edellinen tila"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
 <button id="rooms"><svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg>Tilat <span id="num"></span></button>
@@ -67,7 +72,7 @@ p{font-size:13px;color:#c3d4d7;line-height:1.5;margin:5px 0 18px}
 <button id="close" aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
 <strong>RMS TITANIC · 1912</strong><h2 id="heading">Valitse tila</h2>
 <div id="tiles"></div>
-<p>Ensimmäiset neljä näkymää esittelevät komentosillan. Vedä kuvaa kääntyäksesi ja napauta kuuta nähdäksesi iltavalaistuksen. Panoraamat on piirretty Unreal-projektia varten muunnetusta laivamallista erillisellä testiohjelmalla. Pelisovelluksessa voit myös kävellä.</p>
+<p>Näkymissä 1–4 voit tutkia komentosiltaa ja näkymissä 5–7 radioasemaa. Radiohuoneen Kuuntele-painike soittaa Titanicin kutsutunnuksen morsena. Vedä kuvaa kääntyäksesi ja napauta kuuta nähdäksesi iltavalaistuksen. Panoraamat on piirretty Unreal-projektia varten muunnetusta laivamallista erillisellä testiohjelmalla. Pelisovelluksessa voit myös kävellä.</p>
 </section></div>
 <script id="data" type="application/json">__SHIP_VIEWS__</script>
 <script>
@@ -138,10 +143,44 @@ function flat(){
   $('hint').textContent='360° vaatii WebGL-tuen · Tiloja voi vaihtaa';
   $('hint').style.opacity=1;
 }
+// Use the original score and a short ramp on every note, so the preview
+// also works offline and never needs audio files or microphone access.
+const pulses=__KEY_PULSES__;
+let audio,playing;
+function silence(){
+  if(playing){playing.onended=null;playing.stop();playing.disconnect();playing=null}
+  $('call').setAttribute('aria-pressed','false');
+  $('call').setAttribute('aria-label','Kuuntele MGY');
+  $('call').querySelector('b').textContent='Kuuntele';
+}
+$('call').onclick=async()=>{
+  if(playing){silence();return}
+  try{
+    if(!audio)audio=new AudioContext();
+    await audio.resume();
+    if($('call').hidden||playing||document.hidden||!$('sheet').hidden)return;
+    const voice=audio.createOscillator(),amp=audio.createGain(),t=audio.currentTime+.04;
+    voice.frequency.value=650;voice.connect(amp);amp.connect(audio.destination);
+    amp.gain.value=0;
+    for(const [a,b] of pulses){
+      amp.gain.setValueAtTime(0,t+a/10);
+      amp.gain.linearRampToValueAtTime(.15,t+a/10+.006);
+      amp.gain.setValueAtTime(.15,t+b/10-.006);
+      amp.gain.linearRampToValueAtTime(0,t+b/10);
+    }
+    voice.onended=silence;playing=voice;voice.start(t);voice.stop(t+pulses[pulses.length-1][1]/10);
+    $('call').setAttribute('aria-pressed','true');
+    $('call').setAttribute('aria-label','Pysäytä MGY');
+    $('call').querySelector('b').textContent='Pysäytä';
+  }catch{silence();$('call').hidden=true;$('hint').textContent='Ääni ei ole käytettävissä';$('hint').style.opacity=1}
+};
 async function load(id,keep=false){
   const n=++req;
   index=(id+locations.length)%locations.length;
   const place=locations[index];
+  if(!keep)silence();
+  $('call').hidden=place.title!=='Radiohuone';
+  $('hint').hidden=!$('call').hidden;
   if(!keep){yaw=place.yaw*rad;pitch=place.pitch*rad;zoom=1}
   $('room').textContent=place.title;
   $('num').textContent=(index+1)+' / '+locations.length;
@@ -167,7 +206,7 @@ async function load(id,keep=false){
 function toggle(open){
   $('sheet').hidden=!open;main.inert=open;
   if(open){
-    pointers.clear();
+    silence();pointers.clear();
     if(!$('tiles').children.length)locations.forEach((p,i)=>{
       const b=document.createElement('button'),img=new Image(),label=document.createElement('span'),deck=document.createElement('small');
       img.alt='';img.src=p.faces[0][p.face];
@@ -220,10 +259,10 @@ addEventListener('keydown',e=>{
   e.preventDefault();paint();
 });
 addEventListener('resize',paint);addEventListener('pageshow',paint);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else paint()});
 canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
 canvas.addEventListener('webglcontextrestored',()=>{try{init();load(index,true)}catch{flat()}});
 try{init()}catch{gl=null}
-load(0);setTimeout(dismiss,4400);
+load(Math.max(0,locations.findIndex(p=>p.title==='Radiohuone')));setTimeout(dismiss,4400);
 </script>
 </body></html>

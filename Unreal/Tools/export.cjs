@@ -13,7 +13,7 @@ const js = html.split('<script>').pop().split('</script>')[0];
 function compile(low) {
   // Keep the entire object in one cell in both tessellations. Never split the
   // facets of a post or the petals of a lamp across two different LODs.
-  const source = low ? js.replace('const bands=m===75||m===76?7:5;', 'const bands=3;') : js;
+  const source = low ? js.replace('const bands=m===75||m===76?7:5;', 'const bands=3;').replace('N=f.large?32:16','N=f.large?16:8') : js;
   return vm.runInNewContext(source + `
     let anchor=null;
     const pack=batch, pipe=tube, sphere=ball;
@@ -49,7 +49,7 @@ function compile(low) {
     flush();zone=5;
     skyQuad([-R,0,-R],[-R,0,R],[R,0,R],[R,0,-R],90);flush();
     ;({packs,partCount,coll,rooms,pins,ramps,flights,holes,st,limits,Y,L,decks,guards,helm,cranes,callNotes,
-       sources,sheer,paint,timberTexture,steelTexture,makeNoise,ambientMap,bakeLights,foot,moveBy,startAt,
+       sources,lights,shellOpenings,sheer,paint,timberTexture,steelTexture,makeNoise,ambientMap,bakeLights,foot,moveBy,startAt,
        constants:[BX,EX,b1,b2,poop,fore]})
   `, {low, requestAnimationFrame:()=>0, document:{createElement:()=>createCanvas(1,1)}}, {timeout:90000});
 }
@@ -67,7 +67,7 @@ const noise=a.makeNoise(); texture(noise,'Noise');
 texture(a.timberTexture(),'Wood'); texture(a.steelTexture(),'Steel');
 const ambient=pixels(a.ambientMap()), lights=pixels(a.bakeLights());
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
-const cutout=new Set([9,20,26,29,30,34,36,68,81,82,85]);
+const cutout=new Set([13,20,26,29,30,34,36,39,43,68,81,82,85]);
 const chunks=[];
 let dropped=0, full=0, lite=0;
 
@@ -85,6 +85,7 @@ function writeMesh(p,id,lod) {
     const cx=uy*vz-uz*vy, cy=uz*vx-ux*vz, cz=ux*vy-uy*vx, len=Math.sqrt(cx*cx+cy*cy+cz*cz);
     if(len<1e-8){skipped++;continue}
     const m=Math.floor(data[i+11]+.01);
+    assert.equal(p.zone===6,m===70,'glass must have an independent draw');
     if(cutout.has(m))mask=true;else opaque=true;
     for(let k=i;k<i+36;k+=12) {
       const x=data[k],y=data[k+1],z=data[k+2];
@@ -144,7 +145,7 @@ for(let i=0;i<a.packs.length;i++){
   const lod=one.triangles<.93*zero.triangles;
   if(!lod)fs.unlinkSync(path.join(dst,'S'+i+'_1.mesh'));
   chunks.push([p.d,p.zone,+p.decorate,...min,...max,zero.triangles,lod?one.triangles:0,+zero.mask,+zero.opaque]);
-  if(p.zone<=3){full+=zero.triangles;lite+=lod?one.triangles:zero.triangles;dropped+=zero.skipped}
+  if(i<a.partCount){full+=zero.triangles;lite+=lod?one.triangles:zero.triangles;dropped+=zero.skipped}
 }
 const quote=s=>JSON.stringify(s);
 const inline=(t,n,rows)=>'const '+t+' '+n+'[] = {\n'+rows.map(r=>'  {'+r.join(',')+'}').join(',\n')+'\n};\n';
@@ -167,7 +168,7 @@ header+=inline('Chunk','Parts',chunks);
 save('ShipPlan.inl',header);
 save('Count.txt',String(chunks.length));
 save('Report.json',JSON.stringify({full,lite,dropped,lamps:a.sources.length,places:a.pins.length,
-  obstacles:at,guards:a.guards.length,bridge:a.helm,cranes:a.cranes,callNotes:a.callNotes,chunks,stops:a.pins},null,1));
+  apertures:a.lights.length,paired:a.shellOpenings.length,obstacles:at,guards:a.guards.length,bridge:a.helm,cranes:a.cranes,callNotes:a.callNotes,chunks,stops:a.pins},null,1));
 
 // Golden movement cases including every staircase and the new central newel.
 const paths=[];

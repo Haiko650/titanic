@@ -47,13 +47,15 @@ body.wireless #hint{visibility:hidden}
 <dialog id="atlas"><div class="heading"><div><small>RMS TITANIC</small><h2>Kansikartta</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div id="tabs"></div><canvas id="plan" aria-label="Mallinnetut tilat ja kohteet valitulla kannella"></canvas><div id="list" class="scroll"></div></dialog>
 <dialog id="guide"><div class="heading"><div><small>RMS TITANIC</small><h2>Matka laivalla</h2></div><button data-close aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
 <div class="scroll guide">
-<p id="local"></p><p>Versio 0.6.3 · Huhtikuu 1912</p><h3>Ohjaus</h3>
+<p id="local"></p><p>Versio 0.6.4 · Huhtikuu 1912</p><h3>Ohjaus</h3>
 <p>Pyöritä ulkokuvaa yhdellä sormella. Lähennä levittämällä kahta sormea ja siirrä suurennettua näkymää vetämällä kahdella sormella. Kaksoisnapautus lähentää kohdetta tai palauttaa koko laivan. <b>Kävele</b> vie venekannelle tai viimeiseen kävelypaikkaan. Liiku vasemman alakulman ohjaimella ja käännä katsetta vetämällä muualta. Kahdella napautuksella kävelet suoraan eteenpäin muutaman askeleen.</p>
 <p>Avoimista ovista voi kulkea. A-kannella nouse pääportaita valaisinpatsaan kummalta tahansa puolelta välitasanteelle. Käänny siellä ja jatka reunaportaita. <b>Kansikartta</b> vie myös erillisiin tiloihin. Tietokoneella voit käyttää WASD-näppäimiä tai nuolia ja vetää hiirellä. Ulkokuvassa hiiren rulla lähentää ja Shift-näppäin pohjassa voit siirtää suurennettua näkymää hiirellä.</p>
 <h3>Komentosilta</h3>
 <p>Valitse <b>Kansikartta → V → Komentosilta ulkoa</b> nähdäksesi sillan keulan suunnasta. Valitse <b>Komentosilta</b> päästäksesi ruorin viereen. Yhdeksän ikkunan takana on viisi käskynvälitintä. Kompassin takana näet suuntakortin ja peräsinkulman osoittimen. Mittarilukemat ovat esimerkkejä.</p>
 <p><b>Kansikartta → V → Radiohuone</b> vie sähköttäjän työpöydän luo. Kuuntele-painike kytkee äänet päälle ja soittaa Titanicin MGY-kutsutunnuksen morsena. Esimerkki on luotu ohjelmallisesti. Kun katsot kohti pöytää, lähetinhuone on vasemmalla ja sähköttäjien hytti oikealla. Sivuhuoneiden ovet ovat lähellä sisäänkäyntiä.</p>
 <p>Valitse saman kannen luettelon lopusta <b>Ruorihuone</b> tai <b>Siltasiipi · paapuuri</b>. Ruorihuoneen sivuovilta pääsee komentosillalle. Siltasiivellä suuntimalaite on keulan puolella. Kävele pelastusrenkaan ohi tähystyshyttiin ja katso perään päin.</p>
+<h3>Ikkunat</h3>
+<p>Valitse <b>B → Café Parisien</b>. Kävele ikkunapöytien vieritse ja vaihda valaistusta. Kokeile myös <b>C → Ensimmäisen luokan hyttiä</b>. Katso pyöreästä ikkunasta ja siirry sivulle. Venekannen radiohuoneessa voit katsoa ylös kattoikkunasta.</p>
 <h3>Mallin tarkkuus</h3>
 <p>Laiva on mallinnettu metrimittakaavassa huhtikuun 1912 asussa. Pituus on 269,0 m ja suurin leveys 28,2 m. Kansivälit, päätilojen järjestys, veneryhmät ja monet huonemitat perustuvat aikakauden lähteisiin.</p>
 <p>Tämä on tulkinta. Rungon kaaret, aukotus, ovet, osa kulkureiteistä, hyttijako, laitteet, veistokset, tekstiilit ja värisävyt ovat likimääräisiä. Kaikki hytit, huoltotilat ja alimmat kannet eivät ole mukana. Luokkarajoituksia ei ole. Kartta esittää kierroksen tiloja.</p>
@@ -97,12 +99,12 @@ function group(d,z=0){D=d;base=Y[d];zone=z;warm=z===1?1:z===3?.64:0}
 function stop(x,z,w,d,wall=false){coll[D].push([x-w/2,x+w/2,z-d/2,z+d/2,wall])}
 function room(x,X,z,Z,n){rooms.push([D,x,X,z,Z,n])}
 // Separate furniture from architecture so unopened decks can skip the detail pass.
-let detail=0;
+let detail=0,plating=false;
 function batch(x,z=0){
  const decorate=detail>0&&zone===1;
- const sx=decorate?10.3:zone===1?13.5:17;
- const lane=decorate?(z< -3?1:z>3?2:0):0;
- const key=(zone*100+(D+1)*10+(decorate?lane+1:0))*100+Math.floor(x/sx);
+ const sx=zone===glazing?52:plating?40:decorate?10.3:zone===1?13.5:17;
+ const lane=decorate||zone===glazing?(z< -3?1:z>3?2:0):0;
+ const key=(zone*100+(D+1)*10+(decorate||zone===glazing?lane+1:0))*100+Math.floor(x/sx);
  let b=batches.get(key);
  if(!b){b={d:D,zone,decorate,data:new Float32Array(6912),n:0,lo:[500,500,500],hi:[-500,-500,-500]};batches.set(key,b)}
  if(b.n+72>b.data.length){let a=new Float32Array(b.data.length*2);a.set(b.data);b.data=a}
@@ -287,12 +289,9 @@ function paint(){
  next(6);pan('#884922','#3b180d','#b6773a','#d5a155',true);
  next(7);pan('#55281c','#260f0c','#894a2b','#dfa763',true);
  next(8,'#91392c');for(let x=0;x<256;x+=32)rect(x,0,32,256,grad(x,0,x+32,0,'#5e231f','#d9894f','#9f3b2b','#5e231f'));rect(0,175,256,6,'#cf9851');
- function windowFill(x,y,w,h){rect(x,y,w,h,grad(x,y,x+w,y+h,'#1b2b34','#436273','#203240','#101f28'));rect(x+3,y+3,w*.06,h-6,'#b8e4ff55')}
- next(9);circle(128,128,121,'#302b26');circle(128,128,116,'#9b7955');circle(128,128,104,'#0f1822');for(let i=0;i<10;i++)circle(128+110*C(i*.2*pi),128+110*S(i*.2*pi),5,'#e1c48b');circle(128,128,94,grad(30,40,164,218,'#243444','#527184','#101c2a'));
- next(10,'#fdf8ea');windowFill(22,16,212,220);frame(15,9,226,234,7,'#998773','#fdf8e3');rect(20,66,214,5,'#dabd92');
- next(11,'#fffaf0');windowFill(44,40,168,174);frame(36,33,185,188,7,'#a39887','#fff9de');rect(43,83,170,7,'#ded9bf');rect(125,40,5,174,'#c4c0af');
+ next(9);next(10);next(11);
  next(12,'#e6cfae');for(let x=0;x<=256;x+=32)for(let y=0;y<=256;y+=32){line(x,y,x+32,y+32,'#967758',2);line(x,y+32,x+32,y,'#967758',2);circle(x,y,4,'#88673d')}
- next(13,'#4d3532');for(let i=-6;i<7;i++){line(i*48,0,i*48+256,256,'#d7c58c',3);line(i*48,0,i*48-256,256,'#d7c58c',3)}circle(128,128,100,'#b6935c',8);star(128,128,95,12,'#fae3b2');star(128,128,62,12,'#593435');circle(128,128,31,'#af824a');flower(128,128,26,'#fee5ac','#38211f');
+ next(13);for(let i=-6;i<7;i++){line(i*48,0,i*48+256,256,'#d7c58c',3);line(i*48,0,i*48-256,256,'#d7c58c',3)}circle(128,128,100,'#b6935c',8);star(128,128,49,12,'#fae3b2');star(128,128,38,12,'#593435');circle(128,128,22,'#af824a');flower(128,128,16,'#fee5ac','#38211f');
  next(14,'#165264');for(let x=0;x<256;x+=64)for(let y=0;y<256;y+=64){frame(x,y,64,64,1,'#efd4a3','#226476');star(x+32,y+32,36,8,'#c49d59');star(x+32,y+32,30,8,'#183853');flower(x+32,y+32,15,'#99cabd','#b77842');circle(x,y,6,'#e88654')}
  next(15,'#dbdedd');frame(0,0,256,256,2,'#fff','#858c89');for(let i=7;i<256;i+=20){circle(i,8,2,'#9d9685');circle(246,i,2,'#898a83')}grain(0,520);
  next(16,'#282e33');for(let i=0;i<256;i+=16){rect(i,0,3,256,'#858983');rect(0,i,256,3,'#858983')}
@@ -312,7 +311,7 @@ function paint(){
  next(24,'#edf6ec');for(let x=0;x<256;x+=32)for(let y=0;y<256;y+=32)frame(x,y,32,32,1,'#a0b7ad','#fffef4');
  next(25,'#9d201b');rect(0,0,128,128,'#1b3353');for(let i of [0,128]){line(i,0,128-i,128,'white',22);line(i,0,128-i,128,'#aa2c22',9)}for(let [n,c] of [[37,'#fff'],[22,'#bd2b1c']]){rect(64-n/2,0,n,128,c);rect(0,64-n/2,128,n,c)}
  next(26);star(101,128,90,5,'#fff');a.globalCompositeOperation='destination-over';a.beginPath();a.moveTo(0,0);a.lineTo(256,0);a.lineTo(190,128);a.lineTo(256,256);a.lineTo(0,256);a.fillStyle='#b42626';a.fill();a.globalCompositeOperation='source-over';
- next(27,'#bfcace');for(let x=0;x<256;x+=32)for(let y=0;y<256;y+=56){frame(x,y,32,56,1,'#585755','#8b7352');star(x+16,y+28,12,4,'#d7a663')}frame(6,5,244,246,7,'#775234','#886032');
+ next(27);
  next(28);rug('#636952','#c3ac78','#333f35');
  next(29);label('T I T A N I C',128,128,68,'#ffdf95');
  next(30);label('T I T A N I C',128,83,52,'#ffdc8d');label('L I V E R P O O L',128,176,32,'#ffdf95');
@@ -369,7 +368,7 @@ function paint(){
  for(let i=0;i<14;i++){let t=i*.18;flower(8+99*S(t),105-81*C(t),7.2,'#b06a32','#6c3315')}
  a.restore()}
  for(let i=0;i<12;i++){let t=T*i/12;flower(128+31*C(t),173+27*S(t),7,'#cf8744','#733915')}
- next(39,grad(0,0,0,256,'#bdcccf','#ebf1e7','#fcf7e1','#d2e0e1'));
+ next(39);
  // Leaded-glass skirt of the central skylight. One tile per curved field.
  for(let x=0;x<=256;x+=32)line(x,0,x,256,'#676355',1.8);
  for(let y of [8,18,202,213,247])line(0,y,256,y,'#504634',4);
@@ -443,10 +442,10 @@ function paint(){
   flower(x,y,17,'#cb955c','#93392a');flower(x+64,y+64,18,'#bc7648','#213d44')
  }
  grain(0,2116);
- next(43,grad(0,0,0,256,'#8eafbe','#f5ede1','#c4d2cc','#7f927c'));
+ next(43);
  for(let x=0;x<256;x+=32)for(let y=-32;y<=256;y+=36){line(x,y,x+32,y+36,'#574d40',1.6);line(x,y+36,x+32,y,'#574d40',1.6);circle(x,y,3,'#96763e')}
  for(let u of [5,10,19,23])frame(u,u,256-2*u,256-2*u,3,u%2?'#665731':'#b2a46d','#53482d');
- for(let x of [64,192]){circle(x,129,46,'#627564');circle(x,129,43,'#d5bb78');circle(x,129,38,'#889a94');star(x,129,36,12,'#707a6c');flower(x,129,27,'#f4dfb2','#847255')}
+ for(let x of [64,192]){circle(x,66,34,'#627564');circle(x,66,31,'#d5bb78');circle(x,66,28,'#889a94');star(x,66,26,12,'#707a6c');flower(x,66,20,'#f4dfb2','#847255')}
  next(44,'#e8dcc5');
  for(let x=0;x<=256;x+=51.2)for(let y=0;y<=256;y+=64){
   for(let i=0;i<6;i++)line(x,y+3,x+S(i*1.7)*15,y+25,'#837b50',2.4);
@@ -717,6 +716,156 @@ function stairRamp({d,low,high,z,w,skip}){
  }
  if(skip===2){group(d+1,1);for(let s of signs)box((low+high)/2,0,z+s*(w+.06),delta,2.86,.13,oak,2);stop((low+high)/2,z,delta,w*2)}
 }
+// The same apertures cut both skins. Zone 6 is a separate, two-sided glass
+// pass. Solid frames and collision stay in their normal architecture batches.
+const glazing=6, lights=[], shellOpenings=[], reserved=[];
+function pane(a,b,c,d=null){
+ const old=zone;
+ zone=glazing;
+ if(d)q(a,b,c,d,glass,70);else tri(a,b,c,glass,70);
+ zone=old
+}
+function lightPanel(x,z,X,Z,b,h){
+ pane([x,b,z],[X,b,Z],[X,b+h,Z],[x,b+h,z]);
+ lights.push([D,(x+X)/2,b+h/2,(z+Z)/2,Math.hypot(X-x,Z-z),h])
+}
+function sash(x,w,y=.845,h=1.493,bars=1){return {x,w,y,h,bars}}
+function ports(x,r=.245,centre=1.49){return {x,w:2*r,y:centre-r,h:2*r,r}}
+function series(a,b,n,scale=.662){
+ const step=(b-a)/n;
+ return Array.from({length:n},(_,i)=>sash(a+(i+.5)*step,step*scale))
+}
+// The station curve may change slope inside one wall span. Split the metal
+// at those stations, never stretch a decal across an uncut sheet.
+function cutWall(P,l,r,y,H,m,holes,colour=white,pitch=1.13){
+ function strip(a,b,u,v){
+  if(b-a<.00001||v-u<.00001)return;
+  q(P(a,u),P(b,u),P(b,v),P(a,v),colour,m,Math.max(1,Math.round((b-a)/pitch)),1,null,.81)
+ }
+ let start=l;
+ for(let f of holes){
+  let a=f.x-f.w/2,b=f.x+f.w/2;
+  if(b<=l||a>=r)continue;
+  if(a<start-.0001||b>r+.0001||f.y<y||f.y+f.h>y+H+.0001)throw Error('Invalid window at '+D+' / '+f.x);
+  strip(start,a,y,y+H);strip(a,b,y,f.y);strip(a,b,f.y+f.h,y+H);
+  start=b
+ }
+ strip(start,r,y,y+H)
+}
+function corners(P,f){
+ const {x,w,y,h}=f,a=x-w*.5,b=x+w*.5;
+ return [P(a,y),P(b,y),P(b,y+h),P(a,y+h)]
+}
+function reveal(A,B,c,m=0){
+ for(let i=0;i<A.length;i++){
+  const j=(i+1)%A.length;
+  q(A[i],A[j],B[j],B[i],c,m)
+ }
+}
+function casement(P,f,c=ivory){
+ const {x,y,w,h,bars}=f,edges=corners(P,f);
+ const axis=unit(sub(edges[1],edges[0])),n=[-axis[2],0,axis[0]];
+ const offset=t=>edges.map(p=>add(p,n,t));
+ reveal(offset(-.055),offset(.055),c);
+ function bar(a,b,u,v){
+  const A=P(a,u),B=P(b,u),C=P(b,v),E=P(a,v);
+  for(let t of [-.037,.037])q(...[A,B,C,E].map(p=>add(p,n,t)),c);
+  if(b-a>v-u){
+   for(let [p,r] of [[A,B],[E,C]])q(add(p,n,.037),add(r,n,.037),add(r,n,-.037),add(p,n,-.037),c)
+  }else for(let [p,r] of [[A,E],[B,C]])q(add(p,n,.037),add(r,n,.037),add(r,n,-.037),add(p,n,-.037),c)
+ }
+ if(bars>=0){
+  let v=y+h*.766;
+  bar(x-w/2,x+w/2,v-.024,v+.024);
+  for(let j=1;j<=bars;j++){
+   let u=x+w*(j/(bars+1)-.5);
+   bar(u-.019,u+.019,y,y+h)
+  }
+ }
+ pane(...edges);
+ lights.push([D,...P(x,y+h/2),w,h])
+}
+function windowsIn(P,l,r,H,m,openings,c=ivory){
+ cutWall(P,l,r,0,H,m,openings);
+ for(let f of openings)casement(P,f,c)
+}
+// A square cutout becomes a circular clear opening. The rings have no
+// end caps. Even the polished brass on the C-deck cabin remains hollow.
+function collar(P,f,c,inner=false){
+ const r=f.r,N=f.large?32:16,mid=f.y+r;
+ const ring=(scale,square=false)=>Array.from({length:N},(_,i)=>{
+  let t=T*i/N,u=C(t),v=S(t),k=r*scale/(square?Math.max(Math.abs(u),Math.abs(v)):1);
+  return P(f.x+k*u,mid+k*v)
+ });
+ const lip=ring(.82);
+ reveal(ring(1,true),ring(.98),c);
+ reveal(ring(.98),lip,inner?brass:0x736047,50);
+ return lip
+}
+function hullWindows(s,a,b,apertures,P,m,colour=white){
+ reserved.push({d:D,s,a,b});
+ cutWall(P,a,b,0,height(),m,apertures,colour);
+ for(const f of apertures){
+  const inside=f.r?collar(P,f,colour,true):corners(P,f);
+  if(!f.r)reveal(inside,corners((x,y)=>add(P(x,y),[0,0,-s*.038]),f),ivory);
+  shellOpenings.push({...f,d:D,s,inside})
+ }
+}
+// Plate, jamb and glass are built in one coordinate system. The inside
+// finish may be metres inboard of the actual curved side of the ship.
+function shipSides(){
+ const ranges=[[],[],[[BX,EX]],[[0,fore],[b1,b2],[poop,L]],[[0,L]],[[0,L]],[[0,L]]];
+ for(let d=2;d<=6;d++)for(let s of signs)for(let [l,r] of ranges[d]){
+  group(d);
+  const mid=d===2||d===3&&l===b1,skin=mid?white:0x151d27,m=mid?78:54;
+  const P=(x,y)=>[x,y,s*beam(x)],H=Y[d-1]-Y[d]-(d===4?.24:0);
+  let row=shellOpenings.filter(f=>f.d===d&&f.s===s&&f.x>l&&f.x<r);
+  if(d===4){
+   for(const x of [...Array.from({length:7},(_,i)=>89.465+i*3.13),...framedRow(112.9,143.24).map(v=>v.x)]){
+    for(let t of signs)row.push(ports(x+t*.356,.261,1.564))
+   }
+  }
+  if(d===6&&s<0)for(let x of [93.86,97.14,100.42,103.7,106.98])row.push(ports(x,.29,1.45));
+  // Continue the rows past the furnished rooms. Keep a wide clear band
+  // around the name boards, the open well decks and the bow fittings.
+  for(let i=0,x=l+(d===2?1.12:1.04);x<r-.675;x+=(d===2?1.89:1.64)+(++i%6===0?.58:0)){
+   if(x<11||x>261||(d===3&&x<20)||d===6&&x>65&&x<151||d>4&&i%7===2)continue;
+   const f=d===2?sash(x,x>187?.83:1.13,.834,1.207,0):ports(x,mid?.271:.234,d===3?1.37:1.284);
+   if((d===4&&x>86&&x<145.14)||(d===6&&s<0&&x>91.86&&x<108))continue;
+   if(reserved.some(v=>v.d===d&&v.s===s&&x>v.a-f.w/2-.16&&x<v.b+f.w/2+.16))continue;
+   if(row.some(g=>Math.abs(g.x-f.x)<(g.w+f.w)/2+.13))continue;
+   row.push(f)
+  }
+  row.sort((a,b)=>a.x-b.x);
+  // Break the broad areas between lights at the hull stations. Never
+  // introduce a seam through a circular collar or across a window reveal.
+  const breaks=[l,...st.map(t=>t[0]).filter(x=>x>l&&x<r&&!row.some(f=>Math.abs(x-f.x)<f.w/2+.001)),r];
+  for(let i=1;i<breaks.length;i++){
+   const a=breaks[i-1],b=breaks[i],start=d===6?-1:0;
+   const plate=(x,y)=>P(x,y===-1?.45-Y[d]-sheer(x):y);
+   cutWall(plate,a,b,start,H-start,m,row,skin);
+   if(d>=4&&a<limits[d][1]&&b>limits[d][0]){
+    const inner=(x,y)=>[x,y,(beam(x)-.038)*s];
+    group(d,1);
+    cutWall(inner,a,b,-.06,height()+.16,d<6?5:15,row);
+    for(const f of row)if(f.r&&!f.inside&&f.x>a&&f.x<b)collar(inner,f,ivory,true);
+    group(d)
+   }
+  }
+  for(const f of row){
+   if(f.r){
+    const lip=collar(P,f,skin),p=P(f.x,f.y+f.r);
+    if(f.inside)reveal(f.inside,lip,0xb6a582);
+    for(let i=0;i<lip.length;i++)pane(p,lip[i],lip[(i+1)%lip.length]);
+    lights.push([d,...p,f.w,f.h])
+   }else{
+    if(f.inside)reveal(f.inside,corners(P,f),ivory);
+    casement(P,f,white)
+   }
+  }
+ }
+}
+
 function hull(){
  group(3);base=0;
  const xs=[...new Set([0,2,6,9,17,20,30,fore,44,48,BX,58,62,72,78,104,121,137,156,185,201,EX,215,b2,230,poop,245,255,266,...st.map(t=>t[0])])].sort((a,b)=>a-b);
@@ -726,27 +875,18 @@ function hull(){
  const p=(x,z,h,k)=>[x-(h<0?Math.max(0,(x-227)/42)*Math.min(17,-h*1.75):0),h-(h<.6?sheer(x):0),z*k*(1-clamp((x-222)/42,0,1)*clamp(-h/7,0,1)*.84)];
  let rings=[[-10.54,0],[-10.46,.65],[-9.5,.87],[-6,.962],[-4,1],[.45,1],[Y[3]-.24,1],[Y[3]-.07,1],[Y[3],1]];
  for(let j=1;j<rings.length;j++){
+ if(j===6)continue; // Upper shell plating is cut around the cabin openings below.
  let [y,k]=rings[j-1],[h,l]=rings[j];let color=j<=5?0x902d23:j===7?0xf0b657:0x151d27;
  q(p(a,v,y,k),p(b,w,y,k),p(b,w,h,l),p(a,v,h,l),color,j===6?54:j===5?80:j===7?50:0,1,1,null,.87)}
  let raised=a<fore||a>=poop,mid=a>=b1&&b<=b2;
- panel(a,v,b,w,Y[3],mid||raised?2.75:.16,mid?white:0x151b21,mid?78:54);
- if(mid){panel(a,v,b,w,Y[2],a>=BX&&b<=EX?2.75:.123,white,78);tube([a,Y[2],v],[b,Y[2],w],.059,0xb6b8ad,4)}
+ if(!mid&&!raised)panel(a,v,b,w,Y[3],.16,0x151b21,54);
+ if(mid){if(a<BX||b>EX)panel(a,v,b,w,Y[2],.123,white,78);tube([a,Y[2],v],[b,Y[2],w],.059,0xb6b8ad,4)}
  if(raised){
   panel(a,v,b,w,Y[2]-.055,.193,a<fore?0x1e2931:white);
   group(2);rail(a,v,b,w,0,1.072);group(3);base=0
  }
  if(!mid&&!raised){group(3);rail(a,v,b,w);base=0}
  }
- for(let y of [2.05,4.6,7.29,10.54,13.42]){
- const high=y>12,whiteSide=y>9;let x=high?55:11,i=0;
- for(;x<(high?221:262);i++,x+=(high?1.85:whiteSide?1.54:1.62)+(i%6===5?.72:0)){
- const mid=x>b1&&x<b2;
- if(whiteSide&&!mid&&((x>fore&&x<poop)||x<20)||!whiteSide&&((i%7===2&&y<6)||(x<36||x>231)&&i%3===2||y<3&&(x>65&&x<151)))continue;
- let t=(high?.61:whiteSide&&mid?.285:.245),h=high?1.19:t*2;
- if(high&&(x>EX-.66||x<BX+.66))continue;
- if(high&&(x>187||x<59))t=.41;
- panel(x-t,s*(beam(x-t)+.058),x+t,s*(beam(x+t)+.058),y-h*.5,h,whiteSide&&mid?white:0x29303a,high?10:79)
- }}
  for(let y of [2.8,6.1,8.5])for(let i=1;i<xs.length;i++){let a=xs[i-1],b=xs[i];panel(a,s*(beam(a)+.01),b,s*(beam(b)+.01),y,.042,0x26303b)}
  const name=(x,u,y,m,h)=>{let l=x-s*u,r=x+s*u;panel(l,(beam(l)+.10)*s,r,(beam(r)+.10)*s,y,h,white,m)};
  name(9.4,3.62,9.298,29,2.711);name(262,2.35,9.57,30,2.12);
@@ -757,7 +897,7 @@ function hull(){
  // Bulkheads face the open well decks. The step landings are one deck above.
  for(let x of [b1,b2]){let w=beam(x),g=x===b1?3.34:4.39;
   for(let [a,b] of [[-w,-g-.81],[-g+.81,g-.81],[g+.81,w]]){
-   panel(x,a,x,b,Y[3],Y[2]-Y[3],ivory,11,Math.round((b-a)/1.8));
+   windowsIn((z,y)=>[x,y+Y[3],z],a,b,Y[2]-Y[3],0,series(a,b,Math.max(1,Math.round((b-a)/1.8))));
    stop(x,(a+b)*.5,.1,b-a,true);
   }
   panel(x,-w,x,w,Y[2]-.16,.16,ivory);
@@ -786,7 +926,7 @@ function hull(){
  box(x,.02,v,j?.135:.26,2.84,.17,white);
  panel(x,v,X,w,0,j?.135:.99,white);panel(x,v,X,w,j?2.36:2.27,j?.52:.6,white);
  if(j)rail(x,v,X,w);else tube([x,1,v],[X,1,w],.05,ivory,4);
- if(!j){tube([x,2.05,v],[X,2.05,w],.033,ivory,4);group(1,2);panel(x,v,X,w,.97,1.34,glass,48);group(1)}
+ if(!j){tube([x,2.05,v],[X,2.05,w],.033,ivory,4);lightPanel(x,v,X,w,.97,1.34)}
  }}
  for(let x=BX+1;x<EX;x+=2.56){
   if(x>146.89&&x<151.4){box(x,2.68,s*12.67,.105,.14,1.96,ivory);continue}
@@ -795,7 +935,7 @@ function hull(){
  if(d===1){
  for(let x of [BX,EX]){let w=widthAt(d,x);
  if(x===BX){for(let [a,b] of [[-w,-11.39],[-9.89,9.89],[11.39,w]])panel(x,a,x,b,0,1.02,white);panel(x,-w,x,w,2.24,.64,ivory);for(let [a,c,n] of [[-w,-11.39,1],[-9.89,9.89,14],[11.39,w,1]]){
-  group(1,2);panel(x,a,x,c,1.02,1.22,glass,48);group(1);
+  lightPanel(x,a,x,c,1.02,1.22);
   for(let i=0;i<=n;i++)box(x,1,mix(a,c,i/n),.158,1.26,.113,ivory);
   box(x,2.034,(a+c)*.5,.117,.048,c-a,ivory)
  }}
@@ -1032,7 +1172,7 @@ function fittings(){
  for(let [x,w,r] of [[120.8,11.4,3.43],[157,7.4,3.91],[166,7.5,4.19],[191,11.5,4.74]]){
  box(x,0,0,w,.86,r*2,white);stop(x,0,w,r*2);
  for(let s of signs){let a=x-w/2,b=x+w/2;
- q([a,.85,s*r],[b,.85,s*r],[b,2.1,0],[a,2.1,0],glass,48);
+ pane([a,.85,s*r],[b,.85,s*r],[b,2.1,0],[a,2.1,0]);
  for(let p=a;p<=b+.01;p+=w/12)tube([p,.86,s*r],[p,2.13,0],.066,ivory,4);
  for(let j of [a,b])tri([j,.85,s*r],[j,2.12,0],[j,.85,0],ivory)}
  }
@@ -1086,12 +1226,17 @@ function fittings(){
 
 function height(){return D?Y[D-1]-Y[D]-.118:3.045}
 function wall(dir,k,a,b,m=6,doors=[],w=1.48,h=height(),outer=false){
+ let cuts=null;
+ if(Array.isArray(m))[m,cuts]=m;
  let u=a,col=m===5||m===11||m===19||m===15?ivory:m===7?0x5f3020:oak;
  let P=(t,y)=>dir?[k,y,t]:[t,y,k];
  function beamBar(mid,y,len,H,W,c,mat=0){if(len>.001)box(...P(mid,y),dir?W:len,H,dir?len:W,c,mat)}
  function part(l,r,y,H,top=0){
  if(r<=l+.005)return;let v=(l+r)/2;
- q(P(l,y),P(r,y),P(r,y+H),P(l,y+H),white,m,Math.max(1,Math.round((r-l)/(m===11?1.95:1.13))),top?.16:1,null,.72);
+ if(!top&&(m===11||cuts)){
+  const apertures=cuts?cuts.filter(f=>f.x>l&&f.x<r):r-l<.85?[]:series(l,r,Math.max(1,Math.round((r-l)/1.95)));
+  windowsIn(P,l,r,H,m===11?0:m,apertures,m===7?oak:ivory)
+ }else q(P(l,y),P(r,y),P(r,y+H),P(l,y+H),white,m===11?0:m,Math.max(1,Math.round((r-l)/1.13)),top?.16:1,null,.72);
  if(top)return;let [x,,z]=P(v,y);stop(x,z,dir?.12:r-l,dir?r-l:.12,true);
  if(!outer||m===11)beamBar(v,.02,r-l,.13,.132,col,2);
  if(!outer&&r-l>3)beamBar(v,H-.157,r-l,.098,.175,col,2)
@@ -1627,7 +1772,9 @@ function dome(x){
  q(out(a),out(b),at(b,0),at(a,0),ivory,31);
  for(let j=0;j<7;j++){
  let t=j*pi/14,u=(j+1)*pi/14,p=at(a,t),k=at(b,t);
- q(p,k,at(b,u),at(a,u),j<2?white:0xd6edee,j<2?39:51,1,1);
+ if(j<2)q(p,k,at(b,u),at(a,u),white,39);
+ // Split off the pole triangle so that the pane normal never degenerates.
+ if(j===6)pane(p,k,at(a,u));else pane(p,k,at(b,u),at(a,u));
  tube(p,at(a,u),i%4?.032:.069,0x715d42,5);
  if(j<3||j%2===0)tube(p,k,j===0?.12:.033,j?0x695339:oak,6)}
  }
@@ -1642,7 +1789,7 @@ function dome(x){
   let a=T*i/96;
   box(x+3.99*C(a),y-.157,3.99*S(a),.143,.127,.097,0x9e5e30,2,a)
  }
- for(let s of signs){box(x,y+1.2,s*4.29,8.85,.13,.09,ivory);panel(x-4.4,s*4.31,x+4.4,s*4.31,y,1.3,white,11,6)}
+ for(let s of signs){box(x,y+1.2,s*4.29,8.85,.13,.09,ivory);windowsIn((u,v)=>[u,y+v,s*4.31],x-4.4,x+4.4,1.3,0,series(x-4.4,x+4.4,6).map(f=>sash(f.x,f.w,.12,.98)))}
  // Hanging basket with two gilded rims, cut glass pendants and a frosted heart.
  group(0,1);
  cyl(x,2.174,0,.044,2.71,brass,10,.039,50);
@@ -1695,7 +1842,7 @@ function hall(d,a=86,b=100,w=8.42){
   for(let y of [height()-.284,height()-.144])box((a+b)*.5,y,4.217*s,b-a,.096,.158,0x864221,2);
  }
  if(w>6.5){for(let x of [u+1.24,u+2.35,u+3.46])seat(x,(w-.59)*s,pi*.5*s,0x47647e);
- if(!d||d===1)panel(u+.42,s*(w-.018),u+4.34,s*(w-.018),1.16,1.32,white,27,3)}
+ }
  if(d>0&&d<=5){panel(u-.14,3.24*s,u-.14,0,.08,height()-.27,white,6,3);panel(u-.2,3.15*s,u-.2,0,.074,2.1,white,16,2);stop(u-.18,1.6*s,.18,3.1,true)}
  }
  if(d===3){end(98.67,-3,3,6);desk(97.83,0,2.13,.91)}
@@ -1744,8 +1891,8 @@ function screen(x,a,b,count,top,timber=false){
   const u=z+step*.5;
   for(let k of [-1,1])box(x-.012,1.144,u+k*(step/2-.055),.098,1.123,.028,wood,2);
   for(let y of [1.124,2.245])box(x,y,u,.107,.041,step-.088,wood,2);
-  // Glass is an exterior reflection proxy. Walk mode sees the actual bow.
-  group(0,2);panel(x,z+.047,x,z+step-.047,1.14,1.13,0x243b4d,48);group(0);
+  // One thin pane per opening, shared between both camera modes.
+  lightPanel(x,z+.047,x,z+step-.047,1.14,1.13);
   if(timber){
    box(x+.084,.18,u,.047,.81,step-.072,0x814828,2);
    box(x+.113,.236,u,.021,.699,step-.148,0x623a21,2);
@@ -1872,7 +2019,7 @@ function bridgeWing(s){
    box(x,1.085,c+k*.501,.157,1.125,.056,ivory)
   }
   for(let y of [1.078,2.176])box(x,y,c,.207,.066,1.061,white);
-  group(0,2);panel(x,c-.509,x,c+.509,1.104,1.104,glass,48);group(0);
+  lightPanel(x,c-.509,x,c+.509,1.104,1.104);
   stop(x,z,.136,O-I,true);
  }
  guardPlate(F,s*O,A,s*O);
@@ -1881,7 +2028,7 @@ function bridgeWing(s){
  box(m,2.192,s*O,A-F,top-2.19,.13,white);
  for(let k of signs)box(m+.741*k,1.095,s*O,.362,1.106,.13,ivory);
  box(m,1.084,s*O,1.19,.075,.19,ivory);
- group(0,2);panel(m-.563,s*O,m+.563,s*O,1.12,1.075,glass,48);group(0);
+ lightPanel(m-.563,s*O,m+.563,s*O,1.12,1.075);
  box(m,top,z,A-F+.2,.129,O-I+.18,white);box(m,top+.128,z,A-F+.132,.028,O-I+.115,0xafaba2);
  for(let x of [F+.064,A-.071])box(x,0,s*I,.115,top,.111,ivory);
  box(m,2.26,s*I,A-F,.315,.115,white);
@@ -1945,6 +2092,40 @@ function binnacle(x,y=0){
  }
  if(!y)stop(x,0,.557,.717)
 }
+// Cut a single well through all layers of the roof. Split the slab into
+// non-overlapping strips; no hidden roof or ceiling crosses the glass.
+const skylights=[
+ [62.596,65.156,-2.36,-1.06,4,1,3.456],
+ [62.596,65.156,1.06,2.36,4,1,3.456],
+ [78.986,80.754,-.626,.626,3,2,3.274]
+];
+function roof(l,r,a,b,y,h,c,holes){
+ const xs=[...new Set([l,r,...holes.flatMap(t=>t.slice(0,2))])].sort((a,b)=>a-b);
+ function slab(x,X,z,Z){
+  if(Z-z>.0001)box((x+X)/2,y,(z+Z)/2,X-x,h,Z-z,c)
+ }
+ for(let i=1;i<xs.length;i++){
+  const x=xs[i-1],X=xs[i];let z=a;
+  for(let [left,right,lo,hi] of holes)if(left<X&&right>x){slab(x,X,z,lo);z=hi}
+  slab(x,X,z,b)
+ }
+}
+function skylight([x,X,z,Z,n,m,y]){
+ const w=(X-x)/n,d=(Z-z)/m;
+ const border=(bottom,h,c)=>{
+  for(let a of [x-.048,X+.048])box(a,bottom,(z+Z)/2,.096,h,Z-z+.192,c);
+  for(let b of [z-.048,Z+.048])box((x+X)/2,bottom,b,X-x,h,.096,c)
+ };
+ border(3.16,y-3.113,ivory);border(y+.047,.028,0xa9a99f);
+ if(m>1)border(2.518,.179,walnut);
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+  const a=x+i*w,b=z+j*d;
+  pane([a,y,b],[a+w,y,b],[a+w,y,b+d],[a,y,b+d]);
+  lights.push([0,a+w/2,y,b+d/2,w,d])
+ }
+ for(let i=1;i<n;i++)box(x+i*w,y-.057,(z+Z)/2,.058,.103,Z-z,ivory);
+ if(m>1)box((x+X)/2,y-.057,0,X-x,.105,.047,ivory)
+}
 function bridge(){
  const b=helm,X=b.face,W=b.half,A=b.aft;
  group(0);
@@ -1961,7 +2142,7 @@ function bridge(){
   box(X+.644,0,s*W,1.285,1.09,.135,ivory);stop(X+.644,s*W,1.285,.135,true);
   box(X+.644,1.068,s*W,1.319,.075,.195,oak,2);
   box(X+.644,2.282,s*W,1.306,.256,.139,ivory);
-  group(0,2);panel(X,s*W,X+1.28,s*W,1.115,1.174,glass,48);group(0);
+  lightPanel(X,s*W,X+1.28,s*W,1.115,1.174);
   for(let x of [X+.033,X+1.245,A-.049])box(x,0,s*W,.102,2.536,.142,white);
   box(X+1.712,2.297,s*W,3.272,.24,.14,white);
   // Teak chart table and the wing roof braces.
@@ -1969,16 +2150,15 @@ function bridge(){
   tube([X+1.244,1.969,s*W],[X+1.76,2.436,s*W],.041,ivory,6);
   end(A,s<0?-8.46:2.52,s<0?-2.52:8.46,11,[s*5.82],1.22,2.75);
   // Door opened back against the bulkhead, clear of the walking line.
-  box(A-.176,.05,s*7.098,.089,2.034,1.134,0x975836,2);
-  panel(A-.229,6.557*s,A-.229,7.636*s,.129,1.896,white,6);
-  panel(A-.235,6.663*s,A-.235,7.526*s,1.107,.826,0x35485a,48);
+  windowsIn((u,v)=>[A-.199,v+.05,s*u],6.531,7.665,2.034,6,[sash(7.094,.858,1.057,.826,-1)],oak);
   box(A-.253,.912,s*7.503,.065,.044,.141,brass,50);
   group(0,2);box(A+.12,0,s*5.82,.036,2.21,1.22,0x1e2d38);group(0);
   side(s*8.46,A,86,11,[64,80.6,84.63]);
  }
  for(let x=X+.43;x<A;x+=.661)box(x,2.416,0,.076,.13,2*W,ivory);
- box((A+86)/2,2.751,0,86-A+.128,.215,17.119,ivory);
- box((A+86)/2,2.955,0,86-A+.04,.221,17.04,0xc3b9a5);
+ roof(A-.064,86.064,-8.5595,8.5595,2.751,.215,ivory,skylights);
+ roof(A-.02,86.02,-8.52,8.52,2.955,.221,0xc3b9a5,skylights);
+ skylights.forEach(skylight);
  // Ventilation trunks, skylight coamings and the first casing break up the
  // roof silhouette. Keep them clear of the two stowed collapsibles.
  box(72.68,3.167,0,9.238,.614,7.079,ivory);
@@ -1986,15 +2166,12 @@ function bridge(){
  for(let s of signs){
   vent(68.86,3.858*s,.403,3.178,-1);
   vent(76.53,4.114*s,.462,3.178,1);
-  box(64.276,3.166,2.18*s,3.162,.237,1.41,ivory);
-  box(64.276,3.4,2.18*s,3.24,.088,1.524,0xac9f87);
-  for(let i=0;i<4;i++)box(63.125+.77*i,3.488,2.18*s,.667,.037,1.301,glass,48)
  }
  box(A+.115,2.514,0,.287,.296,2*W+.13,ivory);
  // The wheelhouse is a separate, flat-fronted enclosure with no centre door.
  room(A,65.4,-2.52,2.52,'Ruorihuone');
  screen(A,-2.52,2.52,b.houseWindows,2.758,true);
- group(0,1);
+ group(0,3);
  for(let z of b.orders)orderTelegraph(X+.804,z);
  wheel(59.936,1.109,0,.5715);binnacle(58.867);
  helmInstruments(X);
@@ -2007,6 +2184,7 @@ function bridge(){
   const z=s*2.52;
   box(A+.662,0,z,1.324,1.12,.124,ivory);stop(A+.662,z,1.324,.124,true);
   box(A+.662,2.164,z,1.324,.598,.124,ivory);
+  lightPanel(A+.037,z,A+1.28,z,1.12,1.045);
   for(let x of [A+.037,A+1.28])box(x,1.08,z,.127,1.12,.139,oak,2);
   side(z,A+1.32,67,6,[63.427],1.31,2.75);
   end(67,s<0?-8.46:2.52,s<0?-2.52:8.46,6,[s*5.89]);lamp(63,s*5.2);
@@ -2046,16 +2224,7 @@ function wirelessSuite(){
   box(79.91,.934,(W+.176)*s,.152,.04,.092,brass,50);
   for(const x of [78.11,79.48,80.83,82.12])box(x,2.58,(W+Z)*s/2,.112,.166,Z-W,ivory)
  }
- box((A+B)/2,2.69,0,B-A,.055,2*Z,ivory);
- // A six-light skylight, with a matching coaming on the officers' roof.
- for(let exterior of [false,true]){
-  group(0,exterior?0:1);
-  const y=exterior?3.16:2.527;
-  box(79.87,y,0,1.95,.139,1.47,exterior?ivory:walnut,2);
-  for(let i=-1;i<=1;i++)for(let s of signs)
-   box(79.87+i*.591,y+(exterior?.129:-.017),s*.314,.541,.026,.577,exterior?glass:0xe9f3ff,exterior?48:51);
-  for(let s of signs)box(79.87,y-.041,.722*s,1.976,.095,.077,ivory)
- }
+ roof(A,B,-Z,Z,2.69,.062,ivory,[skylights[2]]);
  group(0,1);
  sources.push([0,79.87,0,3.8,.87,2.48]);
  lamp(81.67,0,2.68);lamp(79.9,3.19,2.68);lamp(79.65,-3.18,2.68);
@@ -2282,7 +2451,7 @@ function aftHouse(d){
  end(b,-w,w,5,[0],1.9);end(a,-w,w,5,[0],1.9);
  if(!d)box((a+b)/2,3.051,0,b-a,.16,2*w,ivory);
  group(d,1);floorM(a,b,-w,w,3);if(d)ceiling(a,b,-w,w);
- for(let s of signs){lamp(204,2.7*s);panel(203,s*4.37,205.32,s*4.37,.89,1.33,white,18)}
+ for(let s of signs){lamp(204,2.7*s);if(d>1)panel(203,s*4.37,205.32,s*4.37,.89,1.33,white,18)}
 }
 
 
@@ -2349,7 +2518,10 @@ function gardenArch(a,b,z,s){
 function cafeParisien(){
  const a=165.7,b=187,h=height();
  room(a,b,-13.98,-8.14,'Café Parisien');
- side(-13.44,a,b,19);floorM(a,b,-13.41,-8.11,3);
+ const bays=Array.from({length:6},(_,i)=>sash(a+1.775+i*3.55,2.942,.714,1.625,-1));
+ hullWindows(-1,a,b,bays,(u,v)=>[u,v,-13.44],19);
+ stop((a+b)*.5,-13.44,b-a,.12,true);
+ floorM(a,b,-13.41,-8.11,3);
  tile(a+.04,b-.04,-10.433,-8.756,.028,0xe3d3bd,28,1.76,1.68);
  for(let z of [-10.37,-8.817])box((a+b)*.5,.029,z,b-a-.1,.002,.048,0xc29d69);
  ceiling(a,b,-13.44,-8.11,66,2.21);
@@ -2362,7 +2534,7 @@ function cafeParisien(){
  for(let i=0;i<6;i++){
   const x=a+1.775+i*3.55,X=x-1.775;
   if(i>0&&i<5)gardenArch(x-1.774,x+1.774,-8.312,-1);
-  panel(x-1.468,-13.361,x+1.468,-13.361,.711,1.648,white,70);
+  // The actual ocean is visible between the teak ledge and the transoms.
   for(let u of [-1.471,-.49,.49,1.471]){
    box(x+u,.661,-13.302,.069,1.76,.11,ivory);
    box(x+u,1.464,-13.239,.037,.157,.026,brass,50)
@@ -2433,9 +2605,10 @@ function stateroom(x,X,t,z,s){
   box(k,h-.135,u,X-x,.017,.151,brass,50)
  }
  // Deep porthole recess and a gathered pair of curtains.
- box(k,.939,z-s*.079,1.395,1.266,.095,ivory);
- for(let [R,f,m,c] of [[.454,.132,50,brass],[.412,.147,0,0x392d24],[.381,.152,50,gold],[.352,.158,70,glass]]){
-  tube([k,1.564,z-s*(f-.018)],[k,1.564,z-s*f],R,c,30,R,m,1)
+ const ring=(r,f)=>Array.from({length:32},(_,i)=>[k+r*C(T*i/32),1.564+r*S(T*i/32),z-s*f]);
+ let last=ring(.381,0);
+ for(let [R,f,m,c] of [[.357,.156,0,0x5d452e],[.38,.166,50,gold],[.412,.149,0,0x392d24],[.454,.134,50,brass],[.454,0,50,brass]]){
+  const next=ring(R,f);reveal(last,next,c,m);last=next
  }
  for(let j=0;j<12;j++)ball(k+.432*C(j*T/12),1.564+.432*S(j*T/12),z-s*.151,.017,gold,50,.017,.017,5);
  tube([k-1.024,2.181,z-s*.185],[k+1.024,2.181,z-s*.185],.026,brass,7,.026,50);
@@ -2513,14 +2686,20 @@ function cabins(a,b,w=12.8,c=5.28,cl=1,span=4.23){
  for(let s of signs){
  let t=s*(c+1.01),u=s*(c-.99);
  let doors=Array.from({length:N},(_,i)=>a+(i+.39)*dx);
- side(t,a,b,bunk?15:5,doors,1.08);side(u,a,b,bunk?15:6);
+ group(D,3);side(t,a,b,bunk?15:5,doors,1.08);side(u,a,b,bunk?15:6);group(D,1);
  if(!bunk)floorM(a,b,Math.min(t,u),Math.max(t,u),4,1.32);
  for(let i=0;i<N;i++){
  let x=a+i*dx,k=x+dx/2,m=x+dx-.62;let z=s*Math.min(w-.22,beam(k)-.49);
  if(i>0)end(x,Math.min(t,z),Math.max(t,z),bunk?15:5);
- if(D>=2&&w<=beam(x)+.7)panel(x,z,x+dx,z,0,height(),white,5,3);
+ if(D>=2){
+  const special=D===3&&a===100&&i===0;
+  let apertures=D===2?[-1,1].map(j=>sash(k+j*dx*.221,1.064,.84,1.237,0)):
+   [special?{...ports(k,.465,1.564),large:true}:ports(k,bunk?.293:.32,1.54)];
+  hullWindows(s,x,x+dx,apertures,(u,v)=>[u,v,z],5);
+  stop(k,z,dx,.1,true)
+ }
  room(x,x+dx,Math.min(t,z),Math.max(t,z),bunk?'Kolmannen luokan hytti':cl===1?'Ensimmäisen luokan hytti':'Toisen luokan hytti');
- panel(k-.39,z-s*.044,k+.39,z-s*.044,1.13,.77,white,9);
+
  if(i%2===0)lamp(k,c*s);
  let j=z-s*.83;if((j-t)*s<.78)continue;
  if(D===3&&a===100&&i===0){
@@ -2557,9 +2736,12 @@ function cabins(a,b,w=12.8,c=5.28,cl=1,span=4.23){
  }
  }
 }
-function windows(a,b,w,m=27,step=3.12){
- let n=Math.max(1,Math.floor((b-a)/step));for(let s of signs)for(let i=0;i<n;i++){
- let x=mix(a,b,(i+.5)/n),z=s*(Math.min(w,beam(x))-.111);
+function framedRow(a,b){
+ return series(a,b,Math.max(1,Math.floor((b-a)/3.12))).map(f=>sash(f.x,1.4,.79,1.533,-1))
+}
+function windows(a,b,w,m){
+ for(let s of signs)for(let {x} of framedRow(a,b)){
+ let z=s*(Math.min(w,beam(x))-.111);
  panel(x-.7,z,x+.7,z,.79,1.533,white,m);
  if(m!==9)for(let k of signs)panel(x+.736*k-.198,z-s*.035,x+.736*k+.198,z-s*.035,.214,2.27,white,8)
  }
@@ -2567,7 +2749,7 @@ function windows(a,b,w,m=27,step=3.12){
 function saloon(a,b,w,m,carpet,c,n,smoke=false){
  group(D,1);floorM(a,b,-w,w,carpet,2.98);ceiling(a,b,-w,w,40);room(a,b,-w,w,n);
  for(let s of signs){
- group(D,D===1?3:1);side(w*s,a,b,m,[a+1.56,b-1.6],1.61);
+ group(D,D===1?3:1);side(w*s,a,b,[m,framedRow(a+2.14,b-2.14)],[a+1.56,b-1.6],1.61);
  group(D,1);
  for(let x=a+3.05;x<b-1.2;x+=4.24){
  post(x,s*3.43,height(),m===7?walnut:ivory);lamp(x,s*1.53);
@@ -2584,7 +2766,8 @@ function saloon(a,b,w,m,carpet,c,n,smoke=false){
   const ex=smoke?b-.076:a+.076;
   for(let z of [1.961,3.98])sconce(ex,s*z,smoke?-1:1,1,1.722);
   sconce(smoke?a+.08:b-.08,s*3.25,smoke?1:-1);
-  for(let k=1;k<5;k++)sconce(mix(a+2.14,b-2.14,k/5),s*(w-.144),-s,0)
+  const row=framedRow(a+2.14,b-2.14);
+  for(let k=1;k<row.length;k++)sconce((row[k-1].x+row[k].x)/2,s*(w-.144),-s,0)
  }
  hearth(smoke?b-.284:a+.286,0,smoke?-1:1)
 }
@@ -2593,7 +2776,7 @@ function dining(a,b,w,mode){
  group(D,1);room(a,b,-w,w,['Ensimmäisen luokan ruokasali','À la carte -ravintola','Toisen luokan ruokasali','Kolmannen luokan ruokasali'][mode]);
  floorM(a,b,-w,w,elegant?23:1,elegant?1.55:4.65);ceiling(a,b,-w,w,elegant?40:15);
  for(let s of signs){
- side(s*w,a,b,m,[a+1.86,b-1.92]);for(let x=a+2.58;x<b-1.08;x+=4.24){
+ side(s*w,a,b,elegant?[m,framedRow(a+1.9,b-1.9)]:m,[a+1.86,b-1.92]);for(let x=a+2.58;x<b-1.08;x+=4.24){
  for(let z=3.96;z<w;z+=4.24)post(x,z*s,height(),elegant?ivory:0xcec4b2,.107);
  for(let z=2.13;z<w-.96;z+=4.24){
    if(elegant&&z<3.1)pendant(x,z*s,height(),3);else lamp(x,z*s)
@@ -2668,13 +2851,13 @@ function deckA(){
  for(let s of signs)side(s*8.46,61,86,11,[62.06,84.67]);end(61,-8.46,8.46,11,[-5,5]);
  group(1,1);cabins(61,86,8.42,4.36,1);end(86,-8.46,8.46,6,[-4.71,4.71]);hall(1);
  end(100,-9.6,9.6,5,[-5.96,2.82,6.61]);group(1,3);
- for(let s of signs)side(9.61*s,100,113.52,11,[101.5,112.09]);
+ for(let s of signs)side(9.61*s,100,113.52,s<0?11:[5,[103.54,106.9,110.13].map(x=>sash(x,2.12,.68,1.7))],[101.5,112.09]);
  group(1,1);room(100,113.52,-3,9.61,'Luku- ja kirjoitussali');
  side(-3,100,113.52,5);floorM(100,113.5,-3,9.6,33);ceiling(100,113.5,-3,9.6);
  for(let x of [102.86,107.02,110.95]){
  desk(x,-1.89,2);seat(x,-.97,pi*.5,0xa88763);
  post(x,2.876);lamp(x,4.44);table(x,6.29,0,.57,4);
- panel(x-1.06,9.564,x+1.06,9.564,.68,1.7,white,27,2);
+
  panel(x-.82,-2.974,x+.82,-2.974,1.18,1.071,white,18)}
  end(113.52,-9.61,9.61,6,[-5.7,5.7],2.08);
  saloon(113.52,131.65,9.61,6,28,0x597053,'Ensimmäisen luokan salonki');
@@ -2715,7 +2898,7 @@ function suites(){
  hearth(105.99,s*8.67);table(109.46,s*9.12,0,.55,2);lamp(108.89,7.8*s);
  palm(111.15,s*5.08);panel(111.98,s*7.18,111.98,s*9.65,1.08,1.44,white,18);
  for(let x of [102.6,106.27,112.28,115.68])seat(x,12.85*s,s*pi/2,0xbc914e,true,35);
- for(let x=101;x<118;x+=1.9)panel(x-.65,s*13.86,x+.65,s*13.86,.825,1.48,white,27)
+ hullWindows(s,100,118,series(100,118,9), (x,y)=>[x,y,13.86*s],0)
  }}
 function deckBC(d){
  group(d,1);
@@ -2774,10 +2957,9 @@ function deckBC(d){
  for(let s of signs){
   for(let x=poop;x<260;x+=2.56){
    let X=Math.min(260,x+2.56),u=s*(beam(x)-.152),v=s*(beam(X)-.152),k=(x+X)*.5;
-   panel(x,u,X,v,0,height(),ivory,15,2);
+   const apertures=X-x>1.3?[ports(k,.31,1.492)]:[];
+   hullWindows(s,x,X,apertures,(p,y)=>[p,y,mix(u,v,(p-x)/(X-x))],15,ivory);
    panel(x,u-.018*s,X,v,.081,.732,0xcebb95,2,2);
-   const p=(j,y)=>[k+j,y,mix(u,v,.5+j/(X-x))-.057*s];
-   if(X-x>1.3)q(p(-.31,1.182),p(.31,1.182),p(.31,1.802),p(-.31,1.802),white,9);
    tube([x,.839,u-s*.054],[X,.839,v-s*.054],.051,oak,5,.051,56);
    if(X-x>1.3){
     let z=(u+v)*.5-s*.391;
@@ -2799,12 +2981,12 @@ function deckBC(d){
 function shell(d){
  group(d,1);
  let [a,b]=limits[d];floors(a,b,1);floors(a,b,15,height()+.036,-20,20,true,2.1);
- let H=height(),m=d<6?5:15;
- for(let s of signs)for(let x=a;x<b;x+=2.04){
- let X=Math.min(x+2.04,b),v=(beam(x)-.098)*s,w=(beam(X)-.098)*s;
- panel(x,v,X,w,-.07,H+.163,white,m);
- if(d>6)continue;
- panel(x+.52,v-s*.148,x+1.12,w-s*.148,1.24,.61,white,9)}
+ const m=d<6?5:15;
+ // The curved inner plating is generated together with the outside shell.
+ if(d>6)for(let s of signs)for(let x=a;x<b;x+=2.04){
+  let X=Math.min(x+2.04,b);
+  panel(x,(beam(x)-.098)*s,X,(beam(X)-.098)*s,-.07,height()+.163,white,m)
+ }
  end(a,-beam(a),beam(a),m);end(b,-beam(b),beam(b),m)
 }
 function piano(x,z){
@@ -2956,7 +3138,8 @@ function deckF(){
  for(let s of signs)rail(44.78,s*3.06,54.1,s*3.06);rail(44.78,-3.06,44.78,3.06);rail(54.1,-3.06,54.1,3.06);
  cabins(58.86,75,11.92,5.22,3);end(75,-13.22,13.22,15,[-9.35,0,5]);
  room(75,91.86,-14,-4.21,'Uima-allas');side(-4.22,75,91.86,15,[77.24]);
- floorM(75,91.86,-13.55,-4.21,24,1.84);side(-13.11,75,91.86,15);
+ floorM(75,91.86,-13.55,-4.21,24,1.84);hullWindows(-1,75,91.86,Array.from({length:5},(_,i)=>ports(77.27+2.99*i,.277,1.711)),(x,y)=>[x,y,-13.11],15);
+ stop(83.43,-13.11,16.86,.12,true);
  const a=79.3,b=88.45,z=-9.15,r=2.135;
  // Posts, overhead pipes, handrails and steps informed by Olympic's swimming bath.
  const cap=0x9a6a42,metal=0xa9ada7, mid=(a+b)*.5;
@@ -3002,7 +3185,7 @@ function deckF(){
  for(let i=0;i<3;i++)box(a+.699,.057+.143*i,z-r-.669+i*.251,.761,.143,.26,oak,2);
  stop(a+.699,z-r-.399,.761,.812);
  for(let x=77.27;x<91.1;x+=2.99){
-  panel(x-.277,-13.064,x+.277,-13.064,1.434,.554,white,9);
+
   box(x,.342,-12.861,2.38,.085,.448,oak,2);stop(x,-12.861,2.38,.452);
   for(let j of signs)box(x+.945*j,.04,-12.862,.105,.325,.381,walnut)
  }
@@ -3013,7 +3196,7 @@ function deckF(){
 
  end(91.86,-13.86,13.86,5,[-9,-4.95,0,6]);
  room(91.86,108,-13.79,-6.14,'Turkkilainen kylpylä');
- side(-6.14,91.86,108,14,[96.65]);side(-13.57,91.86,108,14);
+ side(-6.14,91.86,108,14,[96.65]);side(-13.57,91.86,108,[14,[93.86,97.14,100.42,103.7,106.98].map(x=>sash(x,1.94,.74,1.32,-1))]);
  floorM(91.86,108,-13.57,-6.14,24,1.09);
  for(let x of [93.86,97.14,100.42,103.7,106.98]){
  post(x,-10.65,height(),0xa74829,.137);lamp(x,-8.51);panel(x-1.11,-13.505,x+1.11,-13.505,.74,1.32,white,13);
@@ -3093,6 +3276,7 @@ function* buildParts(){
  for(let [i,f] of [deckA,()=>deckBC(2),()=>deckBC(3),deckD,deckE,deckF,deckG,machines].entries()){
  yield decks[i+1];f();flush()
  }
+ yield 'Sovitetaan ikkunat ja runkolevyt';plating=true;shipSides();flush();plating=false
 }
 function build(){for(const part of buildParts()){}}
 
@@ -3115,7 +3299,7 @@ pin(1,183.65,.05,0,-4,'Tupakkasali','Mahonki, lasitukset ja takka')
 pin(1,197.57,5.17,177,-6,'Verantakahvila','Köynnössäleiköt ja korikalusteet')
 pin(2,19,-1.66,170,5,'Keulakansi','Ankkuriketjut ja keskiankkurin nosturi')
 pin(2,108.98,-6.99,-112,-8,'Sviitti','Ensimmäisen luokan oleskeluhuone')
-pin(2,166.932,-9.659,-23,-7,'Café Parisien','Ikkunapöydät tyyrpuurin puolella')
+pin(2,166.932,-9.659,-43,-7,'Café Parisien','Ikkunapöydät tyyrpuurin puolella')
 pin(2,167.31,.17,9,-3,'À la carte -ravintola','Erillinen ravintola')
 pin(2,263.46,0,181,-4,'Peräkansi','Lippu ja telakointisilta')
 pin(3,43.68,4.81,-25,7,'Keulan kaivokansi','Kansien väliset portaat ja etumasto')
@@ -3349,8 +3533,12 @@ flat in int kind;
 out vec4 fragColor;
 void main(){
  if(walking<.5&&P.y<.012)discard;
+ if(kind==13||kind==39||kind==43){
+  vec2 cell=vec2(kind%8,kind/8);
+  if(texture(tex,(cell+.008+fract(tc)*.984)/8.).a<.405)discard;
+ }
  if(pass==5){
-  if(P.y>20.59||kind==39||kind==49||kind==51||kind==64)discard;
+  if(P.y>20.59||kind==39||kind==49||kind==64)discard;
   if(kind==36&&texture(tex,(vec2(4.,4.)+.008+fract(tc)*.984)/8.).a<.45)discard;
  }
  fragColor=vec4(1.);
@@ -3463,16 +3651,7 @@ void main(){
  vec4 t=textureGrad(tex,uv,dFdx(w),dFdy(w));
  if(t.a<.405)discard;
  al*=t.rgb;
- if((m==9||m==10||m==11||m==27)&&t.b>t.r+.036){al=mix(al,vec3(1.,.67,.279),night*.79);lit=night*.7;}
- if(m==13||m==27)lit+=.24;
- if((m==9||m==10||m==11||m==27)&&t.b>t.r+.036){
-  vec3 ray=reflect(-view,n);
-  float reflection=smoothstep(-.25,.25,ray.y);
-  vec3 ambientSky=mix(vec3(.141,.259,.303),skyColor(ray),reflection);
-  float reflectionLevel=mix(.5,.142,night);
-  al=mix(al,ambientSky,reflectionLevel*(.54+.46*ndv));
-  al+=warm*(1.-night)*.157;lacquer=.97;
- }
+ if(m==13)lit+=.24;
  }
  float rough=hash2(P.xz*36.+P.y*vec2(67.,18.));
  if(m==53){vec2 pos=vec2(atan(n.z,n.x)*5.1,P.y*.716);
@@ -3499,16 +3678,6 @@ void main(){
   }
   if(m==78)al*=1.-.137*smoothstep(.49,.53,fract((y+.03)/2.74))*(1.-smoothstep(.51,.68,fract((y+.03)/2.74)));
  }
- if(m==79){
-  vec2 pos=tc*2.-1.;float r=length(pos);
-  if(r>1.)discard;
-  vec3 u=vec3(n.z,0.,-n.x);
-  float bevel=smoothstep(.688,.807,r)*(1.-smoothstep(.83,.974,r));
-  n=normalize(n+bevel*(pos.x*u-vec3(0.,pos.y,0.)));
-  al=mix(vec3(.021,.055,.073),vec3(.288,.255,.192),smoothstep(.649,.712,r));
-  if(r>.87)al=col.rgb*.76;
- }
-
  if(m==1||m==2||m==15||m==50)al*=.933+.106*rough;
  if(m==60){
   al*=.939+.062*rough;
@@ -3581,12 +3750,6 @@ void main(){
   al=mix(al,reflected,.38+.57*fres);
   al*=.846+.154*smoothstep(.0,.109,min(min(tc.x,1.-tc.x),min(tc.y,1.-tc.y)));
   sunLit=vec3(.842);
- }
- if(m==51){
-  float glow=pow(max(.0,1.-length(P.xz-vec2(92.1,0.))*.241),.8);
-  al=mix(vec3(.776,.887,.977),vec3(1.18,1.121,.949),glow+.092*rough+.11*ndv);
-  al=mix(al,vec3(.136,.172,.31)+vec3(.627,.357,.137)*glow,night);
-  lit=.89;
  }
  if(m==52){
  vec2 t=P.xz*vec2(4.4,6.);
@@ -3699,20 +3862,6 @@ void main(){
   vec3 reflected=texture(refTex,coords).rgb;
   colr=.878*reflected*vec3(.977,1.,.959)+vec3(.052,.054,.04)+.011*rough;
  }
- if(m==70){
-  // Distant sea seen through the window, aligned with the actual eye direction.
-  vec3 ray=-view;
-  float roll=max(.025,abs(ray.y));
-  vec2 ocean=(P.xz+ray.xz*max(P.y,1.)/roll)*vec2(.714,1.436);
-  float small=noise(ocean+time*.754)*.41+.36*noise(ocean*2.6-time*.358);
-  float haze=exp(-roll*6.8);
-  vec3 sea=mix(vec3(.028,.179,.235)+small*vec3(.303,.401,.468),vec3(.602,.741,.838),haze);
-  sea+=pow(clamp(small*1.6,0.,1.),9.)*vec3(.574,.551,.397)*smoothstep(.056,.2,roll);
-  vec3 day=mix(sea,skyColor(ray)*1.17,smoothstep(-.011,.003,ray.y));
-  vec3 eve=mix(vec3(.082,.134,.206)+small*.184,skyColor(ray)*.79,smoothstep(-.015,.003,ray.y));
-  vec3 inside=vec3(.677,.56,.365)*(.68+.32*cos(rev.x*12.));
-  colr=mix(mix(day,eve,night),inside,.067+.249*fres+.213*night)+.066*lobe;
- }
  if(m==65){
   // The smoke room grate is the only animated fire.
   float h=1.-tc.y;
@@ -3740,19 +3889,11 @@ void main(){
  if(m==43){
   colr=al*mix(vec3(1.249,1.261,1.281),vec3(.612,.471,.32),night)+colr*.09;
  }
- if(m==27||m==13){
+ if(m==13){
   vec3 backlight=mix(vec3(.982,1.117,1.346),vec3(.456,.332,.275),night);
-  colr+=al*backlight*(m==27?.472:.262);
+  colr+=al*backlight*.262;
  }
  if(m==56)colr+=.161*skyColor(rev)*fres;
- if(m==79){
-  vec2 pt=tc*2.-1.;
-  float r=length(pt);
-  float cabin=noise(floor(P.xy*vec2(.741,.369))+.1);
-  vec3 interior=mix(vec3(.036,.073,.102),vec3(.57,.693,.72),smoothstep(-.179,.26,rev.y)*.61);
-  vec3 glass=mix(interior,vec3(.932,.616,.294),night*smoothstep(.23,.48,cabin)*(.79+.31*cabin));
-  colr=mix(glass,colr+vec3(.62,.528,.407)*spec,smoothstep(.664,.738,r));
- }
  if(m==54||m==80||m==78){
   vec3 reflected=skyColor(rev)*(.016+.027*fres)*(.14+.86*smoothstep(-.01,.35,rev.y));
   float low=1.-smoothstep(.0,3.8,P.y);
@@ -3775,6 +3916,25 @@ void main(){
  float polish=(pass==0&&walking>.5&&n.y>.963&&eye.y>P.y)?(m==3?.32:m==24?.239:m==23?.174:m==52?.46:0.):0.;
  fragColor=vec4(colr,pass==0?polish:1.);
 }`;
+// Render last, after water and sky. Reflections strengthen at a grazing
+// angle. Alpha on the scene target belongs to the floor reflection pass.
+const fPane=`
+in vec3 P,N;
+out vec4 fragColor;
+void main(){
+ vec3 toEye=normalize(eye-P),n=normalize(N);
+ float cosine=clamp(abs(dot(n,toEye)),0.,1.);
+ vec3 r=reflect(-toEye,n);
+ float edge=pow(1.-cosine,4.);
+ float flash=pow(max(0.,dot(r,sun)),192.);
+ float horizon=smoothstep(-.097,.12,r.y);
+ vec3 light=mix(vec3(.096,.235,.293),skyColor(r),.17+.77*horizon);
+ light=mix(light,vec3(.864,.616,.331),night*(.23+.14*horizon));
+ float glint=.036*smoothstep(.935,.999,cos(dot(P,vec3(3.2,1.63,2.186))+dot(r,vec3(6.,3.,5.))));
+ float a=.15+.49*edge+.41*flash+glint;
+ fragColor=vec4(light+flash*vec3(.71,.61,.43)+glint,min(a,.76));
+}`;
+let paneShader;
 const vSky=`
 out vec2 pos;
 void main(){
@@ -4002,7 +4162,7 @@ function buffer(w,h,depthOnly=false,readDepth=false){
 async function initGL(){
  vanityKey='';let g=gl;
  depthScene=program(vModel,fDepth);
- await phase('Materiaalien valaistus');scene=program(vModel,helpers+fModel);
+ await phase('Materiaalien valaistus');scene=program(vModel,helpers+fModel);paneShader=program(vModel,helpers+fPane);
  await phase('Meri ja taivas');sky=program(vSky,helpers+fSky);finish=program(vSky,fFinish);
  await phase('Pintamateriaalit');atlas=texture(paint(),false,true);
  await phase('Materiaalien viimeistely');randMap=texture(makeNoise(),true);
@@ -4028,10 +4188,18 @@ function use(program,pass,t){
  maps.forEach(([k,x],i)=>{if(u[k]){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);g.uniform1i(u[k],i)}})
 }
 function visible(b,pass){
+ if(b.zone===glazing&&pass!==0)return false;
  if(pass===5)return b.d<=1&&b.zone!==2&&b.hi[0]>85.7&&b.lo[0]<100.2&&b.lo[1]<20.59;
  if(pass===1)return b.zone===0||b.zone===3;
  if(pass===4)return b.d===3&&b.hi[0]>=100.19&&b.lo[0]<=104.26&&(player.z>0?b.hi[2]>4.21:b.lo[2]<-4.21);
- if(!walking)return b.zone!==1;
+ if(!walking){
+  if(b.zone!==1)return !pass&&(bridgeView||zoom>1.01)?inView(b):true;
+  if(pass!==0||(!bridgeView&&zoom<2.1))return false;
+  // Include furnishings behind the actual pane in a magnified view.
+  // The lens offset matters when the user has panned a pinched view.
+  if(bridgeView&&(b.lo[0]>92||b.hi[1]<11))return false;
+  return inView(b)
+ }
  if(b.zone===2)return false;
  const X=cam.eye[0],Y=cam.eye[1],Z=cam.eye[2];
  if(b.decorate){
@@ -4047,11 +4215,15 @@ function visible(b,pass){
  if(b.zone===1||b.zone===3){
   if(X<b.lo[0]-52||X>b.hi[0]+52||Y<b.lo[1]-3.2||Y>b.hi[1]+3.2)return false
  }else if(Y>b.hi[1]+9||Y<b.lo[1]-9)return false;
- // Exact support point of each bounding box against the four frustum planes.
- const f=cam.f;
+ return inView(b)
+}
+function inView(b){
+ // Exact support point against each of the four off-axis frustum planes.
+ const [X,Y,Z]=cam.eye,f=cam.f;
  for(let i=0;i<4;i++){
   const ax=i<2?cam.R:cam.U,k=(i%2?1:-1)*cam.lens[i>>1];
-  let p=f[0]+k*ax[0],q=f[1]+k*ax[1],r=f[2]+k*ax[2];
+  const t=1-(i%2?1:-1)*cam.offset[i>>1];
+  let p=t*f[0]+k*ax[0],q=t*f[1]+k*ax[1],r=t*f[2]+k*ax[2];
   if(p*((p>0?b.hi:b.lo)[0]-X)+q*((q>0?b.hi:b.lo)[1]-Y)+r*((r>0?b.hi:b.lo)[2]-Z)<-.25)return false
  }
  return true
@@ -4065,10 +4237,12 @@ function drawPass(pass,t){
  g.bindFramebuffer(g.FRAMEBUFFER,b?b.f:null);g.viewport(0,0,b?b.w:g.drawingBufferWidth,b?b.h:g.drawingBufferHeight);
  g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
  const shader=pass===1||pass===5?depthScene:scene;
- use(shader,pass,t);g.bindVertexArray(model);
- let order=packs.filter(v=>visible(v,pass));
+ let order=[],transparent=[];
+ for(const v of packs)if(visible(v,pass))(v.zone===glazing?transparent:order).push(v);
  if(walking)order.sort((a,b)=>Math.abs(a.mid[0]-player.x)-Math.abs(b.mid[0]-player.x));
- for(let v of order){
+ const submit=(shader,list)=>{
+ use(shader,pass,t);g.bindVertexArray(model);
+ for(let v of list){
  if(shader.u.deck)g.uniform1f(shader.u.deck,v.d);
  g.bindBuffer(g.ARRAY_BUFFER,v.g);
  g.uniform3fv(shader.u.origin,v.lo);g.uniform3fv(shader.u.span,v.span);
@@ -4079,9 +4253,18 @@ function drawPass(pass,t){
  g.vertexAttribPointer(4,2,g.UNSIGNED_SHORT,false,20,14);
  g.drawArrays(g.TRIANGLES,0,v.count)
  }
- g.bindVertexArray(null);
+ g.bindVertexArray(null)
+ };
+ submit(shader,order);
  if(!pass){
   use(sky,0,t);g.drawArrays(g.TRIANGLES,0,3);
+  if(transparent.length){
+   // Test against opaque depth, but never let a pane hide another pane.
+   transparent.sort((a,b)=>dot(b.mid,cam.f)-dot(a.mid,cam.f));
+   g.depthMask(false);g.enable(g.BLEND);
+   g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);
+   try{submit(paneShader,transparent)}finally{g.disable(g.BLEND);g.depthMask(true)}
+  }
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.DEPTH_TEST);
   use(finish,3,t);g.drawArrays(g.TRIANGLES,0,3);
   g.enable(g.DEPTH_TEST)
@@ -4343,7 +4526,10 @@ function animate(t){
  let level=walking?player.d:0,k=1/(1+.5*level);lastSound=t;
  sound.gain.gain.setTargetAtTime(.034+.144*k,sound.c.currentTime,.45);
  sound.hum.gain.setTargetAtTime(.012+.086*(level/8)**2,sound.c.currentTime,.45)}
- let delay=dirty?0:walking&&player.d>1&&player.d!==6?1400:43;
+ // Preserve the low idle rate in enclosed rooms. Keep the waves moving
+ // when the visitor stops to look through a lower-deck window.
+ const nearWindow=walking&&player.d<=6&&Math.abs(player.z)>5&&S(yaw)*Math.sign(player.z)>.126;
+ let delay=dirty?0:walking&&player.d>1&&player.d!==6?(nearWindow?67:1400):43;
  if(t-painted>=delay){
  if(fence){
  let result=gl.clientWaitSync(fence,0,0);

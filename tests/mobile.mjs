@@ -34,7 +34,7 @@ chrome.stdio[4].on('data',d=>{
  }
 });
 chrome.on('exit',code=>{for(let p of pending.values())p.fail(Error('Chrome exited '+code))});
-const timeout=setTimeout(()=>{chrome.kill();process.exitCode=1;console.log('Time limit reached')},325000);
+const timeout=setTimeout(()=>{chrome.kill();process.exitCode=1;console.log('Time limit reached')},510000);
 const wait=n=>new Promise(r=>setTimeout(r,n));
 async function js(expression){
  const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -176,6 +176,28 @@ try{
  await js("go("+i+");$('hint').style.opacity=0;render(1.3)");
  await capture('place-'+i)
  }
+ // Compare a live view with the exact same camera and clock but without
+ // glass. Water must keep moving behind the translucent layer. Read at
+ // the centre of a café pane, clear of the horizontal and vertical bars.
+ const glazingResult=await js(`(()=>{
+  go(15);player.x=174.575;player.z=-10.15;yaw=-pi/2;pitch=-.071;
+  const old=visible;
+  function sample(t){
+   render(t);
+   const p=new Uint8Array(32*32*4);
+   gl.readPixels((V().width>>1)-16,(V().height>>1)-16,32,32,gl.RGBA,gl.UNSIGNED_BYTE,p);
+   return p
+  }
+  const difference=(a,b)=>a.reduce((n,val,i)=>n+Math.abs(val-b[i]),0)/(32*32*3);
+  const a=sample(1),b=sample(7);
+  let bare;
+  try{visible=(p,pass)=>p.zone!==glazing&&old(p,pass);bare=sample(1)}
+  finally{visible=old}
+  return [difference(a,b),difference(a,bare),gl.isEnabled(gl.BLEND),gl.getParameter(gl.DEPTH_WRITEMASK),gl.getError()]
+ })()`);
+ console.log('Live sea and glass pixel differences',glazingResult);
+ assert(glazingResult[0]>.4&&glazingResult[1]>.4&&glazingResult[1]<55);
+ assert.deepEqual(glazingResult.slice(2),[false,true,0]);
  // The vanity must update for a change of position and use the same buffer
  // for the opposite wall after a turn in place.
  await js('go(20);player.x=101.7;player.z=8.5;yaw=pi;pitch=-.13;render(1.3)');

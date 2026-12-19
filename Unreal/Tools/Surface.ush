@@ -17,18 +17,22 @@ if((k>0.5 && k<47.5 && k!=2.) || (k>=66.&&k<=69.)||(k>=81.&&k<=88.)){
     float4 stamp=Texture2DSampleGrad(Atlas,AtlasSampler,q,dx*.12275,dy*.12275);
     ink*=stamp.rgb;
     opacity=stamp.a;
-    if((k==9.||k==10.||k==11.||k==27.)&&stamp.b>stamp.r+.035){
-        float3 window=lerp(float3(.13,.25,.35),float3(.65,.79,.9),saturate(.6+r.z));
-        ink=lerp(ink,lerp(window,float3(1.,.72,.39),Dusk),.45+.36*edge);
-    }
+}
+// Thin, two-sided panes. Blend the actual scene behind the mesh, including
+// the ocean plane on the lower decks. This applies at both detail levels.
+if(k==70.){
+    float horizon=smoothstep(-.097,.12,r.z);
+    float3 sky=lerp(float3(.64,.81,.9),float3(.18,.44,.73),saturate(r.z));
+    float3 glass=lerp(float3(.09,.21,.27),sky,.17+.77*horizon);
+    glass=lerp(glass,float3(.76,.47,.29),Dusk*.37);
+    float glint=pow(saturate(dot(r,normalize(float3(-.72,.47,.52)))),192.);
+    return float4(pow(saturate(glass+glint*.71),2.2),min(.76,.15+.49*edge+.41*glint));
 }
 // This is a uniform branch shared by the entire draw. Keep the atlas and
 // its alpha (including thin railings), omit secondary maps and specular work.
 [branch] if(Economy>.5){
     if(k==52.)ink=float3(.094,.395,.426);
     if(k==65.)ink=lerp(float3(.14,.059,.02),float3(1.,.43,.087),saturate(uv.y));
-    if(k==70.)ink=lerp(float3(.09,.26,.34),float3(.56,.72,.83),step(0.,-v.z))*(1.-Dusk*.54);
-    if(k==79.&&length(frac(uv)*2.-1.)<.75)ink=lerp(float3(.085,.18,.26),float3(.64,.42,.24),Dusk);
     return float4(pow(saturate(ink),2.2),opacity);
 }
 float shine=pow(saturate(dot(r,normalize(float3(-.72,.47,.52)))),22.);
@@ -42,11 +46,6 @@ if(k==54.||k==78.||k==80.){
     float3 plate=Texture2DSampleGrad(Steel,SteelSampler,uv,dx,dy).rgb;
     ink*=plate.b*(.94+.34*(plate.x-plate.y));
     ink+=float3(.048,.075,.096)*(.36*edge+shine);
-}
-if(k==79.){
-    float rad=length(frac(uv)*2.-1.);
-    float3 glass=lerp(float3(.036,.103,.15),float3(.37,.48,.56),saturate(r.z+.33));
-    ink=lerp(lerp(glass,float3(.84,.6,.35),Dusk*.68),ink+.29*shine,smoothstep(.72,.79,rad));
 }
 if(k>=81.&&k<=85.){
     float gleam=smoothstep(.904,.974,dot(r,normalize(float3(.79,-.45,.43))));
@@ -62,11 +61,10 @@ if(k==48.||k==71.){
     float2 bevel=min(frac(uv),1.-frac(uv));
     ink*=.846+.154*smoothstep(0.,.109,min(bevel.x,bevel.y));
 }
-if(k==52.||k==70.||k==65.){
-    float2 p=k==70.?float2(v.x+v.y,v.z):uv;
+if(k==52.||k==65.){
+    float2 p=uv;
     float w=Texture2DSampleGrad(NoiseTex,NoiseTexSampler,p*.112+float2(0.,Clock*.034),dx*.053,dy*.053).r;
     if(k==65.)ink=lerp(float3(.05,.022,.01),float3(1.,.37,.07),smoothstep(.41,.84,w+uv.y*.63));
     if(k==52.)ink=float3(.1,.43,.45)*(.68+.5*w)+.21*edge;
-    if(k==70.)ink=lerp(float3(.07,.24,.31)+w*.078,float3(.53,.73,.89),smoothstep(-.018,.021,-v.z))*(1.-Dusk*.54);
 }
 return float4(pow(saturate(ink),2.2),opacity);

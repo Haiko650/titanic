@@ -71,6 +71,19 @@ int main(int argc,char** argv){
     assert(governor.lean);
     for(int i=0;i<405;i++)governor.Sample(1./30.);
     assert(!governor.lean);
+    for(int deck=0;deck<=6;deck++){
+        int id=0;
+        while(id<PlaceCount&&Places[id].deck!=deck)++id;
+        assert(id<PlaceCount);
+        bool hasGlass=false,hasSea=false;
+        for(int j=0;j<PartCount;j++){
+            const Chunk& c=Parts[j];
+            if(Select(c,At(id),false,true,1.)==Level::None)continue;
+            if(c.zone==6&&c.deck==deck)hasGlass=true;
+            if(c.zone==5)hasSea=true;
+        }
+        assert(hasGlass&&hasSea);
+    }
     for(bool lean : {false,true}){
         int overview=0,all=0;
         for(double zoom:{1.,2.,6.,22.}){

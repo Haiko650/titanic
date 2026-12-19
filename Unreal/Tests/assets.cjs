@@ -12,9 +12,11 @@ assert.equal(r.stops[41].name,'Lähetinhuone');
 assert.equal(r.stops[42].name,'Sähköttäjien hytti');
 assert.equal(r.stops[39].name,'Ruorihuone');
 assert.equal(r.stops[40].name,'Siltasiipi · paapuuri');
-assert.equal(r.full+r.dropped,1145806);
+assert.equal(r.full+r.dropped,1252552);
 assert.equal(r.guards,224);
-assert.equal(r.obstacles,2578);
+assert.equal(r.obstacles,2792);
+assert(r.apertures>=1200&&r.paired>=290);
+assert.deepEqual([...new Set(r.chunks.filter(c=>c[1]===6).map(c=>c[0]))].sort(),[0,1,2,3,4,5,6]);
 assert.equal(r.bridge.windows,9);
 assert.equal(r.bridge.houseWindows,5);
 assert.equal(r.bridge.orders.length,5);
@@ -38,6 +40,8 @@ for(let i=0;i<r.chunks.length;i++)for(let lod=0;lod<2;lod++){
         if(Math.abs(len-1.)>.005)throw Error('Nonunit normal '+i+' '+k+' '+len);
         const m=v[k+11];
         if(!Number.isInteger(m)||m<0||m>90||m!==v[k-k%48+11])throw Error('Bad material code '+i);
+        if((m===70)!==(c[1]===6))throw Error('Mixed glass and solid materials');
+        if([13,39,43].includes(m)&&!v[k+15])throw Error('Missing openwork cutout');
         if(v[k+15])alpha=true;else solid=true;
         const x=v[k]*.01,y=v[k+2]*.01,z=v[k+1]*.01;
         if(x<c[3]-.001||x>c[6]+.001||y<c[4]-.001||y>c[7]+.001||z<c[5]-.001||z>c[8]+.001)

@@ -76,13 +76,13 @@ template<class T>
 T* Node(UMaterial* M,int32 Y) {
     return CastChecked<T>(UMaterialEditingLibrary::CreateMaterialExpression(M,T::StaticClass(),-1150,Y));
 }
-UMaterial* Material(const FString& Name, bool Ocean, bool Mask, const TArray<UTexture2D*>& Images) {
+UMaterial* Material(const FString& Name, bool Ocean, bool Mask, const TArray<UTexture2D*>& Images, bool Glass=false) {
     FString Code;
     const auto File=FPaths::Combine(FPaths::ProjectDir(),TEXT("Tools"),Ocean?TEXT("Ocean.ush"):TEXT("Surface.ush"));
     if(!FFileHelper::LoadFileToString(Code,*File))return nullptr;
     auto* M=Asset<UMaterial>(Name);
     M->TwoSided=true;
-    M->BlendMode=Mask?BLEND_Masked:BLEND_Opaque;
+    M->BlendMode=Glass?BLEND_Translucent:(Mask?BLEND_Masked:BLEND_Opaque);
     M->OpacityMaskClipValue=.405f;
     M->SetShadingModel(MSM_Unlit);
     auto* Shader=Node<UMaterialExpressionCustom>(M,0);
@@ -125,14 +125,15 @@ UMaterial* Material(const FString& Name, bool Ocean, bool Mask, const TArray<UTe
         Swizzle->Input.Connect(0,Shader);
         return UMaterialEditingLibrary::ConnectMaterialProperty(Swizzle,TEXT(""),Property);
     };
-    if(!Output(false,MP_EmissiveColor)||(Mask&&!Output(true,MP_OpacityMask)))return nullptr;
+    if(!Output(false,MP_EmissiveColor)||(Mask&&!Output(true,MP_OpacityMask))
+       ||(Glass&&!Output(true,MP_Opacity)))return nullptr;
     M->PostEditChange();
     if(!Save(M))return nullptr;
     M->AddToRoot();
     return M;
 }
 
-bool Fill(UStaticMesh* Mesh,int32 Index,int32 Lod,UMaterial* Solid,UMaterial* Mask,UMaterial* Water) {
+bool Fill(UStaticMesh* Mesh,int32 Index,int32 Lod,UMaterial* Solid,UMaterial* Mask,UMaterial* Water,UMaterial* Glass) {
     const FString File=Source(FString::Printf(TEXT("S%d_%d.mesh"),Index,Lod));
     TArray<uint8> Data;
     if(!FFileHelper::LoadFileToArray(Data,*File)||Data.Num()<8||FMemory::Memcmp(Data.GetData(),"RMS2",4)!=0)return false;
@@ -163,8 +164,8 @@ bool Fill(UStaticMesh* Mesh,int32 Index,int32 Lod,UMaterial* Solid,UMaterial* Ma
     auto Slots=Attr.GetPolygonGroupMaterialSlotNames();
     TMap<int32,FPolygonGroupID> Groups;
     TMap<FVector3f,FVertexID> Vertices;
-    const FName Names[]={FName(TEXT("Timber")),FName(TEXT("Lattice")),FName(TEXT("Sea"))};
-    UMaterial* Materials[]={Solid,Mask,Water};
+    const FName Names[]={FName(TEXT("Timber")),FName(TEXT("Lattice")),FName(TEXT("Sea")),FName(TEXT("Glass"))};
+    UMaterial* Materials[]={Solid,Mask,Water,Glass};
     for(int32 I=0;I<Triangles;I++){
         FVertexInstanceID Face[3];
         int32 Group=0;
@@ -181,7 +182,7 @@ bool Fill(UStaticMesh* Mesh,int32 Index,int32 Lod,UMaterial* Solid,UMaterial* Ma
             const auto Axis=FMath::Abs(N.Z)<.9f?FVector3f(0,0,1):FVector3f(1,0,0);
             Tangents[VI]=FVector3f::CrossProduct(Axis,N).GetSafeNormal();Signs[VI]=1;
             for(int32 J=0;J<5;J++)UVs.Set(VI,J,FVector2f(A[6+2*J],A[7+2*J]));
-            Group=A[11]>=89.f?2:(A[15]>.5f?1:0);
+            Group=A[11]==70.f?3:(A[11]>=89.f?2:(A[15]>.5f?1:0));
         }
         if(!Groups.Contains(Group)){
             auto Id=Desc->CreatePolygonGroup();Groups.Add(Group,Id);Slots[Id]=Names[Group];
@@ -193,14 +194,14 @@ bool Fill(UStaticMesh* Mesh,int32 Index,int32 Lod,UMaterial* Solid,UMaterial* Ma
     return !Reader.IsError();
 }
 
-bool Piece(int32 Index,UMaterial* Base,UMaterial* Cutout,UMaterial* Water) {
+bool Piece(int32 Index,UMaterial* Base,UMaterial* Cutout,UMaterial* Water,UMaterial* Glass) {
     auto* Mesh=Asset<UStaticMesh>(FString::Printf(TEXT("S%d"),Index));
     Mesh->bAllowCPUAccess=false;
     Mesh->bAutoComputeLODScreenSize=false;
     Mesh->SetLightMapCoordinateIndex(0);
-    if(!Fill(Mesh,Index,0,Base,Cutout,Water))return false;
+    if(!Fill(Mesh,Index,0,Base,Cutout,Water,Glass))return false;
     const FString Low=Source(FString::Printf(TEXT("S%d_1.mesh"),Index));
-    if(FPaths::FileExists(Low)&&!Fill(Mesh,Index,1,Base,Cutout,Water))return false;
+    if(FPaths::FileExists(Low)&&!Fill(Mesh,Index,1,Base,Cutout,Water,Glass))return false;
     TArray<FText> Errors;
     Mesh->Build(true,&Errors);
     FAssetCompilingManager::Get().FinishAllCompilation();
@@ -224,9 +225,10 @@ int32 UShipBakeCommandlet::Main(const FString&) {
     auto* Solid=Material(TEXT("M_Ship"),false,false,Images);
     auto* Cutout=Material(TEXT("M_Openwork"),false,true,Images);
     auto* Ocean=Material(TEXT("M_Ocean"),true,false,Images);
-    if(!Solid||!Cutout||!Ocean)return 5;
+    auto* Glass=Material(TEXT("M_Glass"),false,false,Images,true);
+    if(!Solid||!Cutout||!Ocean||!Glass)return 5;
     for(int32 I=0;I<Num;I++){
-        if(!Piece(I,Solid,Cutout,Ocean)){
+        if(!Piece(I,Solid,Cutout,Ocean,Glass)){
             UE_LOG(LogTemp,Error,TEXT("Static mesh S%d failed"),I);return 6;
         }
         if(I%20==19){

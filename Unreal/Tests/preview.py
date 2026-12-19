@@ -62,7 +62,7 @@ def compile_shader(name):
     source+="""
 void main(){
     shade();
-    if(_entryPointOutput.w<.405)discard;
+    if(abs(Tex2.y-70.)>.25 && _entryPointOutput.w<.405)discard;
     _entryPointOutput.rgb=pow(_entryPointOutput.rgb,vec3(1./2.2));
 }
 """
@@ -118,15 +118,27 @@ def render(label, face=None):
         prog['rightv'].value=tuple(r);prog['up'].value=tuple(u)
         prog['lens'].value=(1./tx,ratio/tx);prog['timeOfDay'].value=float(evening);prog['reduced'].value=float(lean)
     fbo.clear(.02,.04,.06,1)
-    for n,l,j,lod in selection:
-        if n!=i or l!=int(lean):continue
-        prog=ocean if info['chunks'][j][1]>3 else surface
+    visible=[(j,lod) for n,l,j,lod in selection if n==i and l==int(lean)]
+    def order_key(item):
+        c=info['chunks'][item[0]]
+        if c[1]!=6:return (0,0.)
+        centre=(np.array(c[3:6])+c[6:9])*.5
+        return (1,-float(centre[[0,2,1]]@f))
+    for j,lod in sorted(visible,key=order_key):
+        zone=info['chunks'][j][1]
+        if zone==6:
+            ctx.enable(gl.BLEND)
+            ctx.blend_func=gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA
+            fbo.depth_mask=False
+        prog=ocean if zone in (4,5) else surface
         data=np.fromfile(src/f'S{j}_{lod}.mesh',dtype='<f4',offset=8).reshape(-1,16)
         data[:,6:]=data[:,6:].astype(np.float16)
         buf=ctx.buffer(data.tobytes())
         layout=[(buf,'3f 3f 2f 2f 2f 2f 2f','position','normal','a','b','c','d','e')]
         va=ctx.vertex_array(prog,layout,skip_errors=True)
         va.render(mode=gl.TRIANGLES);va.release();buf.release()
+    fbo.depth_mask=True
+    ctx.disable(gl.BLEND)
     if samples:ctx.copy_framebuffer(resolved,fbo)
     result=Image.frombytes("RGB",(W,H),resolved.read(components=3)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     if face is None:

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081923">
-<title>RMS Titanic · Radioasema ja komentosilta 360°</title>
+<title>RMS Titanic · Näkymät ikkunoista 360°</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--ink:#071c28;--gold:#ffda94;--edge:clamp(14px,3vw,34px);--left:max(var(--edge),env(safe-area-inset-left));--right:max(var(--edge),env(safe-area-inset-right));--top:max(16px,env(safe-area-inset-top));--bottom:max(15px,env(safe-area-inset-bottom))}
@@ -54,8 +54,8 @@ p{font-size:13px;color:#c3d4d7;line-height:1.5;margin:5px 0 18px}
 <div class="shade"></div>
 <header><div aria-live="polite">
 <strong>RMS TITANIC · 1912</strong>
-<h1 id="room">Radiohuone</h1>
-<span id="deck">Venekansi · 360° esikatselu</span></div>
+<h1 id="room">Café Parisien</h1>
+<span id="deck">B-kansi · 360° esikatselu</span></div>
 <button id="lighting" aria-label="Vaihda iltaan">
 <svg viewBox="0 0 24 24"><path id="symbol" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg><span>Ilta</span></button>
 <button id="full" aria-label="Koko näyttö"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
@@ -72,7 +72,7 @@ p{font-size:13px;color:#c3d4d7;line-height:1.5;margin:5px 0 18px}
 <button id="close" aria-label="Sulje"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
 <strong>RMS TITANIC · 1912</strong><h2 id="heading">Valitse tila</h2>
 <div id="tiles"></div>
-<p>Näkymissä 1–4 voit tutkia komentosiltaa ja näkymissä 5–7 radioasemaa. Radiohuoneen Kuuntele-painike soittaa Titanicin kutsutunnuksen morsena. Vedä kuvaa kääntyäksesi ja napauta kuuta nähdäksesi iltavalaistuksen. Panoraamat on piirretty Unreal-projektia varten muunnetusta laivamallista erillisellä testiohjelmalla. Pelisovelluksessa voit myös kävellä.</p>
+<p>Ikkunanäkymiä voit katsella kahvilassa, hytissä ja luku- ja kirjoitussalissa. Näkymissä 1–4 voit tutkia komentosiltaa ja näkymissä 5–7 radioasemaa. Radiohuoneen Kuuntele-painike soittaa Titanicin kutsutunnuksen morsena. Vedä kuvaa kääntyäksesi ja napauta kuuta nähdäksesi iltavalaistuksen. Panoraamat on piirretty Unreal-projektia varten muunnetusta laivamallista erillisellä testiohjelmalla. Pelisovelluksessa voit myös kävellä.</p>
 </section></div>
 <script id="data" type="application/json">__SHIP_VIEWS__</script>
 <script>
@@ -263,6 +263,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();e
 canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
 canvas.addEventListener('webglcontextrestored',()=>{try{init();load(index,true)}catch{flat()}});
 try{init()}catch{gl=null}
-load(Math.max(0,locations.findIndex(p=>p.title==='Radiohuone')));setTimeout(dismiss,4400);
+load(Math.max(0,locations.findIndex(p=>p.title==='Café Parisien')));setTimeout(dismiss,4400);
 </script>
 </body></html>

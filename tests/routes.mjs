@@ -4,7 +4,7 @@ import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 const html=fs.readFileSync('index.html','utf8');
 const code=html.split('<script>').pop().split('</script>')[0];
-const {graph,views}=runInNewContext(code+`
+const {graph,views,through}=runInNewContext(code+`
 build();
 function verifyGuards(){
  const close=(a,b)=>Math.abs(a-b)<.016;
@@ -69,6 +69,50 @@ function verifyGuards(){
  }
 }
 verifyGuards();
+// Axis-aligned rays go through the mesh, not a second representation of
+// the floor plan. Both directions must intersect exactly one glass triangle
+// and zero opaque triangles from the jamb all the way through the plating.
+function verifyGlass(){
+ function check(axis,point,from,to){
+  let glassHits=0;
+  const u=(axis+1)%3,v=(axis+2)%3,x=point[u],y=point[v];
+  const lo=Math.min(from,to),hi=Math.max(from,to);
+  for(const p of packs){
+   if(p.hi[axis]<lo||p.lo[axis]>hi||p.lo[u]>x||p.hi[u]<x||p.lo[v]>y||p.hi[v]<y)continue;
+   const a=p.data;
+   for(let i=0;i<p.n;i+=36){
+    const U=i+u,V=i+v,t=x-a[U],r=y-a[V];
+    const b=a[U+12]-a[U],c=a[V+12]-a[V],d=a[U+24]-a[U],e=a[V+24]-a[V];
+    const det=b*e-c*d;
+    if(Math.abs(det)<1e-10)continue;
+    const s=(t*e-r*d)/det,w=(b*r-c*t)/det;
+    if(s<0||w<0||s+w>1)continue;
+    const k=i+axis,depth=a[k]*(1-s-w)+a[k+12]*s+a[k+24]*w;
+    if(depth<lo||depth>hi)continue;
+    if(p.zone!==glazing||Math.floor(a[i+11]+.01)!==70)
+     throw Error('Solid through window '+point+' depth '+depth+' material '+a[i+11]);
+    glassHits++
+   }
+  }
+  if(glassHits!==1)throw Error('Found '+glassHits+' glass hits at '+point);
+ }
+ if(shellOpenings.length<290||lights.length<1200)throw Error('Missing openings');
+ for(const f of shellOpenings){
+  const x=f.x+.069,y=f.y+f.h*.453+Y[f.d]+sheer(x);
+  const a=f.inside.reduce((sum,p)=>sum+p[2],0)/f.inside.length;
+  check(2,[x,y,a],a-.064*f.s,(beam(x)+.11)*f.s);
+  if(!blocked(f.d,f.x,a))throw Error('Can walk through glazing at '+[f.d,f.x,a])
+ }
+ for(const [x,w,n] of [[helm.face,helm.half,9],[helm.aft,2.52,5]]){
+  for(let i=0;i<n;i++)check(0,[x,Y[0]+sheer(x)+1.62,w*((2*i+1)/n-1)+.042],x-.08,x+.08)
+ }
+ for(const [x,X,z,Z,n,m] of skylights)for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+  const u=x+(X-x)*(i+.41)/n,v=z+(Z-z)*(j+.54)/m,y=Y[0]+sheer(u);
+  check(1,[u,y,v],y+2.52,y+3.51)
+ }
+ return shellOpenings.length
+}
+const through=verifyGlass();
 // Walk the new aisles with the actual collision code. Verify both mirror-image
 // cabins and make sure the washstands and café tables stop the visitor.
 function walkLine(d,points){
@@ -213,7 +257,7 @@ walking=true;
 if(camera(900/460).offset.some(x=>x!==0))throw Error('Pan leaked into walk mode');
 walking=false;changeZoom(1/zoom);
 if(panX||panY||zoom!==1)throw Error('Failed to reset orbit');
-;({graph,views})
+;({graph,views,through})
 `,{requestAnimationFrame:()=>0},{timeout:30000});
 const found=new Set([0]);
 let last=0;
@@ -224,6 +268,7 @@ while(found.size>last){
 for(let i=0;i<36;i++)assert(found.has(i),'No continuous route from the boat deck to point '+i);
 for(let i of [39,40,41,42])assert(found.has(i),'No continuous route from the boat deck to point '+i);
 for(let i=36;i<39;i++)assert(!found.has(i),'Machinery space is separated by bulkheads');
+console.log('Clear glass and solid collision at',through,'hull openings, clear bridge screens and skylights.');
 console.log('Connected boat deck to all 39 other stops by walking.');
 
 console.log('Verified rails at open deck edges and stairwells, B deck gaps, and finite mesh data.');
